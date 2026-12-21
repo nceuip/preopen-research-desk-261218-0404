@@ -1,18 +1,20 @@
 const Portfolio=(()=>{
   const key='research-portfolio-v1';
   const archiveKey='research-portfolio-archives-v1';
+  const feeSettingsKey='research-trading-fees-v1';
+  const defaultCommissionRate=1.3;
   const state={tab:'positions',entries:read(key),archives:read(archiveKey),history:[],covered:0,loading:false,profitViewport:{},historyKey:''};
   const money=value=>value===null||value===undefined?'—':`${Live.fmt(value)} 元`;
   const gains=value=>`<span class="${Live.direction(value)}">${money(value)}</span>`;
   function read(storageKey) {
     try {const rows=JSON.parse(localStorage.getItem(storageKey)||'[]');return Array.isArray(rows)?rows:[];}catch{return [];}
   }
-  function write(rows){localStorage.setItem(key,JSON.stringify(rows));state.entries=rows;}
+  function write(rows){savePersonal(key,rows);state.entries=rows;}
   const sort=(rows)=>[...rows].sort((a,b)=>a.time.localeCompare(b.time)||a.created-b.created||a.id.localeCompare(b.id));
   const security=/^(?:sh(?:60[0135]|68[89]|5\d\d)|sz(?:00[0-3]|30[01]|1\d\d))\d{3}$/;
   function summarize(entries,archives=state.archives) {
     const holdings=new Map();
-    const result={holdings,spent:0,realized:0,fees:0};
+    const result={holdings,spent:0,realized:0,fees:0,commissions:0};
     for(const row of sort([...entries,...archives])) {
       if(row.side==='archive') {
         const stock=holdings.get(row.symbol);
@@ -23,6 +25,7 @@ const Portfolio=(()=>{
       const stock=holdings.get(row.symbol);
       const amount=row.price*row.shares;
       result.fees+=row.fee;
+      result.commissions+=row.commission??0;
       if(row.side==='buy') {
         const cost=amount+row.fee;
         stock.lots.push({shares:row.shares,perShare:cost/row.shares});
@@ -57,6 +60,19 @@ const Portfolio=(()=>{
     const holding=summarize(state.entries).holdings.get(symbol);
     return {trades:sort(state.entries.filter(row=>row.symbol===symbol)),cost:holding?.shares>0?holding.cost/holding.shares:null};
   }
+  function commissionRate() {
+    try {
+      const saved=JSON.parse(localStorage.getItem(feeSettingsKey)||'null')?.commissionRate;
+      return Number.isFinite(saved)&&saved>=0&&saved<=100?saved:defaultCommissionRate;
+    } catch { return defaultCommissionRate; }
+  }
+  function commissionFor(price,shares,rate) {
+    return commissionForAmount(price*shares,rate);
+  }
+  function commissionForAmount(amount,rate=commissionRate()) {
+    if(!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<0||rate>100)return null;
+    return Math.round(amount*rate/100+Number.EPSILON)/100;
+  }
   function openTrade(options={}) {
     const record=options.record;
     const side=record?.side??options.side??'buy';
@@ -65,15 +81,20 @@ const Portfolio=(()=>{
     const price=record?.price??options.price??'';
     const current=Live.clock().slice(0,16).replace(' ','T');
     const digits=/^(sh5|sz1)/.test(symbol)?3:2;
-    const form=`<form id="portfolio-trade-form" data-trade-id="${e(record?.id??'')}"><div class="fields"><label class="field">证券代码<input name="symbol" value="${e(symbol?symbol.slice(2):'')}" required placeholder="六位代码"></label><label class="field">名称<input name="name" value="${e(name)}" placeholder="可留空，自动取行情名称"></label><label class="field">方向<select name="side"><option value="buy" ${side==='buy'?'selected':''}>买入</option><option value="sell" ${side==='sell'?'selected':''}>卖出</option></select></label><label class="field">成交时间（北京时间）<input type="datetime-local" name="time" value="${e(record?.time??current)}" max="${current}" required></label><label class="field">成交价（元）<input name="price" type="number" min="0.001" step="0.001" value="${e(typeof price==='number'?price.toFixed(digits):price)}" required></label><label class="field">数量（手）<input name="lots" type="number" min="0.01" max="1000000" step="0.01" value="${record?record.shares/100:1}" required></label><label class="field">该笔实际费用（元）<input name="fee" type="number" min="0" step="0.01" value="${record?.fee??0}" required></label></div><p id="portfolio-fill-total" aria-live="polite"></p><p class="form-error" id="portfolio-form-error" role="status"></p><div class="form-footer">${record?`<button class="button button-white" type="button" data-portfolio-remove="${e(record.id)}">删除记录</button>`:''}<button class="button button-primary" type="submit">${icon('check')}保存到成交复盘</button></div></form>`;
-    showDialog(record?'编辑成交记录':'手工记一笔成交','五档价格只作预填，可按实际成交修改。保存记录到本机账本。',form);
+    const rate=record?(record.commissionRate??0):commissionRate();
+    const otherFee=record?(record.otherFee??(record.commission===undefined?record.fee:0)):0;
+    const feeHint=record&&record.commission===undefined?'旧成交按已录入的实际费用保留，佣金率先置 0 以免重复扣费。如确认原费用不含佣金，可在此补算。':`佣金按万分之 ${Live.fmt(rate,1)} 逐笔计算，不设最低 5 元。其他费用可填写券商实际收取的税费及费用。`;
+    const form=`<form id="portfolio-trade-form" data-trade-id="${e(record?.id??'')}"><div class="fields"><label class="field">证券代码<input name="symbol" value="${e(symbol?symbol.slice(2):'')}" required placeholder="六位代码"></label><label class="field">名称<input name="name" value="${e(name)}" placeholder="可留空，自动取行情名称"></label><label class="field">方向<select name="side"><option value="buy" ${side==='buy'?'selected':''}>买入</option><option value="sell" ${side==='sell'?'selected':''}>卖出</option></select></label><label class="field">成交时间（北京时间）<input type="datetime-local" name="time" value="${e(record?.time??current)}" max="${current}" required></label><label class="field">成交价（元）<input name="price" type="number" min="0.001" step="0.001" value="${e(typeof price==='number'?price.toFixed(digits):price)}" required></label><label class="field">数量（手）<input name="lots" type="number" min="0.01" max="1000000" step="0.01" value="${record?record.shares/100:1}" required></label><label class="field">佣金费率（万分之）<input name="commissionRate" type="number" min="0" max="100" step="0.1" value="${rate}" required></label><label class="field">其他实际费用（元）<input name="otherFee" type="number" min="0" step="0.01" value="${otherFee}" required></label></div><p id="portfolio-fill-total" aria-live="polite"></p><p class="chart-tip fee-hint">${e(feeHint)}</p><p class="form-error" id="portfolio-form-error" role="status"></p><div class="form-footer">${record?`<button class="button button-white" type="button" data-portfolio-remove="${e(record.id)}">删除记录</button>`:''}<button class="button button-primary" type="submit">${icon('check')}保存到成交复盘</button></div></form>`;
+    showDialog(record?'编辑成交记录':'手工记一笔成交','五档价格只作预填，可按实际成交修改。佣金及费用会计入买入成本、卖出净额和盈亏。',form);
     updateTradeTotal();
   }
   function updateTradeTotal() {
     const form=document.querySelector('#portfolio-trade-form');if(!form)return;
-    const values=new FormData(form);const price=Number(values.get('price')),shares=Math.round(Number(values.get('lots'))*100),fee=Number(values.get('fee'));
+    const values=new FormData(form);const price=Number(values.get('price')),shares=Math.round(Number(values.get('lots'))*100),rate=Number(values.get('commissionRate')),otherFee=Number(values.get('otherFee'));
     const sell=values.get('side')==='sell';
-    const cash=price>0&&shares>0?`${sell?'预计到账':'预计支出'} ${money(price*shares+(sell?-fee:fee))} · ${int(shares)} 股`:'输入价格和手数后计算成交金额。';
+    const commission=price>0&&shares>0?commissionFor(price,shares,rate):null;
+    const totalFee=commission+otherFee;
+    const cash=price>0&&shares>0&&commission!==null&&Number.isFinite(otherFee)&&otherFee>=0?`佣金 ${money(commission)} · 其他费用 ${money(otherFee)} · 总费用 ${money(totalFee)} · ${sell?'预计到账':'预计支出'} ${money(price*shares+(sell?-totalFee:totalFee))} · ${int(shares)} 股`:'输入有效价格、手数、佣金费率和其他费用后计算成交金额。';
     document.querySelector('#portfolio-fill-total').textContent=cash;
   }
   function positions(book,mark) {
@@ -83,7 +104,7 @@ const Portfolio=(()=>{
   function historyTable() {
     const filtered=state.entries.filter(row=>matchesScope(row.symbol));
     if(!filtered.length)return empty('暂无成交记录','当前股票范围内的买入和卖出会显示在这里。');
-    return `<div class="table-wrap"><table class="table portfolio-table" aria-label="成交记录"><thead><tr><th>成交时间</th><th>股票</th><th>方向</th><th class="align-right">成交价</th><th class="align-right">数量</th><th class="align-right">净支出 / 到账</th><th>操作</th></tr></thead><tbody>${sort(filtered).reverse().map(row=>`<tr><td class="num">${e(row.time.replace('T',' '))}</td><td><button class="ticker" data-symbol="${e(row.symbol)}"><strong>${e(row.name)}</strong><small class="mono">${row.symbol.slice(2)}</small></button></td><td class="${row.side==='buy'?'pos':'neg'}">${row.side==='buy'?'买入':'卖出'}</td><td class="align-right num">${Live.fmt(row.price,3)}</td><td class="align-right num">${Live.fmt(row.shares/100)} 手</td><td class="align-right num">${money(row.shares*row.price+(row.side==='buy'?row.fee:-row.fee))}</td><td><button class="button-text" data-portfolio-edit="${e(row.id)}">编辑</button></td></tr>`).join('')}</tbody></table></div>`;
+    return `<div class="table-wrap"><table class="table portfolio-table" aria-label="成交记录"><thead><tr><th>成交时间</th><th>股票</th><th>方向</th><th class="align-right">成交价</th><th class="align-right">数量</th><th class="align-right">佣金 / 总费用</th><th class="align-right">净支出 / 到账</th><th>操作</th></tr></thead><tbody>${sort(filtered).reverse().map(row=>`<tr><td class="num">${e(row.time.replace('T',' '))}</td><td><button class="ticker" data-symbol="${e(row.symbol)}"><strong>${e(row.name)}</strong><small class="mono">${row.symbol.slice(2)}</small></button></td><td class="${row.side==='buy'?'pos':'neg'}">${row.side==='buy'?'买入':'卖出'}</td><td class="align-right num">${Live.fmt(row.price,3)}</td><td class="align-right num">${Live.fmt(row.shares/100)} 手</td><td class="align-right num">${money(row.commission??0)}<small class="value-sub">总费用 ${money(row.fee)}</small></td><td class="align-right num">${money(row.shares*row.price+(row.side==='buy'?row.fee:-row.fee))}</td><td><button class="button-text" data-portfolio-edit="${e(row.id)}">编辑</button></td></tr>`).join('')}</tbody></table></div>`;
   }
   function profitPanel() {
     const timeline=state.historyKey===JSON.stringify([state.entries,state.archives,data.mainBoardOnly])?state.history:[];
@@ -93,7 +114,7 @@ const Portfolio=(()=>{
     const book=summarize(state.entries.filter(row=>matchesScope(row.symbol)));
     const mark=valuation(book,code=>Live.get(code)?.price);
     return `${title('成交复盘','管理买入和卖出记录，按最新可用报价追踪持仓。',button('记一笔成交','plus','data-portfolio-new','primary'))}
-      <div class="portfolio-kpis">${kpi('累计买入含费',money(book.spent),'买入成交额与费用','wallet')}${kpi('持仓成本',money(mark.cost),`${mark.positions.length} 只在持`,'chart')}${kpi('持仓市值',money(mark.market),`行情覆盖 ${mark.priced} / ${mark.positions.length} 只`,'pulse')}${kpi('已实现盈亏',gains(book.realized),'扣除买卖费用','check')}${kpi('浮动盈亏',gains(mark.unrealized),'按最新报价估值','chart')}${kpi('累计盈亏',gains(mark.total),'已实现 + 浮动','flag')}</div>
+      <div class="portfolio-kpis">${kpi('累计买入含费',money(book.spent),'买入成交额与费用','wallet')}${kpi('持仓成本',money(mark.cost),`${mark.positions.length} 只在持`,'chart')}${kpi('持仓市值',money(mark.market),`行情覆盖 ${mark.priced} / ${mark.positions.length} 只`,'pulse')}${kpi('已实现盈亏',gains(book.realized),'扣除买卖费用','check')}${kpi('浮动盈亏',gains(mark.unrealized),'按最新报价估值','chart')}${kpi('累计盈亏',gains(mark.total),'已实现 + 浮动','flag')}${kpi('累计佣金',money(book.commissions),'买入和卖出佣金','wallet')}</div>
       <div class="segments portfolio-tabs"><button class="segment ${state.tab==='positions'?'active':''}" data-portfolio-tab="positions">我的持仓</button><button class="segment ${state.tab==='trades'?'active':''}" data-portfolio-tab="trades">实际成交</button><button class="segment ${state.tab==='profit'?'active':''}" data-portfolio-tab="profit">我的盈亏 K 线</button></div>
       <section class="card portfolio-content">${state.tab==='positions'?headerCard('持仓明细','按先进先出核算卖出成本。')+positions(book,mark):state.tab==='trades'?headerCard('成交明细',`共 ${state.entries.length} 笔`)+historyTable():profitPanel()}</section>`;
   }
@@ -158,18 +179,19 @@ const Portfolio=(()=>{
     if(event.target.id!=='portfolio-trade-form')return;
     event.preventDefault();
     const form=new FormData(event.target),symbol=Live.symbol(form.get('symbol'));
-    const price=Number(form.get('price')),shares=Math.round(Number(form.get('lots'))*100),fee=Number(form.get('fee'));
+    const price=Number(form.get('price')),shares=Math.round(Number(form.get('lots'))*100),rate=Number(form.get('commissionRate')),otherFee=Number(form.get('otherFee'));
+    const commission=commissionFor(price,shares,rate),fee=commission===null?NaN:commission+otherFee;
     const side=form.get('side'),time=String(form.get('time')||'');
-    const invalid=!security.test(symbol)||!(price>0)||!(shares>0)||!Number.isFinite(fee)||fee<0||time.length!==16||time>Live.clock().slice(0,16).replace(' ','T');
+    const invalid=!security.test(symbol)||!(price>0)||!(shares>0)||!Number.isFinite(rate)||rate<0||rate>100||!Number.isFinite(otherFee)||otherFee<0||time.length!==16||time>Live.clock().slice(0,16).replace(' ','T');
     const error=document.querySelector('#portfolio-form-error');
-    if(invalid){error.textContent='请核对证券代码、价格、数量、费用及成交时间。';return;}
+    if(invalid){error.textContent='请核对证券代码、价格、数量、佣金费率、其他费用及成交时间。';return;}
     if(side==='sell'&&fee>price*shares){error.textContent='卖出费用不能超过该笔成交金额。';return;}
     const record=state.entries.find(row=>row.id===event.target.dataset.tradeId);
     const name=String(form.get('name')||'').trim()||Live.get(symbol)?.name||symbol.slice(2);
     if(!matchesScope(symbol)&&!record){error.textContent='当前仅看主板，请切换股票范围后再记录这笔成交。';return;}
-    const row={id:record?.id??recordId(),created:record?.created??Date.now(),symbol,name,price,shares,fee,time,side};
+    const row={id:record?.id??recordId(),created:record?.created??Date.now(),symbol,name,price,shares,fee,commission,commissionRate:rate,otherFee,time,side};
     const next=[...state.entries.filter(item=>item.id!==row.id),row];
-    try{summarize(next);write(next);}catch(failure){error.textContent=failure.message;return;}
+    try{summarize(next);if(!record||record.commission!==undefined||rate>0)localStorage.setItem(feeSettingsKey,JSON.stringify({commissionRate:rate}));write(next);}catch(failure){error.textContent=failure.message||'浏览器无法保存成交记录。';return;}
     dialog.close();state.tab='positions';navigate('review');notify('成交已记入本机复盘');
   });
   document.addEventListener('click',event=>{
@@ -184,7 +206,7 @@ const Portfolio=(()=>{
       const reset={id:recordId(),symbol:portfolioArchive,side:'archive',created:Date.now(),time:Live.clock().slice(0,16).replace(' ','T')};
       try{
         const next=[...state.archives,reset];summarize(state.entries,next);
-        localStorage.setItem(archiveKey,JSON.stringify(next));state.archives=next;
+        savePersonal(archiveKey,next);state.archives=next;
       }catch(failure){notify(failure.message);return;}
       render();notify('已移出持仓，历史 B/S 保留');
     }
@@ -198,5 +220,11 @@ const Portfolio=(()=>{
     if(button.hasAttribute('data-profit-reload'))void refreshProfit(true);
   });
   function recordId(){return Array.from(crypto.getRandomValues(new Uint32Array(4)),value=>value.toString(16).padStart(8,'0')).join('');}
-  return {page,mount,revalue,summarize,valuation,chartData};
+  function reload(){
+    state.entries=read(key);
+    state.archives=read(archiveKey);
+    state.historyKey='';
+    state.history=[];
+  }
+  return {page,mount,revalue,summarize,valuation,chartData,commissionRate,commissionForAmount,reload};
 })();

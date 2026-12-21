@@ -54,6 +54,51 @@ main{max-width:1680px;margin:0 auto;padding:21px clamp(18px,2.2vw,36px) 26px}.pa
 @media(max-width:680px){.terminal-columns{grid-template-columns:minmax(0,1fr)}.quote-hero{grid-template-columns:1fr}.quote-identity{border-right:0;padding-right:0;border-bottom:1px solid var(--line);padding-bottom:8px}.quote-figures{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:540px){.rail nav{grid-template-columns:repeat(4,minmax(0,1fr))}.index-grid{gap:5px}.index-card{padding:7px 5px}.index-card strong{font-size:15px}.index-card>span{font-size:9px}.index-card small{font-size:9px}.market-toolbar form{gap:3px}.wide-search{width:122px}.quote-table{min-width:325px}.quote-table th,.quote-table td{font-size:10px}.quote-name h1{font-size:22px}.quote-figures{grid-template-columns:repeat(3,minmax(0,1fr))}.stock-columns .side-stack{grid-template-columns:1fr}.chart-tabs{max-width:calc(100% - 16px);margin-inline:8px}.chart-tabs .segment{padding:3px 6px}.chart-tools{padding-inline:8px}.chart-readout{padding-inline:9px;font-size:10px}.screen-meta{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.screen-meta strong{font-size:11px}.screen-meta select{max-width:100%}.terminal-status{gap:6px;font-size:10px}}
 
+.ai-strategy-card{margin-top:13px;padding:14px;background:linear-gradient(150deg,#fff 10%,#f7fbff 60%,#fff9ee);overflow:hidden}
+.ai-strategy-card>header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.ai-strategy-card>header h2{margin:0;color:#203c4d;font-size:17px}
+.ai-strategy-card>header small{display:block;margin-top:2px;color:#70808a;font-size:10px}
+.ai-badge{border-radius:999px;padding:5px 10px;font-size:11px;font-weight:750;white-space:nowrap}
+.ai-badge.positive{background:#e3f5e9;color:#167448}.ai-badge.caution{background:#fff0d0;color:#9b6713}.ai-badge.negative{background:#fde5e5;color:#ad3d43}
+.ai-strategy-hero{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:13px;padding:11px 14px;border-radius:12px;border:1px solid #e6ebef}
+.ai-strategy-hero.positive{background:linear-gradient(100deg,#e7f7ef,#eff8ff)}.ai-strategy-hero.caution{background:linear-gradient(100deg,#fff6db,#fffaf0)}.ai-strategy-hero.negative{background:linear-gradient(100deg,#fff0ef,#fff7f5)}
+.ai-score{position:relative;display:grid;place-items:center;width:69px;height:69px;border-radius:50%;background:conic-gradient(var(--ai-color) var(--score),#e5eaf0 var(--score) 100%);isolation:isolate;color:var(--ai-color)}
+.ai-strategy-hero.positive .ai-score{--ai-color:#168858}.ai-strategy-hero.caution .ai-score{--ai-color:#d18a17}.ai-strategy-hero.negative .ai-score{--ai-color:#c34d54}
+.ai-score::before{position:absolute;z-index:-1;inset:6px;border-radius:50%;background:#fff;content:""}
+.ai-score strong{font-size:22px;line-height:1}.ai-score small{font-size:8px;color:#65747d}
+.ai-strategy-hero>div:last-child>b{color:#294656;font-size:14px}.ai-strategy-hero p{margin:3px 0 5px;color:#405b68;font-size:12px}.ai-strategy-hero>div:last-child>small{color:#73828a;font-size:10px}
+.ai-factor-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:9px 0}
+.ai-factor{display:grid;align-content:start;gap:3px;min-width:0;padding:8px 9px;border:1px solid #e7edf0;border-left:3px solid #5596b7;border-radius:8px;background:#fff}
+.ai-factor small{font-size:10px;color:#78848b}.ai-factor b{font-size:13px;color:#274b5a}.ai-factor span{overflow:hidden;color:#66777f;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.ai-factor.trend{border-left-color:#e06d69}.ai-factor.macd{border-left-color:#42a77e}.ai-factor.rsi{border-left-color:#9470bd}.ai-factor.location{border-left-color:#e3a63d}.ai-factor.volatility{border-left-color:#4e97c9}.ai-factor.boll{border-left-color:#4db8af}
+.ai-plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.ai-plan{min-width:0;padding:9px 10px;border:1px solid #e9edf0;border-radius:9px;background:#fff}
+.ai-plan small{display:block;margin-bottom:4px;color:#78858b;font-size:10px}.ai-plan>b{display:block;color:#2d5263;font-size:14px;line-height:1.4}.ai-plan p{margin:5px 0 0;color:#687880;font-size:10px;line-height:1.5}
+.ai-plan.entry{border-top:3px solid #e2ad3d}.ai-plan.target{border-top:3px solid #42a87b}.ai-plan.stop{border-top:3px solid #d56766}.ai-plan.hold{border-top:3px solid #6a91d0}
+.ai-checks{margin-top:9px;padding:9px 10px;border-radius:9px;background:#f3f8fb}.ai-checks h3{margin:0 0 5px;color:#345668;font-size:12px}.ai-check{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:start;gap:6px;padding:4px 0;color:#526773}.ai-check>span{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#dcebf1;color:#3b7591;font-size:10px;font-weight:700}.ai-check p{margin:0;font-size:10px;line-height:1.5}.ai-check b{margin-right:5px;color:#2d4d5b}
+.ai-signals{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.ai-signal{padding:4px 7px;border-radius:999px;background:#edf0f2;color:#62717a;font-size:9px}.ai-signal.good{background:#e4f4e9;color:#21754a}.ai-signal.warn{background:#fde7e5;color:#a43f41}
+.ai-footnote{margin:8px 0 0;color:#7a858b;font-size:9px;line-height:1.5}
+.gap-summary{position:absolute;z-index:2;top:4px;left:13px;max-width:calc(100% - 120px);margin:0;padding:3px 6px;border-radius:5px;background:#ffffffdc;color:#526970;font-size:9px;pointer-events:none}
+.gap-summary[hidden]{display:none}
+.ai-guide{margin-top:8px;padding:8px 10px;border:1px solid #dfe8ed;border-radius:9px;background:linear-gradient(110deg,#f1f8ff,#f8f4ff 55%,#fff9eb)}
+.ai-guide summary{color:#3d6075;font-size:11px;font-weight:700;cursor:pointer}
+.ai-guide>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px;margin-top:8px}
+.ai-guide p{margin:0;color:#596e79;font-size:10px;line-height:1.6}
+.ai-guide b{color:#30576a}
+@media(max-width:1050px){.ai-factor-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ai-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.ai-strategy-card{padding:10px}.ai-strategy-card>header h2{font-size:15px}.ai-strategy-hero{grid-template-columns:61px minmax(0,1fr);gap:8px;padding:9px}.ai-score{width:58px;height:58px}.ai-factor-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.ai-factor{padding:7px}.ai-plan-grid{gap:5px}.ai-plan{padding:7px}.ai-plan>b{font-size:12px}.ai-check p{font-size:9px}.ai-guide>div{grid-template-columns:1fr}}
+.desk-sync{white-space:nowrap;flex-shrink:0;order:1;font-size:12px}
+.desk-sync[data-state="ok"]{color:#176751;border-color:#92c5b1;background:#eefaf4}
+.desk-sync[data-state="error"]{color:#ac2e21;border-color:#dba59e;background:#fff1ef}
+.sync-panel{display:grid;gap:14px;line-height:1.6;color:#35475a}
+.sync-panel p{margin:0}
+.sync-panel .sync-details{border-radius:8px;padding:12px;background:#f3f6fa}
+.sync-panel input{width:100%;min-width:0;padding:10px 12px;border:1px solid #c5cfda;border-radius:7px;font:14px monospace}
+.sync-actions{display:flex;gap:8px;flex-wrap:wrap}
+.sync-panel [role="status"]{color:#ab4525}
+@media(max-width:1100px){.topbar{flex-wrap:wrap;gap:5px}.desk-sync{min-height:28px;padding:3px 6px;font-size:11px}.desk-sync svg{display:none}}
+@media(max-width:640px){.topbar .top-actions{min-width:0;flex:1}.topbar .desk-sync{margin-left:auto}}
+
 .live-update{display:inline-flex;align-items:center;gap:5px;color:#6c6556;background:#f4efe3;border-radius:999px;padding:3px 8px;font-size:11px;white-space:nowrap}.live-update::before{content:"";width:6px;height:6px;border-radius:50%;background:#b08a48}.live-update.active{background:#e4f0e5;color:#2b6245}.live-update.active::before{background:#39885a}
 .chart-surface{position:relative}.subchart-toolbar{position:absolute;left:13px;right:13px;display:flex;overflow:auto;align-items:center;gap:2px;height:28px;border-top:1px solid #e5ebe6;background:#f8faf8;scrollbar-width:thin}.subchart-option{background:none;border:0;border-radius:4px;color:#586c5f;font-size:11px;padding:4px 8px;white-space:nowrap}.subchart-option:hover{background:#e7efe8;color:#23593f}.subchart-option.selected{background:#e3efe6;color:#236044;font-weight:700}.subchart-option.selected::after{content:"";display:block;position:relative;bottom:-2px;border-bottom:2px solid #43815e}
 .depth-meter{display:flex;height:7px;overflow:hidden;gap:2px;border-radius:99px;margin:7px 0 4px;background:#edf3ee}.depth-meter i:nth-child(1){background:#c25548}.depth-meter i:nth-child(2){background:#3b8765}.book-levels>div:hover{background:#f0f6f0}
@@ -188,7 +233,7 @@ main{max-width:1680px;margin:0 auto;padding:21px clamp(18px,2.2vw,36px) 26px}.pa
 .button[hidden], .backup-mobile{display:none}
 @media(max-width:540px){.rail [data-backup-open]{display:none}.backup-mobile{display:inline-flex}.top-actions{flex-wrap:wrap}.public-connection .button{white-space:normal}}
 </style>
-</head>
+<meta name="desk-cloud" content="https://preopen-desk-261218.pages.dev/api/"></head>
 <body>
   <div class="shell">
     <aside class="rail" aria-label="工作台导航">
@@ -204,6 +249,7 @@ main{max-width:1680px;margin:0 auto;padding:21px clamp(18px,2.2vw,36px) 26px}.pa
     </aside>
     <div class="workspace">
       <header class="topbar">
+        <button class="button button-white desk-sync" data-sync-open type="button" hidden><span data-icon="swap"></span><span id="sync-label">个人同步</span></button>
         <div class="breadcrumbs"><span>研究工作台</span><span data-icon="chevron"></span><b id="crumb">盘前总览</b></div>
         <div class="top-actions"><button class="button button-white backup-mobile" data-backup-open type="button" aria-label="迁移个人数据" title="迁移个人数据"><span data-icon="download"></span></button><button class="button button-white stock-search-trigger" data-stock-search aria-label="个股搜索"><span data-icon="search"></span><span>个股搜索</span></button><label class="market-scope"><input id="main-board-only" type="checkbox">仅看主板</label><button class="button button-white" data-market-settings hidden type="button">行情连接</button><span id="live-update" class="live-update" title="当前行情的实际报价时间"></span><span class="mode-tag" id="mode-tag"></span><time id="stamp"></time><button class="button button-white" data-terminal="refresh-all"><span data-icon="swap"></span>更新数据</button></div>
       </header>
@@ -224,7 +270,216 @@ main{max-width:1680px;margin:0 auto;padding:21px clamp(18px,2.2vw,36px) 26px}.pa
   </div>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script>const Model = (() => {
+  <script>const DirectFeed=((initialSymbols)=>{
+const tencent = 'https://web.ifzq.gtimg.cn/appstock/app/';
+const indices = {
+  sh000001:'上证指数', sz399001:'深证成指', sz399006:'创业板指',
+  sh000300:'沪深300', sh000688:'科创50', sh000905:'中证500'
+};
+const stockCode = /^(?:sh(?:60[0135]|68[89])|sz(?:00[0-3]|30[01]))\d{3}$/;
+const fundCode = /^(?:sh5|sz1)\d{5}$/;
+const validSymbol = symbol => stockCode.test(symbol) || fundCode.test(symbol) || Object.hasOwn(indices,symbol);
+const numeric = value => value === '' || value == null || !Number.isFinite(Number(value)) ? null : Number(value);
+
+async function request(url, encoding='utf-8', timeout=8500) {
+  const host = new URL(url).hostname;
+  const referer = host.endsWith('sina.com.cn') ? 'https://finance.sina.com.cn/' : host.endsWith('eastmoney.com') ? 'https://data.eastmoney.com/' : 'https://gu.qq.com/';
+  const options=typeof document==='undefined'?{headers:{Referer:referer,'User-Agent':'Mozilla/5.0'}}:{cache:'no-store'};
+  const response = await fetch(url,{signal:AbortSignal.timeout(timeout),...options});
+  if (!response.ok) throw Error(`行情源返回 HTTP ${response.status}`);
+  return new TextDecoder(encoding).decode(await response.arrayBuffer());
+}
+function quoteFields(values,symbol) {
+  const n = i=>numeric(values[i]);
+  const time = values[30] || '';
+  const lots = value=>value!==null && /^sh68[89]/.test(symbol)?value/100:value;
+  const levels = i=>Array.from({length:5},(_,j)=>[n(i+2*j),n(i+2*j+1)]).filter(([price])=>price>0);
+  return { symbol,code:symbol.slice(2),name:values[1],price:n(3),previous:n(4),open:n(5),volume:lots(n(36)??n(6)),
+    change:n(31),percent:n(32),high:n(33),low:n(34),amount:n(57)!==null?n(57)*10000:(n(37)!==null?n(37)*10000:null),
+    turnover:n(38),pe:n(39),amplitude:n(43),floatCap:n(44),cap:n(45),pb:n(46),upper:n(47)>0?n(47):null,
+    lower:n(48)>0?n(48):null,volumeRatio:n(49),bids:levels(9),asks:levels(19),
+    shareCount:n(72)>0?n(72):null, peStatic:n(53)>0?n(53):null, imbalance:Math.abs(n(74)??999)<=100?n(74):null,
+    date:time.length>=14?`${time.slice(0,4)}-${time.slice(4,6)}-${time.slice(6,8)}`:'',
+    time:time.length>=14?`${time.slice(8,10)}:${time.slice(10,12)}:${time.slice(12,14)}`:''};
+}
+
+async function quotes(symbols) {
+  const content = await request(`https://qt.gtimg.cn/q=${symbols.join(',')}`,'gb18030',4500);
+  const list = [...content.matchAll(/v_([a-z]{2}\d{6})="([^"\r\n]+)"/g)]
+    .map(([,symbol,line])=>quoteFields(line.split('~'),symbol)).filter(item=>symbols.includes(item.symbol) && item.name && (item.price>0 || item.previous>0));
+  if (!list.length) throw Error('行情源没有返回有效报价。');
+  return list;
+}
+
+async function poolMap(items, workers, job) {
+  const result = [];
+  let index = 0;
+  await Promise.all(Array.from({length:workers},async()=>{
+    while(index<items.length) {
+      const at=index++;
+      try { result[at]=await job(items[at]); } catch { result[at]=null; }
+    }
+  }));
+  return result;
+}
+function exchangeBoard(symbol) {
+  if (symbol.startsWith('sh68')) return '科创板';
+  if (symbol.startsWith('sz30')) return '创业板';
+  return symbol.startsWith('sh') ? '沪市主板' : '深市主板';
+}
+function barFrom(raw,minute,volumeMultiplier=1) {
+  const [key,o,c,h,l,v] = raw;
+  const [open,close,high,low,volume]=[o,c,h,l,v].map(numeric);
+  if (!(low>0 && high>=Math.max(open,close) && low<=Math.min(open,close) && open>0 && close>0)) return null;
+  const time=minute && /^\d{12,14}$/.test(key) ? `${key.slice(0,4)}-${key.slice(4,6)}-${key.slice(6,8)} ${key.slice(8,10)}:${key.slice(10,12)}` : key;
+  return {time,open,high,low,close,volume:volume===null?null:volume*volumeMultiplier};
+}
+
+async function chartRequest(url) {
+  for(const host of ['ifzq.gtimg.cn','web.ifzq.gtimg.cn']) {
+    try {
+      const data=JSON.parse(await request(url.replace('web.ifzq.gtimg.cn',host),'utf-8',3000));
+      if(data?.data&&Object.keys(data.data).length)return data;
+    } catch { /* Try the second Tencent endpoint. */ }
+  }
+  throw Error('腾讯行情未返回图表。');
+}
+async function tencentBars(symbol,period) {
+  const minute=period.startsWith('m') && period!=='month';
+  let url = `${tencent}fqkline/get?param=${symbol},${period},,,${period==='day'?260:160},`;
+  if (minute) url=`https://web.ifzq.gtimg.cn/appstock/app/kline/mkline?param=${symbol},${period},,240`;
+  const payload=await chartRequest(url);
+  const rows=payload.data?.[symbol]?.[period];
+  return parseBars(symbol,period,rows,'腾讯行情');
+}
+function parseBars(symbol,period,rows,source) {
+  const minute=period.startsWith('m') && period!=='month';
+  if (!Array.isArray(rows) || !rows.length) throw Error('此代码或周期没有返回 K 线。');
+  const volumeMultiplier=source==='腾讯行情'&&/^sh68[89]/.test(symbol)?0.01:1;
+  const valid = [...new Map(rows.map(row=>barFrom(row,minute,volumeMultiplier)).filter(Boolean).map(bar=>[bar.time,bar])).values()].sort((a,b)=>a.time.localeCompare(b.time));
+  if (!valid.length) throw Error('行情源没有返回有效 K 线。');
+  return {bars:valid,source,period, at:new Date().toISOString()};
+}
+async function timeline(symbol) {
+  const payload=await chartRequest(`${tencent}minute/query?code=${symbol}`);
+  const body=payload.data?.[symbol]?.data;
+  if (!Array.isArray(body?.data)) throw Error('分时行情暂不可用。');
+  let previous=0, previousAmount=0;
+  const points=[];
+  for (const line of body.data) {
+    const [clock,p,v,a]=line.split(' ');
+    const price=numeric(p), raw=numeric(v), amount=numeric(a);
+    const value=raw!==null&&/^sh68[89]/.test(symbol)?raw/100:raw;
+    if (!/^\d{4}$/.test(clock) || !(price>0) || !(value>=0)) continue;
+    points.push({time:`${clock.slice(0,2)}:${clock.slice(2,4)}`,close:price,volume:Math.max(0,value-previous),amount:amount>0?Math.max(0,amount-previousAmount):null,average:amount>0 && value>0 && !Object.hasOwn(indices,symbol)?amount/(value*100):null});
+    previous=value;
+    if(amount>0)previousAmount=amount;
+  }
+  if (!points.length) throw Error('分时行情暂不可用。');
+  const date=String(body.date||'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+  return {bars:points,date,source:'腾讯行情',period:'line',at:new Date().toISOString()};
+}
+
+
+function equalWeightSeries(series) {
+  if(!series.length)throw Error('此板块的历史价格暂不可用');
+  const seen=new Map();
+  for(const history of series)for(const [i,bar] of history.entries()) {
+    const prior=history[i-1]?.close;
+    if(!(prior>0))continue;
+    if(!seen.has(bar.time))seen.set(bar.time,[]);
+    seen.get(bar.time).push([bar,prior]);
+  }
+  let previous=1000;
+  const result=[];
+  for(const [time,entries] of [...seen].sort((a,b)=>a[0].localeCompare(b[0]))) {
+    if(entries.length<Math.ceil(series.length*0.65))continue;
+    const mean=field=>entries.reduce((sum,[row,prior])=>sum+row[field]/prior,0)/entries.length;
+    const open=previous*mean('open'),close=previous*mean('close');
+    result.push({time,open,close,low:Math.min(open,close),high:Math.max(open,close),volume:null});
+    previous=close;
+  }
+  return {bars:result,source:'当前成分股等权重建',sample:series.length};
+}
+
+
+
+// Compiled with the same Tencent quote and K-line parsers as the server.
+const directoryKey='research-listed-symbols';
+let symbols=initialSymbols;
+let checked=0;
+try {
+  const saved=JSON.parse(localStorage.getItem(directoryKey));
+  if(saved?.symbols?.length>=4500&&saved.symbols.every(code=>stockCode.test(code))) {
+    symbols=saved.symbols;
+    checked=saved.at;
+  }
+} catch { /* Use the release's symbol list until the next successful refresh. */ }
+
+async function updateDirectory(read) {
+  if(Date.now()-checked<6*3600_000)return;
+  checked=Date.now()-5*3600_000;
+  const value=await read();
+  if(value.stale||value.pages!==value.totalPages||value.rows?.length<4500)return;
+  const next=[...new Set(value.rows.map(row=>row.symbol).filter(code=>stockCode.test(code)))].sort();
+  if(next.length<4500)return;
+  symbols=next;
+  checked=Date.now();
+  localStorage.setItem(directoryKey,JSON.stringify({symbols,at:checked}));
+}
+
+async function listings() {
+  const tickers=symbols;
+  const groups=[];
+  for(let i=0;i<tickers.length;i+=400)groups.push(tickers.slice(i,i+400));
+  const parts=await poolMap(groups,4,async group=>{
+    try { return await quotes(group); } catch { return quotes(group); }
+  });
+  const unique=new Map();
+  for(const part of parts)for(const quote of part??[])unique.set(quote.symbol,quote);
+  const missing=tickers.filter(symbol=>!unique.has(symbol));
+  if(missing.length>500)throw Error('部分报价批次超时。');
+  if(missing.length){
+    const retry=await quotes(missing).catch(()=>[]);
+    for(const quote of retry)unique.set(quote.symbol,quote);
+  }
+  const rows=[...unique.values()].map(({symbol,code,name,price,change,percent,previous,open,high,low,volume,amount,date,time})=>
+    ({symbol,code,name,price,change,percent,previous,open,high,low,volume,amount,date,time,board:exchangeBoard(symbol)}));
+  return {rows,source:'腾讯行情',pages:rows.length,totalPages:tickers.length,providerCount:tickers.length,at:new Date().toISOString()};
+}
+async function read(path,params) {
+  if(path==='universe')return listings();
+  if(path==='bars'){
+    const {symbol,period='day'}=params;
+    if(!validSymbol(symbol)||!['day','week','month','m1','m5','m15','m30','m60','line'].includes(period))throw Error('无效周期');
+    if(period==='line')return timeline(symbol);
+    const data=await tencentBars(symbol,period);
+    if(params.capital==='1'){
+      const [q]=await quotes([symbol]);
+      if(!(q.shareCount>0))throw Error('缺少流通股本。');
+      data.capitalLots=q.shareCount/100;
+    }
+    return data;
+  }
+  const list=path==='indices'?Object.keys(indices):path==='quote'?[params.symbol]:params.symbols.split(',');
+  if(!list.length||list.length>50||!list.every(validSymbol))throw Error('无效代码');
+  const values=await quotes(list);
+  if(values.length!==new Set(list).size)throw Error('证券报价不完整。');
+  const field=path==='quote'?'quote':path==='indices'?'indices':'quotes';
+  return {[field]:path==='quote'?values[0]:values,source:'腾讯行情',at:new Date().toISOString()};
+}
+async function boardHistory(members) {
+  const stocks=[...members].sort((a,b)=>a.code.localeCompare(b.code)).slice(0,12);
+  const series=await poolMap(stocks,4,async row=>{
+    if(!stockCode.test(row.symbol))return null;
+    return (await tencentBars(row.symbol,'day')).bars.slice(-135);
+  });
+  return equalWeightSeries(series.filter(rows=>rows?.length>=20));
+}
+return {read,updateDirectory,boardHistory};
+
+})(["sh600000","sh600004","sh600006","sh600007","sh600008","sh600009","sh600010","sh600011","sh600012","sh600015","sh600016","sh600017","sh600018","sh600019","sh600020","sh600021","sh600022","sh600023","sh600025","sh600026","sh600027","sh600028","sh600029","sh600030","sh600031","sh600032","sh600033","sh600035","sh600036","sh600037","sh600038","sh600039","sh600048","sh600050","sh600051","sh600052","sh600053","sh600054","sh600055","sh600056","sh600057","sh600058","sh600059","sh600060","sh600061","sh600062","sh600063","sh600064","sh600066","sh600067","sh600071","sh600072","sh600073","sh600075","sh600076","sh600078","sh600079","sh600080","sh600081","sh600082","sh600084","sh600085","sh600088","sh600089","sh600094","sh600095","sh600096","sh600097","sh600098","sh600099","sh600100","sh600101","sh600103","sh600104","sh600105","sh600106","sh600107","sh600108","sh600109","sh600110","sh600111","sh600113","sh600114","sh600115","sh600116","sh600117","sh600118","sh600119","sh600120","sh600121","sh600123","sh600125","sh600126","sh600127","sh600128","sh600129","sh600130","sh600131","sh600132","sh600133","sh600135","sh600136","sh600137","sh600138","sh600141","sh600143","sh600148","sh600149","sh600150","sh600151","sh600152","sh600153","sh600155","sh600156","sh600157","sh600158","sh600159","sh600160","sh600161","sh600162","sh600163","sh600165","sh600166","sh600167","sh600168","sh600169","sh600170","sh600171","sh600172","sh600173","sh600176","sh600177","sh600178","sh600179","sh600180","sh600182","sh600183","sh600184","sh600185","sh600186","sh600187","sh600188","sh600189","sh600191","sh600192","sh600195","sh600196","sh600197","sh600198","sh600199","sh600201","sh600202","sh600203","sh600206","sh600207","sh600208","sh600210","sh600211","sh600212","sh600215","sh600216","sh600217","sh600218","sh600219","sh600221","sh600222","sh600223","sh600226","sh600227","sh600228","sh600229","sh600230","sh600231","sh600232","sh600233","sh600234","sh600235","sh600236","sh600237","sh600238","sh600239","sh600241","sh600243","sh600246","sh600248","sh600249","sh600250","sh600251","sh600252","sh600255","sh600256","sh600257","sh600258","sh600259","sh600261","sh600262","sh600265","sh600266","sh600267","sh600268","sh600269","sh600271","sh600272","sh600273","sh600276","sh600278","sh600279","sh600280","sh600281","sh600282","sh600283","sh600284","sh600285","sh600287","sh600288","sh600289","sh600292","sh600293","sh600295","sh600298","sh600299","sh600300","sh600301","sh600302","sh600303","sh600305","sh600307","sh600308","sh600309","sh600310","sh600312","sh600313","sh600315","sh600316","sh600318","sh600319","sh600320","sh600322","sh600323","sh600325","sh600326","sh600327","sh600328","sh600329","sh600330","sh600331","sh600332","sh600333","sh600335","sh600336","sh600337","sh600338","sh600339","sh600340","sh600343","sh600345","sh600346","sh600348","sh600350","sh600351","sh600352","sh600353","sh600354","sh600356","sh600358","sh600359","sh600360","sh600361","sh600362","sh600363","sh600365","sh600366","sh600367","sh600368","sh600369","sh600370","sh600371","sh600372","sh600373","sh600375","sh600376","sh600377","sh600378","sh600379","sh600380","sh600381","sh600382","sh600383","sh600386","sh600388","sh600389","sh600390","sh600391","sh600392","sh600395","sh600396","sh600397","sh600398","sh600399","sh600400","sh600403","sh600405","sh600406","sh600408","sh600409","sh600410","sh600415","sh600416","sh600418","sh600419","sh600420","sh600422","sh600423","sh600425","sh600426","sh600428","sh600429","sh600433","sh600435","sh600436","sh600438","sh600439","sh600444","sh600446","sh600448","sh600449","sh600452","sh600455","sh600456","sh600458","sh600459","sh600460","sh600461","sh600463","sh600467","sh600468","sh600469","sh600470","sh600475","sh600476","sh600477","sh600478","sh600479","sh600480","sh600481","sh600482","sh600483","sh600486","sh600487","sh600488","sh600489","sh600490","sh600491","sh600493","sh600495","sh600496","sh600497","sh600498","sh600499","sh600500","sh600501","sh600502","sh600503","sh600505","sh600506","sh600507","sh600508","sh600509","sh600510","sh600511","sh600512","sh600513","sh600515","sh600516","sh600517","sh600518","sh600519","sh600520","sh600521","sh600522","sh600523","sh600525","sh600526","sh600527","sh600528","sh600529","sh600530","sh600531","sh600533","sh600535","sh600536","sh600537","sh600538","sh600539","sh600540","sh600543","sh600545","sh600546","sh600547","sh600548","sh600549","sh600550","sh600551","sh600552","sh600556","sh600557","sh600558","sh600559","sh600560","sh600561","sh600562","sh600563","sh600566","sh600567","sh600568","sh600569","sh600570","sh600571","sh600572","sh600573","sh600575","sh600576","sh600577","sh600578","sh600579","sh600580","sh600581","sh600582","sh600583","sh600584","sh600585","sh600586","sh600587","sh600588","sh600589","sh600590","sh600592","sh600593","sh600594","sh600595","sh600596","sh600597","sh600598","sh600600","sh600601","sh600602","sh600603","sh600604","sh600605","sh600606","sh600609","sh600610","sh600611","sh600612","sh600613","sh600615","sh600616","sh600617","sh600618","sh600619","sh600620","sh600621","sh600622","sh600623","sh600624","sh600626","sh600628","sh600629","sh600630","sh600633","sh600635","sh600637","sh600638","sh600639","sh600640","sh600641","sh600642","sh600643","sh600644","sh600645","sh600648","sh600649","sh600650","sh600651","sh600653","sh600654","sh600655","sh600657","sh600658","sh600660","sh600661","sh600662","sh600663","sh600664","sh600665","sh600666","sh600667","sh600668","sh600671","sh600673","sh600674","sh600675","sh600676","sh600678","sh600679","sh600681","sh600682","sh600683","sh600684","sh600685","sh600686","sh600688","sh600689","sh600690","sh600691","sh600692","sh600693","sh600694","sh600697","sh600698","sh600699","sh600702","sh600703","sh600704","sh600706","sh600707","sh600708","sh600710","sh600711","sh600712","sh600713","sh600714","sh600715","sh600716","sh600717","sh600718","sh600719","sh600720","sh600721","sh600722","sh600724","sh600725","sh600726","sh600727","sh600728","sh600729","sh600730","sh600731","sh600732","sh600733","sh600734","sh600735","sh600736","sh600737","sh600738","sh600739","sh600740","sh600741","sh600742","sh600743","sh600744","sh600745","sh600746","sh600748","sh600749","sh600750","sh600751","sh600753","sh600754","sh600755","sh600756","sh600757","sh600758","sh600759","sh600760","sh600761","sh600763","sh600764","sh600765","sh600768","sh600769","sh600770","sh600771","sh600773","sh600774","sh600775","sh600776","sh600777","sh600778","sh600779","sh600780","sh600782","sh600783","sh600784","sh600785","sh600787","sh600789","sh600790","sh600791","sh600792","sh600793","sh600794","sh600795","sh600796","sh600797","sh600798","sh600800","sh600801","sh600802","sh600803","sh600805","sh600807","sh600808","sh600809","sh600810","sh600812","sh600814","sh600815","sh600816","sh600817","sh600818","sh600819","sh600820","sh600821","sh600822","sh600824","sh600825","sh600826","sh600827","sh600828","sh600829","sh600830","sh600831","sh600833","sh600834","sh600835","sh600838","sh600839","sh600841","sh600843","sh600844","sh600845","sh600846","sh600847","sh600848","sh600850","sh600851","sh600853","sh600854","sh600855","sh600857","sh600858","sh600859","sh600860","sh600861","sh600862","sh600863","sh600864","sh600865","sh600866","sh600867","sh600868","sh600869","sh600871","sh600872","sh600873","sh600874","sh600875","sh600876","sh600877","sh600879","sh600880","sh600881","sh600882","sh600883","sh600884","sh600885","sh600886","sh600887","sh600888","sh600889","sh600892","sh600893","sh600894","sh600895","sh600897","sh600900","sh600901","sh600903","sh600905","sh600906","sh600908","sh600909","sh600916","sh600917","sh600918","sh600919","sh600925","sh600926","sh600927","sh600928","sh600929","sh600930","sh600933","sh600935","sh600936","sh600938","sh600939","sh600941","sh600955","sh600956","sh600958","sh600959","sh600960","sh600961","sh600962","sh600963","sh600965","sh600966","sh600967","sh600968","sh600969","sh600970","sh600971","sh600973","sh600975","sh600976","sh600977","sh600979","sh600980","sh600981","sh600982","sh600983","sh600984","sh600985","sh600986","sh600987","sh600988","sh600989","sh600990","sh600992","sh600993","sh600995","sh600996","sh600997","sh600998","sh600999","sh601000","sh601001","sh601002","sh601003","sh601005","sh601006","sh601007","sh601008","sh601009","sh601010","sh601011","sh601012","sh601015","sh601016","sh601018","sh601019","sh601020","sh601021","sh601022","sh601026","sh601033","sh601038","sh601058","sh601061","sh601065","sh601066","sh601068","sh601069","sh601077","sh601083","sh601086","sh601088","sh601089","sh601091","sh601096","sh601098","sh601099","sh601100","sh601101","sh601106","sh601107","sh601108","sh601111","sh601112","sh601113","sh601116","sh601117","sh601118","sh601121","sh601123","sh601126","sh601127","sh601128","sh601133","sh601136","sh601137","sh601138","sh601139","sh601155","sh601156","sh601158","sh601162","sh601163","sh601166","sh601168","sh601169","sh601177","sh601179","sh601186","sh601187","sh601188","sh601199","sh601200","sh601208","sh601211","sh601212","sh601216","sh601218","sh601222","sh601225","sh601226","sh601228","sh601229","sh601231","sh601233","sh601236","sh601238","sh601279","sh601288","sh601298","sh601311","sh601318","sh601319","sh601326","sh601328","sh601330","sh601333","sh601336","sh601339","sh601360","sh601366","sh601368","sh601369","sh601375","sh601377","sh601388","sh601390","sh601398","sh601399","sh601456","sh601500","sh601512","sh601515","sh601518","sh601519","sh601528","sh601555","sh601566","sh601567","sh601568","sh601577","sh601579","sh601588","sh601595","sh601598","sh601599","sh601600","sh601601","sh601606","sh601607","sh601608","sh601609","sh601611","sh601615","sh601616","sh601618","sh601619","sh601628","sh601633","sh601636","sh601658","sh601665","sh601666","sh601668","sh601669","sh601677","sh601678","sh601686","sh601688","sh601689","sh601696","sh601698","sh601699","sh601700","sh601702","sh601717","sh601718","sh601727","sh601728","sh601766","sh601777","sh601778","sh601788","sh601789","sh601798","sh601799","sh601800","sh601801","sh601808","sh601811","sh601816","sh601818","sh601825","sh601827","sh601828","sh601838","sh601857","sh601858","sh601860","sh601865","sh601866","sh601868","sh601869","sh601872","sh601877","sh601878","sh601880","sh601881","sh601882","sh601886","sh601888","sh601890","sh601898","sh601899","sh601900","sh601901","sh601908","sh601916","sh601918","sh601919","sh601921","sh601928","sh601929","sh601933","sh601939","sh601949","sh601952","sh601956","sh601958","sh601963","sh601965","sh601966","sh601968","sh601969","sh601975","sh601985","sh601988","sh601990","sh601991","sh601992","sh601995","sh601996","sh601997","sh601998","sh601999","sh603000","sh603001","sh603002","sh603004","sh603005","sh603006","sh603007","sh603008","sh603009","sh603010","sh603011","sh603012","sh603013","sh603014","sh603015","sh603016","sh603017","sh603018","sh603019","sh603020","sh603021","sh603022","sh603023","sh603025","sh603026","sh603027","sh603028","sh603029","sh603030","sh603031","sh603032","sh603033","sh603035","sh603036","sh603037","sh603038","sh603039","sh603040","sh603041","sh603042","sh603043","sh603045","sh603048","sh603049","sh603050","sh603051","sh603052","sh603053","sh603055","sh603057","sh603058","sh603059","sh603060","sh603061","sh603062","sh603063","sh603065","sh603066","sh603067","sh603068","sh603069","sh603070","sh603071","sh603072","sh603073","sh603075","sh603076","sh603077","sh603078","sh603079","sh603080","sh603081","sh603082","sh603083","sh603085","sh603086","sh603087","sh603088","sh603089","sh603090","sh603091","sh603092","sh603093","sh603095","sh603096","sh603097","sh603098","sh603099","sh603100","sh603101","sh603102","sh603103","sh603105","sh603106","sh603107","sh603108","sh603109","sh603110","sh603111","sh603112","sh603113","sh603115","sh603116","sh603117","sh603118","sh603119","sh603120","sh603121","sh603122","sh603123","sh603124","sh603125","sh603126","sh603127","sh603128","sh603129","sh603130","sh603131","sh603132","sh603135","sh603136","sh603137","sh603138","sh603139","sh603150","sh603151","sh603153","sh603155","sh603156","sh603158","sh603159","sh603160","sh603161","sh603162","sh603163","sh603165","sh603166","sh603167","sh603168","sh603169","sh603170","sh603171","sh603172","sh603173","sh603175","sh603176","sh603177","sh603178","sh603179","sh603180","sh603181","sh603182","sh603183","sh603185","sh603186","sh603187","sh603188","sh603189","sh603190","sh603191","sh603192","sh603193","sh603194","sh603195","sh603196","sh603197","sh603198","sh603199","sh603200","sh603201","sh603202","sh603203","sh603205","sh603206","sh603207","sh603208","sh603209","sh603210","sh603211","sh603212","sh603213","sh603214","sh603215","sh603216","sh603217","sh603218","sh603219","sh603220","sh603221","sh603222","sh603223","sh603225","sh603226","sh603227","sh603228","sh603229","sh603230","sh603231","sh603232","sh603233","sh603235","sh603236","sh603237","sh603238","sh603239","sh603248","sh603255","sh603256","sh603257","sh603258","sh603259","sh603260","sh603261","sh603262","sh603266","sh603267","sh603268","sh603269","sh603270","sh603271","sh603272","sh603273","sh603275","sh603276","sh603277","sh603278","sh603279","sh603280","sh603281","sh603282","sh603283","sh603284","sh603285","sh603286","sh603288","sh603289","sh603290","sh603291","sh603293","sh603296","sh603297","sh603298","sh603299","sh603300","sh603301","sh603303","sh603305","sh603306","sh603307","sh603308","sh603309","sh603310","sh603311","sh603312","sh603313","sh603315","sh603316","sh603317","sh603318","sh603319","sh603320","sh603321","sh603322","sh603323","sh603324","sh603325","sh603326","sh603327","sh603328","sh603329","sh603330","sh603331","sh603332","sh603333","sh603334","sh603335","sh603336","sh603337","sh603338","sh603339","sh603341","sh603344","sh603345","sh603348","sh603350","sh603351","sh603352","sh603353","sh603355","sh603356","sh603357","sh603358","sh603359","sh603360","sh603363","sh603365","sh603366","sh603367","sh603368","sh603369","sh603370","sh603373","sh603375","sh603376","sh603377","sh603378","sh603379","sh603380","sh603381","sh603382","sh603383","sh603385","sh603386","sh603387","sh603389","sh603390","sh603391","sh603392","sh603393","sh603395","sh603396","sh603398","sh603399","sh603400","sh603402","sh603406","sh603407","sh603408","sh603409","sh603416","sh603418","sh603421","sh603429","sh603435","sh603439","sh603444","sh603448","sh603456","sh603458","sh603459","sh603466","sh603468","sh603477","sh603486","sh603488","sh603489","sh603496","sh603499","sh603500","sh603501","sh603505","sh603506","sh603507","sh603508","sh603511","sh603515","sh603516","sh603517","sh603518","sh603519","sh603520","sh603527","sh603528","sh603529","sh603530","sh603533","sh603535","sh603536","sh603538","sh603551","sh603556","sh603557","sh603558","sh603559","sh603565","sh603566","sh603567","sh603568","sh603569","sh603577","sh603578","sh603579","sh603580","sh603583","sh603585","sh603586","sh603587","sh603588","sh603589","sh603590","sh603595","sh603596","sh603598","sh603599","sh603600","sh603601","sh603602","sh603605","sh603606","sh603607","sh603608","sh603609","sh603610","sh603611","sh603612","sh603613","sh603615","sh603616","sh603617","sh603618","sh603619","sh603626","sh603628","sh603629","sh603630","sh603633","sh603636","sh603637","sh603638","sh603639","sh603648","sh603650","sh603655","sh603656","sh603657","sh603658","sh603659","sh603660","sh603661","sh603662","sh603663","sh603665","sh603666","sh603667","sh603668","sh603669","sh603676","sh603677","sh603678","sh603679","sh603680","sh603681","sh603682","sh603683","sh603685","sh603686","sh603687","sh603688","sh603689","sh603690","sh603693","sh603696","sh603697","sh603698","sh603699","sh603700","sh603701","sh603703","sh603706","sh603707","sh603708","sh603709","sh603711","sh603712","sh603713","sh603716","sh603717","sh603718","sh603719","sh603721","sh603722","sh603725","sh603726","sh603727","sh603728","sh603729","sh603730","sh603733","sh603737","sh603738","sh603739","sh603755","sh603757","sh603758","sh603759","sh603766","sh603767","sh603768","sh603773","sh603776","sh603777","sh603778","sh603779","sh603786","sh603787","sh603788","sh603789","sh603790","sh603797","sh603798","sh603799","sh603800","sh603801","sh603803","sh603806","sh603808","sh603809","sh603810","sh603811","sh603813","sh603815","sh603816","sh603817","sh603818","sh603819","sh603822","sh603823","sh603825","sh603826","sh603828","sh603829","sh603833","sh603836","sh603838","sh603839","sh603843","sh603848","sh603855","sh603856","sh603858","sh603859","sh603860","sh603861","sh603863","sh603866","sh603867","sh603868","sh603869","sh603871","sh603876","sh603877","sh603878","sh603879","sh603880","sh603881","sh603882","sh603883","sh603885","sh603886","sh603887","sh603888","sh603889","sh603890","sh603893","sh603895","sh603896","sh603897","sh603898","sh603899","sh603900","sh603901","sh603903","sh603906","sh603908","sh603909","sh603912","sh603915","sh603916","sh603917","sh603918","sh603919","sh603920","sh603922","sh603926","sh603927","sh603928","sh603929","sh603931","sh603933","sh603936","sh603937","sh603938","sh603939","sh603948","sh603949","sh603950","sh603955","sh603956","sh603958","sh603959","sh603960","sh603966","sh603967","sh603968","sh603969","sh603970","sh603976","sh603977","sh603978","sh603979","sh603980","sh603982","sh603983","sh603985","sh603986","sh603987","sh603988","sh603989","sh603990","sh603991","sh603992","sh603993","sh603995","sh603997","sh603998","sh603999","sh605001","sh605003","sh605005","sh605006","sh605007","sh605008","sh605009","sh605011","sh605016","sh605018","sh605020","sh605028","sh605033","sh605050","sh605055","sh605056","sh605058","sh605060","sh605066","sh605068","sh605069","sh605077","sh605080","sh605086","sh605088","sh605089","sh605090","sh605098","sh605099","sh605100","sh605108","sh605111","sh605116","sh605117","sh605118","sh605122","sh605123","sh605128","sh605133","sh605136","sh605138","sh605151","sh605155","sh605158","sh605162","sh605166","sh605167","sh605168","sh605169","sh605177","sh605178","sh605179","sh605180","sh605183","sh605186","sh605188","sh605189","sh605196","sh605198","sh605199","sh605208","sh605218","sh605222","sh605228","sh605255","sh605258","sh605259","sh605266","sh605268","sh605277","sh605286","sh605287","sh605288","sh605289","sh605296","sh605298","sh605299","sh605300","sh605303","sh605305","sh605318","sh605319","sh605333","sh605336","sh605337","sh605338","sh605339","sh605358","sh605365","sh605366","sh605368","sh605369","sh605376","sh605377","sh605378","sh605388","sh605389","sh605398","sh605399","sh605488","sh605499","sh605500","sh605507","sh605555","sh605566","sh605567","sh605577","sh605580","sh605588","sh605589","sh605598","sh605599","sh688001","sh688002","sh688003","sh688004","sh688005","sh688006","sh688007","sh688008","sh688009","sh688010","sh688011","sh688012","sh688013","sh688015","sh688016","sh688017","sh688018","sh688019","sh688020","sh688021","sh688022","sh688023","sh688025","sh688026","sh688027","sh688028","sh688029","sh688030","sh688031","sh688032","sh688033","sh688035","sh688036","sh688037","sh688038","sh688039","sh688041","sh688045","sh688046","sh688047","sh688048","sh688049","sh688050","sh688051","sh688052","sh688053","sh688055","sh688056","sh688057","sh688058","sh688059","sh688060","sh688061","sh688062","sh688063","sh688065","sh688066","sh688067","sh688068","sh688069","sh688070","sh688071","sh688072","sh688073","sh688075","sh688076","sh688077","sh688078","sh688079","sh688080","sh688081","sh688082","sh688083","sh688084","sh688085","sh688087","sh688088","sh688089","sh688090","sh688091","sh688092","sh688093","sh688095","sh688096","sh688097","sh688098","sh688099","sh688100","sh688101","sh688102","sh688103","sh688105","sh688106","sh688107","sh688108","sh688109","sh688110","sh688111","sh688112","sh688113","sh688114","sh688115","sh688116","sh688117","sh688118","sh688119","sh688120","sh688122","sh688123","sh688125","sh688126","sh688127","sh688128","sh688129","sh688130","sh688131","sh688132","sh688133","sh688135","sh688136","sh688137","sh688138","sh688139","sh688141","sh688143","sh688146","sh688147","sh688148","sh688150","sh688151","sh688152","sh688153","sh688155","sh688156","sh688157","sh688158","sh688159","sh688160","sh688161","sh688162","sh688163","sh688165","sh688166","sh688167","sh688168","sh688169","sh688170","sh688171","sh688172","sh688173","sh688175","sh688176","sh688177","sh688178","sh688179","sh688180","sh688181","sh688182","sh688183","sh688184","sh688185","sh688186","sh688187","sh688188","sh688189","sh688190","sh688191","sh688192","sh688193","sh688195","sh688196","sh688197","sh688198","sh688199","sh688200","sh688201","sh688202","sh688203","sh688205","sh688206","sh688207","sh688208","sh688209","sh688210","sh688211","sh688212","sh688213","sh688215","sh688216","sh688217","sh688218","sh688219","sh688220","sh688221","sh688222","sh688223","sh688225","sh688226","sh688227","sh688228","sh688229","sh688230","sh688231","sh688232","sh688233","sh688234","sh688235","sh688236","sh688237","sh688238","sh688239","sh688244","sh688246","sh688247","sh688248","sh688249","sh688251","sh688252","sh688253","sh688255","sh688256","sh688257","sh688258","sh688259","sh688260","sh688261","sh688262","sh688265","sh688266","sh688267","sh688268","sh688269","sh688270","sh688271","sh688272","sh688273","sh688275","sh688276","sh688277","sh688278","sh688279","sh688280","sh688281","sh688282","sh688283","sh688285","sh688286","sh688288","sh688289","sh688290","sh688291","sh688292","sh688293","sh688295","sh688296","sh688297","sh688298","sh688299","sh688300","sh688301","sh688302","sh688303","sh688305","sh688306","sh688307","sh688308","sh688309","sh688310","sh688311","sh688312","sh688313","sh688314","sh688315","sh688316","sh688317","sh688318","sh688319","sh688320","sh688321","sh688322","sh688323","sh688325","sh688326","sh688327","sh688328","sh688329","sh688330","sh688331","sh688332","sh688333","sh688334","sh688335","sh688336","sh688337","sh688338","sh688339","sh688343","sh688345","sh688347","sh688348","sh688349","sh688350","sh688351","sh688352","sh688353","sh688355","sh688356","sh688357","sh688358","sh688359","sh688360","sh688361","sh688362","sh688363","sh688365","sh688366","sh688367","sh688368","sh688369","sh688370","sh688371","sh688372","sh688373","sh688375","sh688376","sh688377","sh688378","sh688379","sh688380","sh688381","sh688382","sh688383","sh688385","sh688386","sh688387","sh688388","sh688389","sh688390","sh688391","sh688392","sh688393","sh688395","sh688396","sh688398","sh688399","sh688400","sh688401","sh688403","sh688408","sh688409","sh688410","sh688411","sh688416","sh688418","sh688419","sh688420","sh688425","sh688426","sh688428","sh688429","sh688432","sh688433","sh688435","sh688439","sh688443","sh688448","sh688449","sh688450","sh688455","sh688456","sh688458","sh688459","sh688466","sh688468","sh688469","sh688472","sh688475","sh688478","sh688479","sh688480","sh688484","sh688485","sh688486","sh688488","sh688489","sh688498","sh688499","sh688500","sh688501","sh688502","sh688503","sh688505","sh688506","sh688507","sh688508","sh688509","sh688510","sh688511","sh688512","sh688513","sh688515","sh688516","sh688517","sh688518","sh688519","sh688520","sh688521","sh688522","sh688523","sh688525","sh688526","sh688528","sh688529","sh688530","sh688531","sh688533","sh688535","sh688536","sh688538","sh688539","sh688543","sh688545","sh688548","sh688549","sh688550","sh688551","sh688552","sh688553","sh688556","sh688557","sh688558","sh688559","sh688560","sh688561","sh688562","sh688563","sh688565","sh688566","sh688567","sh688568","sh688569","sh688570","sh688571","sh688573","sh688575","sh688576","sh688577","sh688578","sh688579","sh688580","sh688581","sh688582","sh688583","sh688584","sh688585","sh688586","sh688588","sh688589","sh688590","sh688591","sh688592","sh688593","sh688595","sh688596","sh688597","sh688598","sh688599","sh688600","sh688601","sh688602","sh688603","sh688605","sh688606","sh688607","sh688608","sh688609","sh688610","sh688611","sh688612","sh688613","sh688615","sh688616","sh688617","sh688618","sh688619","sh688620","sh688621","sh688622","sh688623","sh688625","sh688626","sh688627","sh688628","sh688629","sh688630","sh688631","sh688633","sh688635","sh688636","sh688638","sh688639","sh688646","sh688648","sh688651","sh688652","sh688653","sh688655","sh688656","sh688657","sh688658","sh688659","sh688660","sh688661","sh688662","sh688663","sh688665","sh688667","sh688668","sh688669","sh688670","sh688671","sh688676","sh688677","sh688678","sh688679","sh688680","sh688681","sh688682","sh688683","sh688685","sh688686","sh688687","sh688689","sh688690","sh688691","sh688692","sh688693","sh688695","sh688696","sh688697","sh688698","sh688699","sh688700","sh688701","sh688702","sh688707","sh688708","sh688709","sh688710","sh688711","sh688712","sh688716","sh688717","sh688718","sh688719","sh688720","sh688721","sh688722","sh688726","sh688727","sh688728","sh688729","sh688733","sh688737","sh688739","sh688750","sh688755","sh688757","sh688758","sh688759","sh688765","sh688766","sh688767","sh688768","sh688772","sh688775","sh688776","sh688777","sh688778","sh688779","sh688781","sh688783","sh688785","sh688786","sh688787","sh688788","sh688789","sh688790","sh688793","sh688795","sh688796","sh688797","sh688798","sh688799","sh688800","sh688801","sh688802","sh688805","sh688806","sh688807","sh688808","sh688809","sh688811","sh688813","sh688816","sh688818","sh688819","sh688820","sh688825","sh688826","sh688827","sh688828","sh688835","sh688836","sh688837","sh688845","sh688981","sz000001","sz000002","sz000006","sz000007","sz000008","sz000009","sz000010","sz000011","sz000012","sz000014","sz000017","sz000019","sz000020","sz000021","sz000025","sz000026","sz000027","sz000028","sz000029","sz000030","sz000031","sz000032","sz000034","sz000035","sz000036","sz000037","sz000039","sz000042","sz000045","sz000048","sz000049","sz000050","sz000055","sz000056","sz000058","sz000059","sz000060","sz000061","sz000062","sz000063","sz000065","sz000066","sz000068","sz000069","sz000070","sz000078","sz000088","sz000089","sz000090","sz000096","sz000099","sz000100","sz000151","sz000153","sz000155","sz000156","sz000157","sz000158","sz000159","sz000166","sz000301","sz000333","sz000338","sz000400","sz000401","sz000402","sz000403","sz000404","sz000407","sz000408","sz000409","sz000410","sz000411","sz000415","sz000417","sz000419","sz000420","sz000421","sz000422","sz000423","sz000425","sz000426","sz000428","sz000429","sz000430","sz000488","sz000498","sz000501","sz000503","sz000504","sz000505","sz000506","sz000507","sz000509","sz000510","sz000513","sz000514","sz000516","sz000517","sz000518","sz000519","sz000520","sz000521","sz000523","sz000524","sz000525","sz000526","sz000528","sz000529","sz000530","sz000531","sz000532","sz000533","sz000534","sz000536","sz000537","sz000538","sz000539","sz000541","sz000543","sz000544","sz000545","sz000546","sz000547","sz000548","sz000550","sz000551","sz000552","sz000553","sz000554","sz000555","sz000557","sz000558","sz000559","sz000560","sz000561","sz000563","sz000564","sz000565","sz000566","sz000567","sz000568","sz000570","sz000571","sz000572","sz000573","sz000576","sz000581","sz000582","sz000586","sz000589","sz000590","sz000591","sz000592","sz000593","sz000595","sz000596","sz000597","sz000598","sz000599","sz000600","sz000601","sz000603","sz000605","sz000607","sz000608","sz000609","sz000610","sz000612","sz000615","sz000617","sz000619","sz000620","sz000623","sz000625","sz000626","sz000628","sz000629","sz000630","sz000631","sz000632","sz000633","sz000635","sz000636","sz000637","sz000639","sz000650","sz000651","sz000652","sz000655","sz000656","sz000657","sz000659","sz000661","sz000663","sz000665","sz000668","sz000669","sz000670","sz000672","sz000676","sz000677","sz000678","sz000679","sz000680","sz000681","sz000682","sz000683","sz000685","sz000686","sz000688","sz000690","sz000691","sz000692","sz000695","sz000697","sz000698","sz000700","sz000701","sz000702","sz000703","sz000705","sz000707","sz000708","sz000709","sz000710","sz000711","sz000712","sz000713","sz000715","sz000716","sz000717","sz000718","sz000719","sz000720","sz000721","sz000722","sz000723","sz000725","sz000726","sz000727","sz000728","sz000729","sz000731","sz000733","sz000735","sz000736","sz000737","sz000738","sz000739","sz000750","sz000751","sz000752","sz000753","sz000755","sz000756","sz000757","sz000758","sz000759","sz000761","sz000762","sz000766","sz000767","sz000768","sz000776","sz000777","sz000778","sz000779","sz000782","sz000783","sz000785","sz000786","sz000788","sz000789","sz000790","sz000791","sz000792","sz000793","sz000795","sz000796","sz000797","sz000798","sz000799","sz000800","sz000801","sz000802","sz000803","sz000807","sz000809","sz000810","sz000811","sz000812","sz000813","sz000815","sz000816","sz000818","sz000819","sz000820","sz000821","sz000822","sz000823","sz000825","sz000826","sz000828","sz000829","sz000830","sz000831","sz000833","sz000837","sz000838","sz000839","sz000848","sz000850","sz000852","sz000856","sz000858","sz000859","sz000860","sz000862","sz000863","sz000868","sz000869","sz000875","sz000876","sz000877","sz000878","sz000880","sz000881","sz000882","sz000883","sz000885","sz000886","sz000887","sz000888","sz000889","sz000890","sz000892","sz000893","sz000895","sz000897","sz000898","sz000899","sz000900","sz000901","sz000902","sz000903","sz000905","sz000906","sz000908","sz000909","sz000910","sz000911","sz000912","sz000913","sz000915","sz000917","sz000919","sz000920","sz000921","sz000922","sz000923","sz000925","sz000926","sz000927","sz000928","sz000929","sz000930","sz000931","sz000932","sz000933","sz000935","sz000936","sz000937","sz000938","sz000948","sz000949","sz000950","sz000951","sz000952","sz000953","sz000955","sz000957","sz000958","sz000959","sz000960","sz000962","sz000963","sz000965","sz000966","sz000967","sz000968","sz000969","sz000970","sz000972","sz000973","sz000975","sz000977","sz000978","sz000980","sz000981","sz000983","sz000985","sz000987","sz000988","sz000989","sz000990","sz000993","sz000995","sz000997","sz000998","sz000999","sz001201","sz001202","sz001203","sz001205","sz001206","sz001207","sz001208","sz001209","sz001210","sz001211","sz001212","sz001213","sz001215","sz001216","sz001217","sz001218","sz001219","sz001220","sz001221","sz001222","sz001223","sz001225","sz001226","sz001227","sz001228","sz001229","sz001230","sz001231","sz001232","sz001233","sz001234","sz001236","sz001237","sz001238","sz001239","sz001246","sz001248","sz001255","sz001256","sz001257","sz001258","sz001259","sz001260","sz001266","sz001267","sz001268","sz001269","sz001270","sz001277","sz001278","sz001279","sz001280","sz001282","sz001283","sz001285","sz001286","sz001287","sz001288","sz001289","sz001296","sz001298","sz001299","sz001300","sz001301","sz001306","sz001308","sz001309","sz001311","sz001312","sz001313","sz001314","sz001316","sz001317","sz001318","sz001319","sz001322","sz001323","sz001324","sz001325","sz001326","sz001328","sz001330","sz001331","sz001332","sz001333","sz001335","sz001336","sz001337","sz001338","sz001339","sz001356","sz001358","sz001359","sz001360","sz001365","sz001366","sz001367","sz001368","sz001369","sz001373","sz001376","sz001378","sz001379","sz001380","sz001381","sz001382","sz001386","sz001387","sz001388","sz001389","sz001390","sz001391","sz001393","sz001395","sz001396","sz001399","sz001400","sz001696","sz001872","sz001896","sz001914","sz001965","sz001979","sz002001","sz002003","sz002004","sz002005","sz002006","sz002007","sz002008","sz002009","sz002010","sz002011","sz002012","sz002014","sz002015","sz002016","sz002017","sz002019","sz002020","sz002021","sz002022","sz002023","sz002024","sz002025","sz002026","sz002027","sz002028","sz002029","sz002030","sz002031","sz002032","sz002033","sz002034","sz002035","sz002036","sz002037","sz002038","sz002039","sz002040","sz002041","sz002042","sz002043","sz002044","sz002045","sz002046","sz002047","sz002048","sz002049","sz002050","sz002051","sz002052","sz002053","sz002054","sz002055","sz002056","sz002057","sz002058","sz002059","sz002060","sz002061","sz002062","sz002063","sz002064","sz002065","sz002066","sz002067","sz002068","sz002069","sz002072","sz002073","sz002074","sz002075","sz002076","sz002077","sz002078","sz002079","sz002080","sz002081","sz002082","sz002083","sz002084","sz002085","sz002086","sz002088","sz002090","sz002091","sz002092","sz002093","sz002094","sz002095","sz002096","sz002097","sz002098","sz002099","sz002100","sz002101","sz002102","sz002103","sz002104","sz002105","sz002106","sz002107","sz002108","sz002109","sz002110","sz002111","sz002112","sz002114","sz002115","sz002116","sz002117","sz002119","sz002120","sz002121","sz002122","sz002123","sz002124","sz002125","sz002126","sz002127","sz002128","sz002129","sz002130","sz002131","sz002132","sz002133","sz002134","sz002135","sz002136","sz002137","sz002138","sz002139","sz002140","sz002141","sz002142","sz002144","sz002145","sz002146","sz002148","sz002149","sz002150","sz002151","sz002152","sz002153","sz002154","sz002155","sz002156","sz002157","sz002158","sz002159","sz002160","sz002161","sz002162","sz002163","sz002164","sz002165","sz002166","sz002167","sz002168","sz002169","sz002170","sz002171","sz002172","sz002173","sz002174","sz002175","sz002176","sz002177","sz002178","sz002179","sz002180","sz002181","sz002182","sz002183","sz002184","sz002185","sz002186","sz002187","sz002188","sz002189","sz002190","sz002191","sz002192","sz002193","sz002194","sz002195","sz002196","sz002197","sz002198","sz002199","sz002200","sz002201","sz002202","sz002203","sz002204","sz002205","sz002206","sz002207","sz002208","sz002209","sz002210","sz002211","sz002212","sz002213","sz002214","sz002215","sz002216","sz002217","sz002218","sz002219","sz002221","sz002222","sz002223","sz002224","sz002225","sz002226","sz002227","sz002228","sz002229","sz002230","sz002232","sz002233","sz002234","sz002235","sz002236","sz002237","sz002238","sz002239","sz002240","sz002241","sz002242","sz002243","sz002244","sz002245","sz002246","sz002247","sz002248","sz002249","sz002250","sz002251","sz002252","sz002253","sz002254","sz002255","sz002256","sz002258","sz002259","sz002261","sz002262","sz002263","sz002264","sz002265","sz002266","sz002267","sz002268","sz002269","sz002270","sz002271","sz002272","sz002273","sz002274","sz002275","sz002276","sz002277","sz002278","sz002279","sz002281","sz002282","sz002283","sz002284","sz002285","sz002286","sz002287","sz002289","sz002290","sz002291","sz002292","sz002293","sz002294","sz002295","sz002296","sz002297","sz002298","sz002299","sz002300","sz002301","sz002302","sz002303","sz002304","sz002305","sz002306","sz002307","sz002309","sz002310","sz002311","sz002312","sz002313","sz002314","sz002315","sz002316","sz002317","sz002318","sz002319","sz002320","sz002321","sz002322","sz002323","sz002324","sz002326","sz002327","sz002328","sz002329","sz002330","sz002331","sz002332","sz002333","sz002334","sz002335","sz002337","sz002338","sz002339","sz002340","sz002342","sz002343","sz002344","sz002345","sz002346","sz002347","sz002348","sz002349","sz002350","sz002351","sz002352","sz002353","sz002354","sz002355","sz002356","sz002357","sz002358","sz002360","sz002361","sz002362","sz002363","sz002364","sz002365","sz002366","sz002367","sz002368","sz002369","sz002370","sz002371","sz002372","sz002373","sz002374","sz002375","sz002376","sz002377","sz002378","sz002379","sz002380","sz002381","sz002382","sz002383","sz002384","sz002385","sz002386","sz002387","sz002388","sz002389","sz002390","sz002391","sz002392","sz002393","sz002394","sz002395","sz002396","sz002397","sz002398","sz002399","sz002400","sz002401","sz002402","sz002403","sz002404","sz002405","sz002406","sz002407","sz002408","sz002409","sz002410","sz002412","sz002413","sz002414","sz002415","sz002416","sz002418","sz002419","sz002420","sz002421","sz002422","sz002423","sz002424","sz002425","sz002426","sz002427","sz002428","sz002429","sz002430","sz002431","sz002432","sz002434","sz002436","sz002437","sz002438","sz002439","sz002440","sz002441","sz002442","sz002443","sz002444","sz002445","sz002446","sz002448","sz002449","sz002451","sz002452","sz002453","sz002454","sz002455","sz002456","sz002457","sz002458","sz002459","sz002460","sz002461","sz002462","sz002463","sz002465","sz002466","sz002467","sz002468","sz002469","sz002470","sz002471","sz002472","sz002474","sz002475","sz002476","sz002478","sz002479","sz002480","sz002481","sz002482","sz002483","sz002484","sz002485","sz002486","sz002487","sz002488","sz002489","sz002490","sz002491","sz002492","sz002493","sz002494","sz002495","sz002496","sz002497","sz002498","sz002500","sz002501","sz002506","sz002507","sz002508","sz002510","sz002511","sz002512","sz002513","sz002514","sz002515","sz002516","sz002517","sz002518","sz002519","sz002520","sz002521","sz002522","sz002523","sz002524","sz002526","sz002527","sz002528","sz002529","sz002530","sz002531","sz002532","sz002533","sz002534","sz002535","sz002536","sz002537","sz002538","sz002539","sz002540","sz002541","sz002542","sz002543","sz002544","sz002545","sz002546","sz002547","sz002548","sz002549","sz002550","sz002551","sz002552","sz002553","sz002554","sz002555","sz002556","sz002557","sz002558","sz002559","sz002560","sz002561","sz002562","sz002563","sz002564","sz002565","sz002566","sz002567","sz002568","sz002569","sz002570","sz002571","sz002572","sz002573","sz002574","sz002575","sz002576","sz002577","sz002578","sz002579","sz002580","sz002581","sz002582","sz002583","sz002584","sz002585","sz002586","sz002587","sz002588","sz002589","sz002590","sz002591","sz002592","sz002593","sz002594","sz002595","sz002596","sz002597","sz002598","sz002599","sz002600","sz002601","sz002602","sz002603","sz002605","sz002606","sz002607","sz002608","sz002609","sz002611","sz002612","sz002613","sz002614","sz002615","sz002616","sz002617","sz002620","sz002622","sz002623","sz002624","sz002625","sz002626","sz002627","sz002628","sz002629","sz002630","sz002631","sz002632","sz002633","sz002634","sz002635","sz002636","sz002637","sz002638","sz002639","sz002640","sz002641","sz002642","sz002643","sz002644","sz002645","sz002646","sz002647","sz002648","sz002649","sz002650","sz002651","sz002652","sz002653","sz002654","sz002655","sz002656","sz002657","sz002658","sz002659","sz002660","sz002661","sz002662","sz002663","sz002664","sz002666","sz002667","sz002668","sz002669","sz002670","sz002671","sz002672","sz002673","sz002674","sz002675","sz002676","sz002677","sz002678","sz002679","sz002681","sz002682","sz002683","sz002685","sz002686","sz002687","sz002688","sz002689","sz002690","sz002691","sz002692","sz002693","sz002694","sz002695","sz002696","sz002697","sz002698","sz002700","sz002701","sz002702","sz002703","sz002705","sz002706","sz002707","sz002708","sz002709","sz002712","sz002713","sz002714","sz002715","sz002716","sz002718","sz002719","sz002721","sz002722","sz002723","sz002724","sz002725","sz002726","sz002727","sz002728","sz002729","sz002730","sz002732","sz002733","sz002734","sz002735","sz002736","sz002737","sz002738","sz002739","sz002741","sz002742","sz002743","sz002745","sz002746","sz002747","sz002748","sz002749","sz002752","sz002753","sz002755","sz002756","sz002757","sz002758","sz002759","sz002760","sz002761","sz002762","sz002763","sz002765","sz002766","sz002767","sz002768","sz002769","sz002771","sz002772","sz002773","sz002774","sz002775","sz002777","sz002778","sz002779","sz002780","sz002782","sz002783","sz002785","sz002786","sz002787","sz002788","sz002789","sz002790","sz002791","sz002792","sz002793","sz002795","sz002796","sz002797","sz002798","sz002799","sz002800","sz002801","sz002802","sz002803","sz002805","sz002806","sz002807","sz002809","sz002810","sz002811","sz002812","sz002813","sz002815","sz002816","sz002817","sz002818","sz002819","sz002820","sz002821","sz002822","sz002823","sz002824","sz002825","sz002826","sz002827","sz002828","sz002829","sz002830","sz002831","sz002832","sz002833","sz002835","sz002836","sz002837","sz002838","sz002839","sz002840","sz002841","sz002842","sz002843","sz002845","sz002846","sz002847","sz002848","sz002849","sz002850","sz002851","sz002852","sz002853","sz002855","sz002856","sz002857","sz002858","sz002859","sz002860","sz002861","sz002862","sz002863","sz002864","sz002865","sz002866","sz002867","sz002868","sz002869","sz002870","sz002871","sz002872","sz002873","sz002875","sz002876","sz002877","sz002878","sz002879","sz002880","sz002881","sz002882","sz002883","sz002884","sz002885","sz002886","sz002887","sz002888","sz002889","sz002890","sz002891","sz002892","sz002893","sz002895","sz002896","sz002897","sz002899","sz002900","sz002901","sz002902","sz002903","sz002905","sz002906","sz002907","sz002908","sz002909","sz002910","sz002911","sz002912","sz002913","sz002915","sz002916","sz002917","sz002918","sz002919","sz002920","sz002921","sz002922","sz002923","sz002925","sz002926","sz002927","sz002928","sz002929","sz002930","sz002931","sz002932","sz002933","sz002935","sz002936","sz002937","sz002938","sz002939","sz002940","sz002941","sz002942","sz002943","sz002945","sz002946","sz002947","sz002948","sz002949","sz002950","sz002951","sz002952","sz002953","sz002955","sz002956","sz002957","sz002958","sz002959","sz002960","sz002961","sz002962","sz002963","sz002965","sz002966","sz002967","sz002968","sz002969","sz002970","sz002971","sz002972","sz002973","sz002975","sz002976","sz002977","sz002978","sz002979","sz002980","sz002981","sz002982","sz002983","sz002984","sz002985","sz002986","sz002987","sz002988","sz002989","sz002990","sz002991","sz002992","sz002993","sz002995","sz002996","sz002997","sz002998","sz002999","sz003000","sz003001","sz003002","sz003003","sz003004","sz003005","sz003006","sz003007","sz003008","sz003009","sz003010","sz003011","sz003012","sz003013","sz003015","sz003016","sz003017","sz003018","sz003019","sz003020","sz003021","sz003022","sz003023","sz003025","sz003026","sz003027","sz003028","sz003029","sz003030","sz003031","sz003032","sz003033","sz003035","sz003036","sz003037","sz003038","sz003039","sz003040","sz003041","sz003042","sz003043","sz003816","sz300001","sz300002","sz300003","sz300004","sz300005","sz300006","sz300007","sz300008","sz300009","sz300010","sz300011","sz300012","sz300013","sz300014","sz300015","sz300016","sz300017","sz300018","sz300019","sz300020","sz300021","sz300022","sz300024","sz300025","sz300026","sz300027","sz300030","sz300031","sz300032","sz300033","sz300034","sz300035","sz300036","sz300037","sz300039","sz300040","sz300041","sz300042","sz300043","sz300044","sz300045","sz300046","sz300047","sz300048","sz300049","sz300050","sz300051","sz300052","sz300053","sz300054","sz300055","sz300056","sz300057","sz300058","sz300059","sz300061","sz300062","sz300063","sz300065","sz300066","sz300067","sz300068","sz300069","sz300070","sz300071","sz300072","sz300073","sz300074","sz300075","sz300076","sz300077","sz300078","sz300079","sz300080","sz300081","sz300082","sz300083","sz300084","sz300085","sz300086","sz300087","sz300088","sz300091","sz300092","sz300093","sz300094","sz300095","sz300096","sz300097","sz300098","sz300099","sz300100","sz300101","sz300102","sz300103","sz300105","sz300106","sz300107","sz300109","sz300110","sz300111","sz300112","sz300113","sz300115","sz300118","sz300119","sz300120","sz300121","sz300122","sz300123","sz300124","sz300125","sz300126","sz300127","sz300128","sz300129","sz300130","sz300131","sz300132","sz300133","sz300134","sz300135","sz300136","sz300137","sz300138","sz300139","sz300140","sz300141","sz300142","sz300143","sz300144","sz300145","sz300146","sz300147","sz300148","sz300149","sz300150","sz300151","sz300152","sz300153","sz300154","sz300155","sz300157","sz300158","sz300159","sz300160","sz300161","sz300162","sz300163","sz300164","sz300165","sz300166","sz300167","sz300168","sz300169","sz300170","sz300171","sz300172","sz300173","sz300174","sz300175","sz300176","sz300177","sz300179","sz300180","sz300181","sz300182","sz300183","sz300184","sz300185","sz300187","sz300188","sz300189","sz300190","sz300191","sz300192","sz300193","sz300194","sz300195","sz300196","sz300197","sz300198","sz300199","sz300200","sz300201","sz300203","sz300204","sz300205","sz300206","sz300207","sz300209","sz300210","sz300211","sz300212","sz300213","sz300214","sz300215","sz300217","sz300218","sz300219","sz300220","sz300221","sz300222","sz300223","sz300224","sz300225","sz300226","sz300227","sz300228","sz300229","sz300230","sz300231","sz300232","sz300233","sz300234","sz300235","sz300236","sz300237","sz300238","sz300239","sz300240","sz300241","sz300242","sz300243","sz300244","sz300245","sz300246","sz300247","sz300248","sz300249","sz300250","sz300251","sz300252","sz300253","sz300254","sz300255","sz300256","sz300257","sz300258","sz300259","sz300260","sz300261","sz300263","sz300264","sz300265","sz300266","sz300267","sz300268","sz300269","sz300270","sz300271","sz300272","sz300274","sz300275","sz300276","sz300277","sz300278","sz300279","sz300281","sz300283","sz300284","sz300285","sz300286","sz300287","sz300288","sz300289","sz300290","sz300291","sz300292","sz300293","sz300294","sz300295","sz300296","sz300298","sz300299","sz300300","sz300301","sz300302","sz300303","sz300304","sz300305","sz300306","sz300307","sz300308","sz300310","sz300311","sz300313","sz300314","sz300315","sz300316","sz300317","sz300318","sz300319","sz300320","sz300321","sz300322","sz300323","sz300324","sz300326","sz300327","sz300328","sz300329","sz300331","sz300332","sz300333","sz300334","sz300335","sz300337","sz300338","sz300339","sz300340","sz300341","sz300342","sz300343","sz300345","sz300346","sz300347","sz300348","sz300349","sz300350","sz300351","sz300352","sz300353","sz300354","sz300355","sz300357","sz300358","sz300359","sz300360","sz300363","sz300364","sz300365","sz300366","sz300368","sz300369","sz300370","sz300371","sz300373","sz300374","sz300375","sz300376","sz300377","sz300378","sz300380","sz300381","sz300382","sz300383","sz300384","sz300385","sz300386","sz300387","sz300388","sz300389","sz300390","sz300393","sz300394","sz300395","sz300396","sz300397","sz300398","sz300399","sz300400","sz300401","sz300402","sz300403","sz300404","sz300405","sz300406","sz300407","sz300408","sz300409","sz300410","sz300411","sz300412","sz300413","sz300414","sz300415","sz300416","sz300417","sz300418","sz300419","sz300420","sz300421","sz300422","sz300423","sz300424","sz300425","sz300426","sz300427","sz300428","sz300429","sz300430","sz300432","sz300433","sz300434","sz300435","sz300436","sz300437","sz300438","sz300439","sz300440","sz300441","sz300442","sz300443","sz300444","sz300445","sz300446","sz300447","sz300448","sz300449","sz300450","sz300451","sz300452","sz300453","sz300454","sz300455","sz300456","sz300457","sz300458","sz300459","sz300460","sz300461","sz300462","sz300463","sz300464","sz300465","sz300466","sz300467","sz300468","sz300469","sz300470","sz300471","sz300472","sz300473","sz300474","sz300475","sz300476","sz300477","sz300478","sz300479","sz300480","sz300481","sz300482","sz300483","sz300484","sz300485","sz300486","sz300487","sz300488","sz300489","sz300490","sz300491","sz300492","sz300493","sz300494","sz300496","sz300497","sz300498","sz300499","sz300500","sz300501","sz300502","sz300503","sz300504","sz300505","sz300506","sz300507","sz300508","sz300509","sz300510","sz300511","sz300512","sz300513","sz300514","sz300515","sz300516","sz300517","sz300518","sz300519","sz300520","sz300521","sz300522","sz300523","sz300525","sz300527","sz300528","sz300529","sz300530","sz300531","sz300532","sz300533","sz300534","sz300535","sz300536","sz300537","sz300538","sz300539","sz300540","sz300541","sz300542","sz300543","sz300545","sz300546","sz300547","sz300548","sz300549","sz300550","sz300551","sz300552","sz300553","sz300554","sz300555","sz300556","sz300557","sz300558","sz300559","sz300560","sz300561","sz300562","sz300563","sz300564","sz300565","sz300566","sz300567","sz300568","sz300569","sz300570","sz300571","sz300572","sz300573","sz300575","sz300576","sz300577","sz300578","sz300579","sz300580","sz300581","sz300582","sz300583","sz300584","sz300585","sz300586","sz300587","sz300588","sz300589","sz300590","sz300591","sz300592","sz300593","sz300594","sz300595","sz300596","sz300597","sz300598","sz300599","sz300600","sz300601","sz300602","sz300603","sz300604","sz300605","sz300606","sz300607","sz300608","sz300609","sz300610","sz300611","sz300612","sz300613","sz300614","sz300615","sz300616","sz300617","sz300618","sz300619","sz300620","sz300621","sz300622","sz300623","sz300624","sz300625","sz300626","sz300627","sz300628","sz300629","sz300631","sz300632","sz300633","sz300634","sz300635","sz300636","sz300637","sz300638","sz300639","sz300640","sz300641","sz300642","sz300643","sz300644","sz300645","sz300647","sz300648","sz300649","sz300650","sz300651","sz300652","sz300653","sz300654","sz300655","sz300656","sz300657","sz300658","sz300659","sz300660","sz300661","sz300662","sz300663","sz300664","sz300665","sz300666","sz300667","sz300668","sz300669","sz300670","sz300671","sz300672","sz300673","sz300674","sz300675","sz300676","sz300677","sz300678","sz300679","sz300680","sz300681","sz300682","sz300683","sz300684","sz300685","sz300686","sz300687","sz300688","sz300689","sz300690","sz300691","sz300692","sz300693","sz300694","sz300695","sz300696","sz300697","sz300698","sz300699","sz300700","sz300701","sz300702","sz300703","sz300705","sz300706","sz300707","sz300708","sz300709","sz300710","sz300711","sz300712","sz300713","sz300715","sz300716","sz300717","sz300718","sz300719","sz300720","sz300721","sz300722","sz300723","sz300724","sz300725","sz300726","sz300727","sz300729","sz300730","sz300731","sz300732","sz300733","sz300735","sz300736","sz300737","sz300738","sz300739","sz300740","sz300741","sz300743","sz300745","sz300746","sz300747","sz300748","sz300749","sz300750","sz300751","sz300752","sz300753","sz300755","sz300756","sz300757","sz300758","sz300759","sz300760","sz300761","sz300762","sz300763","sz300765","sz300766","sz300767","sz300768","sz300769","sz300770","sz300771","sz300772","sz300773","sz300774","sz300775","sz300776","sz300777","sz300778","sz300779","sz300780","sz300781","sz300782","sz300783","sz300784","sz300785","sz300786","sz300787","sz300788","sz300789","sz300790","sz300791","sz300792","sz300793","sz300795","sz300796","sz300797","sz300798","sz300800","sz300801","sz300802","sz300803","sz300804","sz300805","sz300806","sz300807","sz300808","sz300809","sz300810","sz300811","sz300812","sz300813","sz300814","sz300815","sz300816","sz300817","sz300818","sz300819","sz300820","sz300821","sz300822","sz300823","sz300824","sz300825","sz300826","sz300827","sz300828","sz300829","sz300830","sz300831","sz300832","sz300833","sz300834","sz300835","sz300836","sz300837","sz300838","sz300839","sz300840","sz300841","sz300842","sz300843","sz300844","sz300845","sz300846","sz300847","sz300848","sz300849","sz300850","sz300851","sz300852","sz300853","sz300854","sz300855","sz300856","sz300857","sz300858","sz300859","sz300860","sz300861","sz300862","sz300863","sz300864","sz300865","sz300866","sz300867","sz300868","sz300869","sz300870","sz300871","sz300872","sz300873","sz300875","sz300876","sz300877","sz300878","sz300879","sz300880","sz300881","sz300882","sz300883","sz300884","sz300885","sz300886","sz300887","sz300888","sz300889","sz300890","sz300891","sz300892","sz300893","sz300894","sz300895","sz300896","sz300897","sz300898","sz300899","sz300900","sz300901","sz300902","sz300903","sz300904","sz300905","sz300906","sz300907","sz300908","sz300909","sz300910","sz300911","sz300912","sz300913","sz300915","sz300916","sz300917","sz300918","sz300919","sz300920","sz300921","sz300922","sz300923","sz300925","sz300926","sz300927","sz300928","sz300929","sz300930","sz300931","sz300932","sz300933","sz300935","sz300936","sz300937","sz300938","sz300939","sz300940","sz300941","sz300942","sz300943","sz300945","sz300946","sz300947","sz300948","sz300949","sz300950","sz300951","sz300952","sz300953","sz300955","sz300956","sz300957","sz300958","sz300959","sz300960","sz300961","sz300962","sz300963","sz300964","sz300965","sz300966","sz300967","sz300968","sz300969","sz300970","sz300971","sz300972","sz300973","sz300975","sz300976","sz300977","sz300978","sz300979","sz300980","sz300981","sz300982","sz300983","sz300984","sz300985","sz300986","sz300987","sz300988","sz300989","sz300990","sz300991","sz300992","sz300993","sz300994","sz300995","sz300996","sz300997","sz300998","sz300999","sz301000","sz301001","sz301002","sz301003","sz301004","sz301005","sz301006","sz301007","sz301008","sz301009","sz301010","sz301011","sz301012","sz301013","sz301015","sz301016","sz301017","sz301018","sz301019","sz301020","sz301021","sz301022","sz301023","sz301024","sz301025","sz301026","sz301027","sz301028","sz301029","sz301030","sz301031","sz301032","sz301033","sz301035","sz301036","sz301037","sz301038","sz301039","sz301040","sz301041","sz301042","sz301043","sz301045","sz301046","sz301047","sz301048","sz301049","sz301050","sz301051","sz301052","sz301053","sz301055","sz301056","sz301057","sz301058","sz301059","sz301060","sz301061","sz301062","sz301063","sz301065","sz301066","sz301067","sz301068","sz301069","sz301070","sz301071","sz301072","sz301073","sz301075","sz301076","sz301077","sz301078","sz301079","sz301080","sz301081","sz301082","sz301083","sz301085","sz301086","sz301087","sz301088","sz301089","sz301090","sz301091","sz301092","sz301093","sz301095","sz301096","sz301097","sz301098","sz301099","sz301100","sz301101","sz301102","sz301103","sz301105","sz301106","sz301107","sz301108","sz301109","sz301110","sz301111","sz301112","sz301113","sz301115","sz301116","sz301117","sz301118","sz301119","sz301120","sz301121","sz301122","sz301123","sz301125","sz301126","sz301127","sz301128","sz301129","sz301130","sz301131","sz301132","sz301133","sz301135","sz301136","sz301137","sz301138","sz301141","sz301148","sz301149","sz301150","sz301151","sz301152","sz301153","sz301155","sz301156","sz301157","sz301158","sz301159","sz301160","sz301161","sz301162","sz301163","sz301165","sz301166","sz301167","sz301168","sz301169","sz301170","sz301171","sz301172","sz301173","sz301175","sz301176","sz301177","sz301178","sz301179","sz301180","sz301181","sz301182","sz301183","sz301185","sz301186","sz301187","sz301188","sz301189","sz301190","sz301191","sz301192","sz301193","sz301195","sz301196","sz301197","sz301198","sz301199","sz301200","sz301201","sz301202","sz301203","sz301205","sz301206","sz301207","sz301208","sz301209","sz301210","sz301211","sz301212","sz301213","sz301215","sz301216","sz301217","sz301218","sz301219","sz301220","sz301221","sz301222","sz301223","sz301225","sz301226","sz301227","sz301228","sz301229","sz301230","sz301231","sz301232","sz301233","sz301234","sz301235","sz301236","sz301237","sz301238","sz301239","sz301246","sz301248","sz301251","sz301252","sz301255","sz301256","sz301257","sz301258","sz301259","sz301260","sz301261","sz301262","sz301263","sz301265","sz301266","sz301267","sz301268","sz301269","sz301270","sz301272","sz301273","sz301275","sz301276","sz301277","sz301278","sz301279","sz301280","sz301281","sz301282","sz301283","sz301285","sz301286","sz301287","sz301288","sz301289","sz301290","sz301291","sz301292","sz301293","sz301295","sz301296","sz301297","sz301298","sz301299","sz301300","sz301301","sz301302","sz301303","sz301305","sz301306","sz301307","sz301308","sz301309","sz301310","sz301311","sz301312","sz301313","sz301314","sz301315","sz301316","sz301317","sz301318","sz301319","sz301320","sz301321","sz301322","sz301323","sz301325","sz301326","sz301327","sz301328","sz301329","sz301330","sz301331","sz301332","sz301333","sz301335","sz301336","sz301337","sz301338","sz301339","sz301345","sz301348","sz301349","sz301353","sz301355","sz301356","sz301357","sz301358","sz301359","sz301360","sz301361","sz301362","sz301363","sz301365","sz301366","sz301367","sz301368","sz301369","sz301370","sz301371","sz301372","sz301373","sz301376","sz301377","sz301378","sz301379","sz301380","sz301381","sz301382","sz301383","sz301386","sz301387","sz301388","sz301389","sz301390","sz301391","sz301392","sz301393","sz301395","sz301396","sz301397","sz301398","sz301399","sz301408","sz301413","sz301418","sz301419","sz301421","sz301428","sz301429","sz301439","sz301446","sz301448","sz301449","sz301456","sz301458","sz301459","sz301468","sz301469","sz301479","sz301486","sz301487","sz301488","sz301489","sz301491","sz301498","sz301499","sz301500","sz301501","sz301502","sz301503","sz301505","sz301507","sz301508","sz301509","sz301510","sz301511","sz301512","sz301513","sz301515","sz301516","sz301517","sz301518","sz301519","sz301520","sz301522","sz301525","sz301526","sz301528","sz301529","sz301531","sz301533","sz301535","sz301536","sz301538","sz301539","sz301548","sz301550","sz301551","sz301552","sz301555","sz301556","sz301557","sz301558","sz301559","sz301560","sz301563","sz301565","sz301566","sz301567","sz301568","sz301569","sz301571","sz301575","sz301577","sz301578","sz301580","sz301581","sz301583","sz301584","sz301585","sz301586","sz301587","sz301588","sz301589","sz301590","sz301591","sz301592","sz301595","sz301596","sz301598","sz301599","sz301600","sz301601","sz301602","sz301603","sz301606","sz301607","sz301608","sz301609","sz301611","sz301613","sz301616","sz301617","sz301618","sz301622","sz301626","sz301628","sz301629","sz301630","sz301631","sz301632","sz301633","sz301636","sz301638","sz301655","sz301656","sz301658","sz301660","sz301661","sz301662","sz301665","sz301666","sz301667","sz301668","sz301669","sz301677","sz301678","sz301680","sz301682","sz301683","sz301686","sz301687","sz301688","sz301689","sz301696","sz301697","sz301699","sz301707","sz301716","sz301717","sz301718"]);
+const Model = (() => {
   const presets = {
     exit: { name:'次日退出优先', score:75, watch:60, market:10, theme:10, volume:1.2, minGap:0.01, minAmount:0, maxStep:0.70, peers:5, samples:8, full:0.90, profit:0.50, lookback:60 },
     hot: { name:'热点强势', score:80, watch:65, market:10, theme:18, volume:1.5, minGap:0.02, minAmount:0, maxStep:0.75, peers:5, samples:8, full:0.90, profit:0.50, lookback:60 },
@@ -943,6 +1198,22 @@ const PriceChart=(()=>{
     }
     return markers;
   }
+  function findGaps(bars) {
+    const gaps=[];
+    for(let index=1;index<bars.length;index++) {
+      const previous=bars[index-1],current=bars[index];
+      let gap=null;
+      if(Number.isFinite(previous.high)&&Number.isFinite(current.low)&&current.low>previous.high) {
+        gap={index,direction:'up',low:previous.high,high:current.low,filledIndex:null};
+        for(let fill=index+1;fill<bars.length;fill++)if(bars[fill].low<=gap.low){gap.filledIndex=fill;break;}
+      } else if(Number.isFinite(previous.low)&&Number.isFinite(current.high)&&current.high<previous.low) {
+        gap={index,direction:'down',low:current.high,high:previous.low,filledIndex:null};
+        for(let fill=index+1;fill<bars.length;fill++)if(bars[fill].high>=gap.high){gap.filledIndex=fill;break;}
+      }
+      if(gap)gaps.push(gap);
+    }
+    return gaps;
+  }
   function indicatorValues(panel,index,bar,study) {
     const vals=(keys,values,tints,precision=2)=>keys.map((key,i)=>[key,fmt(values[i],precision),tints[i]]);
     if(panel==='VOL')return [['VOL',compact(bar.volume),colors.blue]];
@@ -955,15 +1226,16 @@ const PriceChart=(()=>{
     if(panel==='VRATIO')return [['量比',`${fmt(study.volRatio[index])}×`,colors.blue]];
     return vals([panel],[study[panel.toLowerCase()]?.[index]],[colors.blue],panel==='TRIX'?3:2);
   }
-  function mount(canvas,{bars,study,period,overlay,indicators,turns,readout,chartState,digits=2,previousPrice=null,sessionDate=null,position=null}) {
+  function mount(canvas,{bars,study,period,overlay,indicators,turns,showGaps=false,readout,chartState,digits=2,previousPrice=null,sessionDate=null,position=null}) {
     cleanup();
     const context=canvas.getContext('2d');
     const isLine=period==='line';
     let visible=chartState?.visible??80;
     let offset=chartState?.offset??0;
     let hover=null,hoverX=null,hoverY=null,drag=null,geometries=null;
-    let tradeMarkers, slots;
+    let tradeMarkers, slots, gaps;
     function prepare() {
+      gaps=showGaps&&!isLine?findGaps(bars):[];
       if(isLine) {
         bars=bars.filter(bar=>sessionSlot(bar.time)!==null&&Number.isFinite(bar.close));
         slots=bars.map(bar=>sessionSlot(bar.time));
@@ -988,6 +1260,7 @@ const PriceChart=(()=>{
       tooltip.style.transform=`translate(${Math.min(maxLeft,Math.max(left,preferredX))}px,${Math.min(maxTop,Math.max(top,preferredY))}px)`;
     }
     const panelReadouts=[...surface?.querySelectorAll('.subchart-readout')??[]];
+    const gapSummary=surface?.querySelector('#chart-gap-summary');
     const save=()=>{if(chartState){chartState.visible=visible;chartState.offset=offset;}};
     function draw() {
       const width=canvas.clientWidth;
@@ -1013,6 +1286,7 @@ const PriceChart=(()=>{
       if(!points.length) return;
       const spacing=plotWidth/(isLine?lastSessionSlot:points.length);
       const x=index=>left+(isLine?slots[index]:index-start+0.5)*spacing;
+      const visibleGaps=gaps.filter(gap=>gap.index<end&&(gap.filledIndex===null||gap.filledIndex>=start));
       geometries={left,right,spacing,start,end};
       for(const control of canvas.parentElement.querySelectorAll('.subchart-toolbar')) {
         control.style.top=`${mainHeight+(Number(control.dataset.slot)+1)*subHeight-31}px`;
@@ -1089,6 +1363,18 @@ const PriceChart=(()=>{
         const last=points.at(-1),tint=previousPrice>0?lineTone(last.close,previousPrice):colors.blue;
         ctx.fillStyle=tint;ctx.beginPath();ctx.arc(x(end-1),y(last.close),2.6,0,Math.PI*2);ctx.fill();
       } else {
+        if(visibleGaps.length) {
+          ctx.save();ctx.beginPath();ctx.rect(left,plotTop,plotWidth,plotBottom-plotTop);ctx.clip();
+          for(const gap of visibleGaps) {
+            const startX=Math.max(left,x(gap.index)-spacing/2);
+            const endX=Math.min(right,gap.filledIndex===null?right:x(gap.filledIndex)+spacing/2);
+            const top=y(gap.high),bottom=y(gap.low),tone=gap.direction==='up'?'#c91f39':'#148161';
+            ctx.fillStyle=gap.direction==='up'?'#c91f391c':'#1481611c';ctx.fillRect(startX,top,Math.max(1,endX-startX),Math.max(1,bottom-top));
+            ctx.setLineDash([4,3]);ctx.strokeStyle=tone;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(startX,top);ctx.lineTo(endX,top);ctx.moveTo(startX,bottom);ctx.lineTo(endX,bottom);ctx.stroke();ctx.setLineDash([]);
+            if(gap.index>=start)label(gap.direction==='up'?'向上跳空':'向下跳空',Math.min(right-3,startX+3),top+8,tone,'left',9);
+          }
+          ctx.restore();
+        }
         if(turns&&study)for(const zone of study.zones.slice(-12)) {
           if(zone.end<start||zone.start>=end)continue;
           const x0=Math.max(left,x(zone.start)),x1=Math.min(right,x(zone.end));
@@ -1232,10 +1518,18 @@ const PriceChart=(()=>{
       if(tooltip) {
         tooltip.hidden=hover===null||hover<start||hover>=end;
         if(!tooltip.hidden) {
-          const markup=`<strong>${e(isLine&&sessionDate?`${sessionDate} ${active.time}`:active.time)}</strong><dl>${fields.map(([key,value,change])=>`<div><dt>${key}</dt><dd class="${change>0?'pos':change<0?'neg':''}">${value}</dd></div>`).join('')}${(tradeMarkers.get(index)??[]).map(trade=>`<div><dt>${trade.side==='buy'?'B 买入':'S 卖出'}</dt><dd>${fmt(trade.price,digits)} · ${trade.shares}股</dd></div>`).join('')}</dl>`;
+          const relatedGaps=visibleGaps.filter(gap=>index>=gap.index&&(gap.filledIndex===null||index<=gap.filledIndex));
+          const gapFields=relatedGaps.map(gap=>[gap.direction==='up'?'向上跳空':'向下跳空',`${fmt(gap.low,digits)} – ${fmt(gap.high,digits)} · ${gap.filledIndex===index?'本 K 回补':'当时未回补'}`]);
+          const markup=`<strong>${e(isLine&&sessionDate?`${sessionDate} ${active.time}`:active.time)}</strong><dl>${fields.map(([key,value,change])=>`<div><dt>${key}</dt><dd class="${change>0?'pos':change<0?'neg':''}">${value}</dd></div>`).join('')}${gapFields.map(([key,value])=>`<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}${(tradeMarkers.get(index)??[]).map(trade=>`<div><dt>${trade.side==='buy'?'B 买入':'S 卖出'}</dt><dd>${fmt(trade.price,digits)} · ${trade.shares}股</dd></div>`).join('')}</dl>`;
           if(tooltip.innerHTML!==markup)tooltip.innerHTML=markup;
           positionTooltip(width,height);
         }
+      }
+      if(gapSummary) {
+        const up=visibleGaps.filter(gap=>gap.direction==='up'),down=visibleGaps.filter(gap=>gap.direction==='down');
+        const open=gap=>gap.filledIndex===null||gap.filledIndex>=end;
+        gapSummary.textContent=visibleGaps.length?`跳空缺口 ${visibleGaps.length} 处 · 向上 ${up.length}（未回补 ${up.filter(open).length}） · 向下 ${down.length}（未回补 ${down.filter(open).length}）`:'当前可见区间无跳空缺口';
+        gapSummary.hidden=!showGaps||isLine;
       }
     }
     const wheel=event=>{
@@ -1284,7 +1578,7 @@ const PriceChart=(()=>{
       draw();
     }};
   }
-  return {mount,panels,sessionSlot,release:()=>cleanup()};
+  return {mount,panels,sessionSlot,findGaps,release:()=>cleanup()};
 })();
 
 const MarketCheck=(()=>{
@@ -1299,12 +1593,27 @@ const MarketCheck=(()=>{
     if(!value)throw Error(message);
     return value;
   }
-  async function readAt(base,route,params={},limit=15000) {
+  async function combineListings(first,readPart) {
+    if(!Number.isInteger(first.parts)||first.parts<=1)return first;
+    if(first.parts>15)throw Error('行情分页超出预期。');
+    const rest=await Promise.allSettled(Array.from({length:first.parts-1},(_,index)=>readPart(index+1)));
+    const chunks=[first,...rest.map(part=>part.value).filter(part=>part?.totalPages===first.totalPages)];
+    const rows=new Map();
+    for(const part of chunks)for(const row of part.rows)rows.set(row.symbol,row);
+    if(!rows.size)throw Error('行情列表暂不可用。');
+    return {...first,rows:[...rows.values()],pages:chunks.reduce((sum,part)=>sum+part.pages,0),
+      stale:chunks.some(part=>part.stale),at:chunks.map(part=>part.at).sort()[0]};
+  }
+  async function readAt(base,route,params={},limit=25000) {
     const target=new URL(route,base);
     target.search=new URLSearchParams(params);
     const response=await fetch(target,{cache:'no-store',signal:AbortSignal.timeout(limit)});
     if(!response.ok)throw Error(`服务返回 HTTP ${response.status}。`);
-    try{return await response.json();}
+    try{
+      const data=await response.json();
+      if(route==='universe'&&params.part==null)return combineListings(data,part=>readAt(base,route,{part},limit));
+      return data;
+    }
     catch{throw Error('服务未返回 JSON 行情数据。');}
   }
   async function run(read) {
@@ -1352,6 +1661,9 @@ const MarketCheck=(()=>{
     const funds=([kind,label])=>check(label,async()=>{
       const value=await read('fund-ranks',{kind,scope:'all'});
       const rows=Array.isArray(value?.rows)?value.rows:[];
+      if(value.metric==='net'&&rows.some(row=>knownName(row?.name)&&Number.isFinite(row.net))){
+        return {detail:`${rows.length} 条总净流入 · 资金日期与主力、暗盘字段暂缺`,dark:false};
+      }
       const valid=rows.filter(row=>knownName(row?.name)&&Number.isFinite(row.main)&&/^\d{4}-\d{2}-\d{2}/.test(row.time??''));
       requireValue(valid.length,'缺少带交易日期的主力资金。');
       const dark=valid.some(row=>Number.isFinite(row.dark));
@@ -1364,7 +1676,7 @@ const MarketCheck=(()=>{
     const items=[list,index,individual,...extras];
     return {items,canConnect:list.ok&&index.ok&&individual.ok,complete:items.every(item=>item.ok&&item.book!==false&&item.capital!==false&&item.dark!==false)};
   }
-  return {readAt,run};
+  return {readAt,run,combineListings};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=MarketCheck;
 </script>
@@ -1451,8 +1763,12 @@ function notify(message) {
   toast.classList.add('visible');
   toastTimer=setTimeout(()=>toast.classList.remove('visible'),3200);
 }
+function savePersonal(key,value) {
+  localStorage.setItem(key,JSON.stringify(value));
+  window.dispatchEvent(new Event('desk-saved'));
+}
 function save() {
-  try { localStorage.setItem(storageKey,JSON.stringify(data)); return true; }
+  try { savePersonal(storageKey,data); return true; }
   catch { return false; }
 }
 function saveNotice(message) {
@@ -1812,8 +2128,30 @@ const Live=(()=>{
     if(/^(00[0-3]|30[01]|1\d\d)\d{3}$/.test(code))return 'sz'+code;
     return '';
   }
-  async function api(path,params={},limit=path==='auction'||path==='board'?32_000:12_000) {
+  const builtIn=!sampleSite&&!!document.querySelector('meta[name="desk-cloud"]')&&!savedEndpoint;
+  let retryDirectAt=0;
+  async function api(path,params={},limit=path==='auction'||path==='board'?32_000:15_000) {
     if(!connected)throw Error('离线预览');
+    if(builtIn&&Date.now()>=retryDirectAt&&['indices','quote','quotes','universe','bars'].includes(path)) {
+      try {
+        const payload=await DirectFeed.read(path,params);
+        if(path==='universe')void DirectFeed.updateDirectory(()=>serverApi(path,params,limit)).catch(()=>{});
+        return payload;
+      } catch {
+        if(path==='universe')retryDirectAt=Date.now()+60_000;
+      }
+    }
+    if(!publicPage&&builtIn&&['sectors','fund-ranks','board','fund-flow','auction','context'].includes(path)){
+      const cloud=document.querySelector('meta[name="desk-cloud"]').content;
+      try{
+        const value=await MarketCheck.readAt(cloud,path,params,limit);
+        if(!value.stale&&(path!=='auction'||value.rows?.length))return value;
+        return await serverApi(path,params,limit).catch(()=>value);
+      }catch{ /* The local adapters can still reach domestic sources. */ }
+    }
+    return serverApi(path,params,limit);
+  }
+  async function serverApi(path,params,limit) {
     const query=new URLSearchParams(params);
     if(staticSample) {
       const data=staticSample(path,query);
@@ -1824,6 +2162,7 @@ const Live=(()=>{
     const response=await fetch(`${resource}${query.size?'?'+query:''}`,{signal:AbortSignal.timeout(limit),cache:'no-store'});
     const payload=await response.json();
     if(!response.ok)throw Error(payload.error||'行情暂无回报');
+    if(path==='universe'&&params.part==null)return MarketCheck.combineListings(payload,part=>serverApi(path,{part},limit));
     return payload;
   }
   const gate=document.querySelector('#public-connection');
@@ -1843,6 +2182,7 @@ const Live=(()=>{
   if(publicPage){
     settingsButton.setAttribute('aria-controls',gate.id);
     heading.textContent=connected?'行情连接':'行情服务尚未连接';
+    if(connected)gate.querySelector('p').textContent='已连接行情服务。交易时段自动刷新，休市时显示最近交易日的报价。';
     resetButton.hidden=!savedEndpoint;
     form.elements.endpoint.value=endpoint.startsWith('https:')?endpoint:'';
     settingsButton.addEventListener('click',()=>{
@@ -2032,9 +2372,9 @@ const Live=(()=>{
     const requests=groups.filter(group=>manual||group.some(code=>!ticks.has(code)||Date.now()-(ticks.get(code).checked??0)>10_000)).map(group=>api('quotes',{symbols:group.join(',')}).then(payload=>{
       putTicks(payload.quotes,payload);if(!payload.stale)state.last=Date.parse(payload.at)||Date.now();paint();
     }));
-    if(manual||Date.now()-state.sectorChecked>52_000) {
+    if(manual||Date.now()-state.sectorChecked>(state.sectors?.concept?.length&&state.sectors?.industry?.length?52_000:4500)) {
       state.sectorChecked=Date.now();
-      requests.push(api('sectors').then(value=>{state.sectors=value;paintContext();if(view==='themes')Boards.syncCards();}));
+      requests.push(api('sectors',{},20000).then(value=>{state.sectors=value;paintContext();if(view==='themes')Boards.syncCards();}));
     }
     const contextTask=async()=>{
       let index=0;
@@ -2061,23 +2401,27 @@ const Live=(()=>{
     return `<p class="live-sector-meta">${source} · 本次拉取 ${time}${state.sectors?.stale?' · 缓存':''}</p><div class="content-grid">${body('industry','行业涨幅榜')}${body('concept','概念涨幅榜')}</div>`;
   }
   function paintSectors() {const area=document.querySelector('#live-sector-content');if(area)area.innerHTML=sectorPanel();}
-  return {api,connected,connectionPanel,state,quoteState,marketSession,get,symbol,addIndex,addUniverse,putTicks,queue,refresh,cells,board,newsMarkup,sectorPanel,clock,fmt,change,direction,fetchContext,lookupContext};
+  return {api,connected,connectionPanel,state,quoteState,marketSession,get,symbol,addIndex,addUniverse,putTicks,queue,refresh,cells,board,newsMarkup,sectorPanel,clock,localClock,fmt,change,direction,fetchContext,lookupContext};
 })();
 
-(() => {
-  const keys=[storageKey,'research-portfolio-v1','research-portfolio-archives-v1','research-dashboard-v1'];
+const PersonalBackup=(() => {
+  const feeSettingsKey='research-trading-fees-v1';
+  const keys=[storageKey,'research-portfolio-v1','research-portfolio-archives-v1','research-dashboard-v1',feeSettingsKey];
   const format='preopen-desk-backup';
   const isObject=row=>!!row&&typeof row==='object'&&!Array.isArray(row);
   const validFavorite=row=>isObject(row)&&typeof row.code==='string'&&typeof row.name==='string'&&(row.addedAt==null||typeof row.addedAt==='string');
   const tradeBase=row=>isObject(row)&&typeof row.id==='string'&&typeof row.symbol==='string'&&Number.isFinite(row.created)&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(row.time??'');
   const validators={
     [storageKey]:row=>isObject(row)&&isObject(row.rules)&&isObject(row.saved)&&['demo','real'].every(mode=>isObject(row.saved[mode])&&Object.values(row.saved[mode]).every(validFavorite))&&Array.isArray(row.history),
-    'research-portfolio-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&['buy','sell'].includes(row.side)&&Number.isFinite(row.price)&&row.price>0&&Number.isSafeInteger(row.shares)&&row.shares>0&&Number.isFinite(row.fee)&&row.fee>=0),
+    'research-portfolio-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&['buy','sell'].includes(row.side)&&Number.isFinite(row.price)&&row.price>0&&Number.isSafeInteger(row.shares)&&row.shares>0&&Number.isFinite(row.fee)&&row.fee>=0&&(row.commission===undefined||Number.isFinite(row.commission)&&row.commission>=0)&&(row.commissionRate===undefined||Number.isFinite(row.commissionRate)&&row.commissionRate>=0&&row.commissionRate<=100)&&(row.otherFee===undefined||Number.isFinite(row.otherFee)&&row.otherFee>=0)),
     'research-portfolio-archives-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&row.side==='archive'),
-    'research-dashboard-v1':row=>isObject(row)&&(row.watch==null||isObject(row.watch))&&(row.rules==null||Array.isArray(row.rules))&&(row.events==null||Array.isArray(row.events))
+    'research-dashboard-v1':row=>isObject(row)&&(row.watch==null||isObject(row.watch))&&(row.rules==null||Array.isArray(row.rules))&&(row.events==null||Array.isArray(row.events)),
+    [feeSettingsKey]:row=>isObject(row)&&Number.isFinite(row.commissionRate)&&row.commissionRate>=0&&row.commissionRate<=100
   };
-  function exportBackup(){
-    const records=Object.fromEntries(keys.map(key=>[key,JSON.parse(localStorage.getItem(key))]));
+  function read(){
+    return Object.fromEntries(keys.map(key=>[key,JSON.parse(localStorage.getItem(key))]));
+  }
+  function exportBackup(records=read()){
     const createdAt=new Date().toISOString();
     const json=JSON.stringify({format,version:1,createdAt,records},null,2);
     const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
@@ -2094,18 +2438,24 @@ const Live=(()=>{
     let backup;
     try{backup=JSON.parse((await file.text()).replace(/^\uFEFF/,''));}
     catch{throw Error('备份文件无法读取。');}
+    apply(backup);
+  }
+  function apply(backup){
+    const requiredKeys=keys.filter(key=>key!==feeSettingsKey);
     if(backup?.format!==format||backup.version!==1||!isObject(backup.records)||
-       !keys.every(key=>Object.hasOwn(backup.records,key)&&(backup.records[key]===null||validators[key](backup.records[key])))){
+       !requiredKeys.every(key=>Object.hasOwn(backup.records,key)&&(backup.records[key]===null||validators[key](backup.records[key])))||
+       Object.hasOwn(backup.records,feeSettingsKey)&&backup.records[feeSettingsKey]!==null&&!validators[feeSettingsKey](backup.records[feeSettingsKey])){
       throw Error('备份格式或数据不完整。请选择从本网站导出的备份。');
     }
+    Portfolio.summarize(backup.records['research-portfolio-v1']??[],backup.records['research-portfolio-archives-v1']??[]);
     const previous=new Map(keys.map(key=>[key,localStorage.getItem(key)]));
     function write(key,value){
       if(value===null)localStorage.removeItem(key);
       else localStorage.setItem(key,value);
     }
     try{
-      for(const key of keys)if(backup.records[key]===null)localStorage.removeItem(key);
-      const changes=keys.filter(key=>backup.records[key]!==null).map(key=>[key,JSON.stringify(backup.records[key])]);
+      for(const key of keys)if(Object.hasOwn(backup.records,key)&&backup.records[key]===null)localStorage.removeItem(key);
+      const changes=keys.filter(key=>Object.hasOwn(backup.records,key)&&backup.records[key]!==null).map(key=>[key,JSON.stringify(backup.records[key])]);
       changes.sort(([a,x],[b,y])=>(x.length-(previous.get(a)?.length??0))-(y.length-(previous.get(b)?.length??0)));
       for(const [key,value] of changes)write(key,value);
     }catch{
@@ -2118,7 +2468,7 @@ const Live=(()=>{
     trigger.addEventListener('click',()=>{
       showDialog('迁移个人数据','换电脑或浏览器时，可用个人备份恢复现有记录。',`
         <div class="personal-backup">
-          <p>备份包含自选、成交、持仓归档、告警和选股设置。文件中含个人交易记录，请自行保管。</p>
+          <p>备份包含自选、成交、持仓归档、佣金费率、告警和选股设置。文件中含个人交易记录，请自行保管。</p>
           <div>${button('下载个人备份','download','type="button" data-backup-export','primary')}</div>
           <form id="personal-restore" class="personal-backup">
             <label>选择个人备份 <input name="backup" type="file" accept=".json,application/json" required></label>
@@ -2145,6 +2495,7 @@ const Live=(()=>{
     try{await restoreBackup(form.elements.backup.files[0]);location.reload();}
     catch(error){status.textContent=error.message;submit.disabled=false;}
   });
+  return {read,exportBackup,apply,format,keys};
 })();
 
 const Screener=(()=>{
@@ -2515,8 +2866,26 @@ const Boards=(()=>{
     state.loading=true;state.stamp=Date.now();
     const id=state.sequence;
     const params={code:state.item.code,name:state.item.name};
-    const member=Live.api('board',params).then(value=>{if(id===state.sequence){state.members=value;state.error='';if(view==='board')syncMembers();}}).catch(error=>{if(id===state.sequence)state.error=error.message;});
-    const chart=Live.api('board',{...params,part:'bars'}).then(value=>{if(id===state.sequence){state.bars=value;state.chartError='';}}).catch(error=>{if(id===state.sequence)state.chartError=error.message;});
+    const member=Live.api('board',params).then(value=>{
+      if(id!==state.sequence)return;
+      state.members=value;
+      state.error='';
+      if(view==='board')syncMembers();
+      return value;
+    }).catch(error=>{if(id===state.sequence)state.error=error.message;});
+    async function loadChart(){
+      if(params.code.startsWith('BK')||sampleSite){
+        try{return await Live.api('board',{...params,part:'bars'},15000);}
+        catch{/* Use the verified member list to rebuild the series. */}
+      }
+      const response=await member;
+      if(!response?.members?.length)throw Error('此板块缺少可用成分股。');
+      try{return await DirectFeed.boardHistory(response.members);}
+      catch{return Live.api('board',{...params,part:'bars'});}
+    }
+    const chart=loadChart().then(value=>{
+      if(id===state.sequence){state.bars=value;state.chartError='';}
+    }).catch(error=>{if(id===state.sequence)state.chartError=error.message;});
     await Promise.all([member,chart]);
     if(id===state.sequence){state.loading=false;if(view==='board'){render();void refreshSignals();}}
   }
@@ -2524,7 +2893,7 @@ const Boards=(()=>{
     const node=document.querySelector('#board-chart');
     if(view==='board'&&node&&state.bars?.bars?.length) {
       const data=state.bars.bars;
-      PriceChart.mount(node,{bars:data,study:Technical.analyze(data),period:'day',overlay:'ma',indicators:[],turns:false,readout:document.querySelector('#board-readout'),chartState:state.viewport});
+      PriceChart.mount(node,{bars:data,study:Technical.analyze(data),period:'day',overlay:'ma',indicators:[],turns:false,showGaps:state.bars.sample===null,readout:document.querySelector('#board-readout'),chartState:state.viewport});
     }
   }
   function open(row,kind=state.kind){
@@ -2552,18 +2921,20 @@ const Boards=(()=>{
 const Portfolio=(()=>{
   const key='research-portfolio-v1';
   const archiveKey='research-portfolio-archives-v1';
+  const feeSettingsKey='research-trading-fees-v1';
+  const defaultCommissionRate=1.3;
   const state={tab:'positions',entries:read(key),archives:read(archiveKey),history:[],covered:0,loading:false,profitViewport:{},historyKey:''};
   const money=value=>value===null||value===undefined?'—':`${Live.fmt(value)} 元`;
   const gains=value=>`<span class="${Live.direction(value)}">${money(value)}</span>`;
   function read(storageKey) {
     try {const rows=JSON.parse(localStorage.getItem(storageKey)||'[]');return Array.isArray(rows)?rows:[];}catch{return [];}
   }
-  function write(rows){localStorage.setItem(key,JSON.stringify(rows));state.entries=rows;}
+  function write(rows){savePersonal(key,rows);state.entries=rows;}
   const sort=(rows)=>[...rows].sort((a,b)=>a.time.localeCompare(b.time)||a.created-b.created||a.id.localeCompare(b.id));
   const security=/^(?:sh(?:60[0135]|68[89]|5\d\d)|sz(?:00[0-3]|30[01]|1\d\d))\d{3}$/;
   function summarize(entries,archives=state.archives) {
     const holdings=new Map();
-    const result={holdings,spent:0,realized:0,fees:0};
+    const result={holdings,spent:0,realized:0,fees:0,commissions:0};
     for(const row of sort([...entries,...archives])) {
       if(row.side==='archive') {
         const stock=holdings.get(row.symbol);
@@ -2574,6 +2945,7 @@ const Portfolio=(()=>{
       const stock=holdings.get(row.symbol);
       const amount=row.price*row.shares;
       result.fees+=row.fee;
+      result.commissions+=row.commission??0;
       if(row.side==='buy') {
         const cost=amount+row.fee;
         stock.lots.push({shares:row.shares,perShare:cost/row.shares});
@@ -2608,6 +2980,19 @@ const Portfolio=(()=>{
     const holding=summarize(state.entries).holdings.get(symbol);
     return {trades:sort(state.entries.filter(row=>row.symbol===symbol)),cost:holding?.shares>0?holding.cost/holding.shares:null};
   }
+  function commissionRate() {
+    try {
+      const saved=JSON.parse(localStorage.getItem(feeSettingsKey)||'null')?.commissionRate;
+      return Number.isFinite(saved)&&saved>=0&&saved<=100?saved:defaultCommissionRate;
+    } catch { return defaultCommissionRate; }
+  }
+  function commissionFor(price,shares,rate) {
+    return commissionForAmount(price*shares,rate);
+  }
+  function commissionForAmount(amount,rate=commissionRate()) {
+    if(!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<0||rate>100)return null;
+    return Math.round(amount*rate/100+Number.EPSILON)/100;
+  }
   function openTrade(options={}) {
     const record=options.record;
     const side=record?.side??options.side??'buy';
@@ -2616,15 +3001,20 @@ const Portfolio=(()=>{
     const price=record?.price??options.price??'';
     const current=Live.clock().slice(0,16).replace(' ','T');
     const digits=/^(sh5|sz1)/.test(symbol)?3:2;
-    const form=`<form id="portfolio-trade-form" data-trade-id="${e(record?.id??'')}"><div class="fields"><label class="field">证券代码<input name="symbol" value="${e(symbol?symbol.slice(2):'')}" required placeholder="六位代码"></label><label class="field">名称<input name="name" value="${e(name)}" placeholder="可留空，自动取行情名称"></label><label class="field">方向<select name="side"><option value="buy" ${side==='buy'?'selected':''}>买入</option><option value="sell" ${side==='sell'?'selected':''}>卖出</option></select></label><label class="field">成交时间（北京时间）<input type="datetime-local" name="time" value="${e(record?.time??current)}" max="${current}" required></label><label class="field">成交价（元）<input name="price" type="number" min="0.001" step="0.001" value="${e(typeof price==='number'?price.toFixed(digits):price)}" required></label><label class="field">数量（手）<input name="lots" type="number" min="0.01" max="1000000" step="0.01" value="${record?record.shares/100:1}" required></label><label class="field">该笔实际费用（元）<input name="fee" type="number" min="0" step="0.01" value="${record?.fee??0}" required></label></div><p id="portfolio-fill-total" aria-live="polite"></p><p class="form-error" id="portfolio-form-error" role="status"></p><div class="form-footer">${record?`<button class="button button-white" type="button" data-portfolio-remove="${e(record.id)}">删除记录</button>`:''}<button class="button button-primary" type="submit">${icon('check')}保存到成交复盘</button></div></form>`;
-    showDialog(record?'编辑成交记录':'手工记一笔成交','五档价格只作预填，可按实际成交修改。保存记录到本机账本。',form);
+    const rate=record?(record.commissionRate??0):commissionRate();
+    const otherFee=record?(record.otherFee??(record.commission===undefined?record.fee:0)):0;
+    const feeHint=record&&record.commission===undefined?'旧成交按已录入的实际费用保留，佣金率先置 0 以免重复扣费。如确认原费用不含佣金，可在此补算。':`佣金按万分之 ${Live.fmt(rate,1)} 逐笔计算，不设最低 5 元。其他费用可填写券商实际收取的税费及费用。`;
+    const form=`<form id="portfolio-trade-form" data-trade-id="${e(record?.id??'')}"><div class="fields"><label class="field">证券代码<input name="symbol" value="${e(symbol?symbol.slice(2):'')}" required placeholder="六位代码"></label><label class="field">名称<input name="name" value="${e(name)}" placeholder="可留空，自动取行情名称"></label><label class="field">方向<select name="side"><option value="buy" ${side==='buy'?'selected':''}>买入</option><option value="sell" ${side==='sell'?'selected':''}>卖出</option></select></label><label class="field">成交时间（北京时间）<input type="datetime-local" name="time" value="${e(record?.time??current)}" max="${current}" required></label><label class="field">成交价（元）<input name="price" type="number" min="0.001" step="0.001" value="${e(typeof price==='number'?price.toFixed(digits):price)}" required></label><label class="field">数量（手）<input name="lots" type="number" min="0.01" max="1000000" step="0.01" value="${record?record.shares/100:1}" required></label><label class="field">佣金费率（万分之）<input name="commissionRate" type="number" min="0" max="100" step="0.1" value="${rate}" required></label><label class="field">其他实际费用（元）<input name="otherFee" type="number" min="0" step="0.01" value="${otherFee}" required></label></div><p id="portfolio-fill-total" aria-live="polite"></p><p class="chart-tip fee-hint">${e(feeHint)}</p><p class="form-error" id="portfolio-form-error" role="status"></p><div class="form-footer">${record?`<button class="button button-white" type="button" data-portfolio-remove="${e(record.id)}">删除记录</button>`:''}<button class="button button-primary" type="submit">${icon('check')}保存到成交复盘</button></div></form>`;
+    showDialog(record?'编辑成交记录':'手工记一笔成交','五档价格只作预填，可按实际成交修改。佣金及费用会计入买入成本、卖出净额和盈亏。',form);
     updateTradeTotal();
   }
   function updateTradeTotal() {
     const form=document.querySelector('#portfolio-trade-form');if(!form)return;
-    const values=new FormData(form);const price=Number(values.get('price')),shares=Math.round(Number(values.get('lots'))*100),fee=Number(values.get('fee'));
+    const values=new FormData(form);const price=Number(values.get('price')),shares=Math.round(Number(values.get('lots'))*100),rate=Number(values.get('commissionRate')),otherFee=Number(values.get('otherFee'));
     const sell=values.get('side')==='sell';
-    const cash=price>0&&shares>0?`${sell?'预计到账':'预计支出'} ${money(price*shares+(sell?-fee:fee))} · ${int(shares)} 股`:'输入价格和手数后计算成交金额。';
+    const commission=price>0&&shares>0?commissionFor(price,shares,rate):null;
+    const totalFee=commission+otherFee;
+    const cash=price>0&&shares>0&&commission!==null&&Number.isFinite(otherFee)&&otherFee>=0?`佣金 ${money(commission)} · 其他费用 ${money(otherFee)} · 总费用 ${money(totalFee)} · ${sell?'预计到账':'预计支出'} ${money(price*shares+(sell?-totalFee:totalFee))} · ${int(shares)} 股`:'输入有效价格、手数、佣金费率和其他费用后计算成交金额。';
     document.querySelector('#portfolio-fill-total').textContent=cash;
   }
   function positions(book,mark) {
@@ -2634,7 +3024,7 @@ const Portfolio=(()=>{
   function historyTable() {
     const filtered=state.entries.filter(row=>matchesScope(row.symbol));
     if(!filtered.length)return empty('暂无成交记录','当前股票范围内的买入和卖出会显示在这里。');
-    return `<div class="table-wrap"><table class="table portfolio-table" aria-label="成交记录"><thead><tr><th>成交时间</th><th>股票</th><th>方向</th><th class="align-right">成交价</th><th class="align-right">数量</th><th class="align-right">净支出 / 到账</th><th>操作</th></tr></thead><tbody>${sort(filtered).reverse().map(row=>`<tr><td class="num">${e(row.time.replace('T',' '))}</td><td><button class="ticker" data-symbol="${e(row.symbol)}"><strong>${e(row.name)}</strong><small class="mono">${row.symbol.slice(2)}</small></button></td><td class="${row.side==='buy'?'pos':'neg'}">${row.side==='buy'?'买入':'卖出'}</td><td class="align-right num">${Live.fmt(row.price,3)}</td><td class="align-right num">${Live.fmt(row.shares/100)} 手</td><td class="align-right num">${money(row.shares*row.price+(row.side==='buy'?row.fee:-row.fee))}</td><td><button class="button-text" data-portfolio-edit="${e(row.id)}">编辑</button></td></tr>`).join('')}</tbody></table></div>`;
+    return `<div class="table-wrap"><table class="table portfolio-table" aria-label="成交记录"><thead><tr><th>成交时间</th><th>股票</th><th>方向</th><th class="align-right">成交价</th><th class="align-right">数量</th><th class="align-right">佣金 / 总费用</th><th class="align-right">净支出 / 到账</th><th>操作</th></tr></thead><tbody>${sort(filtered).reverse().map(row=>`<tr><td class="num">${e(row.time.replace('T',' '))}</td><td><button class="ticker" data-symbol="${e(row.symbol)}"><strong>${e(row.name)}</strong><small class="mono">${row.symbol.slice(2)}</small></button></td><td class="${row.side==='buy'?'pos':'neg'}">${row.side==='buy'?'买入':'卖出'}</td><td class="align-right num">${Live.fmt(row.price,3)}</td><td class="align-right num">${Live.fmt(row.shares/100)} 手</td><td class="align-right num">${money(row.commission??0)}<small class="value-sub">总费用 ${money(row.fee)}</small></td><td class="align-right num">${money(row.shares*row.price+(row.side==='buy'?row.fee:-row.fee))}</td><td><button class="button-text" data-portfolio-edit="${e(row.id)}">编辑</button></td></tr>`).join('')}</tbody></table></div>`;
   }
   function profitPanel() {
     const timeline=state.historyKey===JSON.stringify([state.entries,state.archives,data.mainBoardOnly])?state.history:[];
@@ -2644,7 +3034,7 @@ const Portfolio=(()=>{
     const book=summarize(state.entries.filter(row=>matchesScope(row.symbol)));
     const mark=valuation(book,code=>Live.get(code)?.price);
     return `${title('成交复盘','管理买入和卖出记录，按最新可用报价追踪持仓。',button('记一笔成交','plus','data-portfolio-new','primary'))}
-      <div class="portfolio-kpis">${kpi('累计买入含费',money(book.spent),'买入成交额与费用','wallet')}${kpi('持仓成本',money(mark.cost),`${mark.positions.length} 只在持`,'chart')}${kpi('持仓市值',money(mark.market),`行情覆盖 ${mark.priced} / ${mark.positions.length} 只`,'pulse')}${kpi('已实现盈亏',gains(book.realized),'扣除买卖费用','check')}${kpi('浮动盈亏',gains(mark.unrealized),'按最新报价估值','chart')}${kpi('累计盈亏',gains(mark.total),'已实现 + 浮动','flag')}</div>
+      <div class="portfolio-kpis">${kpi('累计买入含费',money(book.spent),'买入成交额与费用','wallet')}${kpi('持仓成本',money(mark.cost),`${mark.positions.length} 只在持`,'chart')}${kpi('持仓市值',money(mark.market),`行情覆盖 ${mark.priced} / ${mark.positions.length} 只`,'pulse')}${kpi('已实现盈亏',gains(book.realized),'扣除买卖费用','check')}${kpi('浮动盈亏',gains(mark.unrealized),'按最新报价估值','chart')}${kpi('累计盈亏',gains(mark.total),'已实现 + 浮动','flag')}${kpi('累计佣金',money(book.commissions),'买入和卖出佣金','wallet')}</div>
       <div class="segments portfolio-tabs"><button class="segment ${state.tab==='positions'?'active':''}" data-portfolio-tab="positions">我的持仓</button><button class="segment ${state.tab==='trades'?'active':''}" data-portfolio-tab="trades">实际成交</button><button class="segment ${state.tab==='profit'?'active':''}" data-portfolio-tab="profit">我的盈亏 K 线</button></div>
       <section class="card portfolio-content">${state.tab==='positions'?headerCard('持仓明细','按先进先出核算卖出成本。')+positions(book,mark):state.tab==='trades'?headerCard('成交明细',`共 ${state.entries.length} 笔`)+historyTable():profitPanel()}</section>`;
   }
@@ -2709,18 +3099,19 @@ const Portfolio=(()=>{
     if(event.target.id!=='portfolio-trade-form')return;
     event.preventDefault();
     const form=new FormData(event.target),symbol=Live.symbol(form.get('symbol'));
-    const price=Number(form.get('price')),shares=Math.round(Number(form.get('lots'))*100),fee=Number(form.get('fee'));
+    const price=Number(form.get('price')),shares=Math.round(Number(form.get('lots'))*100),rate=Number(form.get('commissionRate')),otherFee=Number(form.get('otherFee'));
+    const commission=commissionFor(price,shares,rate),fee=commission===null?NaN:commission+otherFee;
     const side=form.get('side'),time=String(form.get('time')||'');
-    const invalid=!security.test(symbol)||!(price>0)||!(shares>0)||!Number.isFinite(fee)||fee<0||time.length!==16||time>Live.clock().slice(0,16).replace(' ','T');
+    const invalid=!security.test(symbol)||!(price>0)||!(shares>0)||!Number.isFinite(rate)||rate<0||rate>100||!Number.isFinite(otherFee)||otherFee<0||time.length!==16||time>Live.clock().slice(0,16).replace(' ','T');
     const error=document.querySelector('#portfolio-form-error');
-    if(invalid){error.textContent='请核对证券代码、价格、数量、费用及成交时间。';return;}
+    if(invalid){error.textContent='请核对证券代码、价格、数量、佣金费率、其他费用及成交时间。';return;}
     if(side==='sell'&&fee>price*shares){error.textContent='卖出费用不能超过该笔成交金额。';return;}
     const record=state.entries.find(row=>row.id===event.target.dataset.tradeId);
     const name=String(form.get('name')||'').trim()||Live.get(symbol)?.name||symbol.slice(2);
     if(!matchesScope(symbol)&&!record){error.textContent='当前仅看主板，请切换股票范围后再记录这笔成交。';return;}
-    const row={id:record?.id??recordId(),created:record?.created??Date.now(),symbol,name,price,shares,fee,time,side};
+    const row={id:record?.id??recordId(),created:record?.created??Date.now(),symbol,name,price,shares,fee,commission,commissionRate:rate,otherFee,time,side};
     const next=[...state.entries.filter(item=>item.id!==row.id),row];
-    try{summarize(next);write(next);}catch(failure){error.textContent=failure.message;return;}
+    try{summarize(next);if(!record||record.commission!==undefined||rate>0)localStorage.setItem(feeSettingsKey,JSON.stringify({commissionRate:rate}));write(next);}catch(failure){error.textContent=failure.message||'浏览器无法保存成交记录。';return;}
     dialog.close();state.tab='positions';navigate('review');notify('成交已记入本机复盘');
   });
   document.addEventListener('click',event=>{
@@ -2735,7 +3126,7 @@ const Portfolio=(()=>{
       const reset={id:recordId(),symbol:portfolioArchive,side:'archive',created:Date.now(),time:Live.clock().slice(0,16).replace(' ','T')};
       try{
         const next=[...state.archives,reset];summarize(state.entries,next);
-        localStorage.setItem(archiveKey,JSON.stringify(next));state.archives=next;
+        savePersonal(archiveKey,next);state.archives=next;
       }catch(failure){notify(failure.message);return;}
       render();notify('已移出持仓，历史 B/S 保留');
     }
@@ -2749,7 +3140,13 @@ const Portfolio=(()=>{
     if(button.hasAttribute('data-profit-reload'))void refreshProfit(true);
   });
   function recordId(){return Array.from(crypto.getRandomValues(new Uint32Array(4)),value=>value.toString(16).padStart(8,'0')).join('');}
-  return {page,mount,revalue,summarize,valuation,chartData};
+  function reload(){
+    state.entries=read(key);
+    state.archives=read(archiveKey);
+    state.historyKey='';
+    state.history=[];
+  }
+  return {page,mount,revalue,summarize,valuation,chartData,commissionRate,commissionForAmount,reload};
 })();
 
 const Watchlist=(()=>{
@@ -3021,6 +3418,7 @@ const Funds=(()=>{
   }
   function results() {
     const rows=sortedRows();
+    const fields=rows.some(row=>Number.isFinite(row.net))?{net:'资金净流入'}:keys;
     if(!rows.length)return empty(state.loading?'正在加载资金':'暂无资金样本',e(state.status||'请检查行情连接、日期和筛选范围。'));
     if(state.mode==='bars') {
       const valid=rows.filter(row=>Number.isFinite(row[state.order]));
@@ -3029,10 +3427,10 @@ const Funds=(()=>{
       const list=(sign,label)=>`<div><h3>${label}</h3>${valid.filter(row=>row[state.order]*sign>0).sort((a,b)=>(b[state.order]-a[state.order])*sign).slice(0,10).map(row=>`<div class="fund-rank-row">${flowName(row)}<div class="fund-meter ${color(row[state.order])}"><i style="width:${100*Math.abs(row[state.order])/limit}%"></i></div><b class="${color(row[state.order])} num">${amount(row[state.order])}</b></div>`).join('')||'<p>暂无</p>'}</div>`;
       return `<div class="fund-rank-columns">${list(1,'流入榜')}${list(-1,'流出榜')}</div>`;
     }
-    const metricHeaders=Object.entries(keys).map(([key,label])=>`<th><button class="button-text" data-fund-order="${key}" aria-label="按${label}排序">${label}${state.order===key?state.ascending?' ↑':' ↓':''}</button></th>`).join('');
+    const metricHeaders=Object.entries(fields).map(([key,label])=>`<th><button class="button-text" data-fund-order="${key}" aria-label="按${label}排序">${label}${state.order===key?state.ascending?' ↑':' ↓':''}</button></th>`).join('');
     return `<div class="table-wrap"><table class="table fund-table" aria-label="资金排行"><thead><tr><th>对比</th><th>名称</th><th>涨跌幅</th>${metricHeaders}<th>资金日期</th></tr></thead><tbody>${rows.map(row=>{
       const key=rowKey(row),percent=row.symbol?Live.get(row.symbol)?.percent??row.percent:row.percent;
-      return `<tr><td><input type="checkbox" data-fund-select="${e(key)}" aria-label="对比 ${e(row.name)}" ${state.selected.includes(key)?'checked':''}></td><td>${flowName(row)}</td><td class="${color(percent)} num">${Live.change(percent)}</td>${Object.keys(keys).map(metric=>`<td class="${color(row[metric])} num">${amount(row[metric])}</td>`).join('')}<td class="num">${e(row.time||'—')}</td></tr>`;
+      return `<tr><td><input type="checkbox" data-fund-select="${e(key)}" aria-label="对比 ${e(row.name)}" ${state.selected.includes(key)?'checked':''}></td><td>${flowName(row)}</td><td class="${color(percent)} num">${Live.change(percent)}</td>${Object.keys(fields).map(metric=>`<td class="${color(row[metric])} num">${amount(row[metric])}</td>`).join('')}<td class="num">${e(row.time||'来源未标注')}</td></tr>`;
     }).join('')}</tbody></table></div>`;
   }
   function page() {
@@ -3063,16 +3461,20 @@ const Funds=(()=>{
     const finish=()=>{state.loading=false;if(view==='funds')void refresh();};
     if((!requested||requested===Live.clock().slice(0,10))&&(kind==='board'||state.scope==='rank')) {
       state.status='正在读取实时资金排行…';paint();
-      const rank=await Live.api('fund-ranks',{kind:kind==='board'?state.group:'stock',scope:data.mainBoardOnly?'main':'all'},13_000).catch(()=>null);
+      const rank=await Live.api('fund-ranks',{kind:kind==='board'?state.group:'stock',scope:data.mainBoardOnly?'main':'all'},18_000).catch(()=>null);
       if(seq!==requestVersion){finish();return;}
       const all=rank?.rows??[];
-      const day=requested||all.map(row=>row.time.slice(0,10)).sort().at(-1);
-      const ranked=all.filter(row=>row.time.startsWith(day??'none')&&(!query||`${row.name} ${rowKey(row)}`.toLowerCase().includes(query)));
+      const net=rank?.metric==='net';
+      const day=requested||all.map(row=>row.time?.slice(0,10)).filter(Boolean).sort().at(-1);
+      const ranked=all.filter(row=>(net?!requested:row.time?.startsWith(day??'none'))&&(!query||`${row.name} ${rowKey(row)}`.toLowerCase().includes(query)));
       if(ranked.length) {
+        if(net)state.order='net';
+        else if(state.order==='net')state.order='main';
         for(const row of ranked)catalog.set(rowKey(row),row);
         state.rows=ranked.map(row=>({...row,combined:combined(row)}));
         state.last=Date.now();state.loading=false;
-        state.status=`${day} · ${rank.source??'资金排行'} · ${ranked.length} 项${rank.partial?' · 榜单部分返回':''}${rank.stale?' · 缓存':''}`;
+        const stamp=net?'获取于 '+new Date(rank.at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+' · 来源未标注交易日，按总净额展示':day;
+        state.status=`${stamp} · ${rank.source??'资金排行'} · ${ranked.length} 项${rank.partial?' · 榜单部分返回':''}${rank.stale?' · 缓存':''}`;
         if(view==='funds'){paint();void plot();}
         return;
       }
@@ -3105,6 +3507,7 @@ const Funds=(()=>{
     }));
     if(seq!==requestVersion){finish();return;}
     const reportDate=requested||rows.map(row=>row.time.slice(0,10)).sort().at(-1);
+    if(state.order==='net')state.order='main';
     state.rows=rows.filter(row=>row.time.startsWith(reportDate??''));
     state.loading=false;state.last=Date.now();
     const sources=[...new Set(state.rows.map(row=>row.source).filter(Boolean))].join('、');
@@ -3254,13 +3657,14 @@ const Research=(()=>{
   const activeViews=new Set(['alerts','daily','tail']);
   const options=['MACD金叉','底分型','PPO金叉','CMF转正','唐奇安上轨突破','N字放量回踩','EMA多头转换'];
   const settingKey='research-dashboard-v1';
+  const currentCommissionRate=()=>Portfolio.commissionRate();
   function load(){
     try{return JSON.parse(localStorage.getItem(settingKey))??{};}catch{return {};}
   }
   const previous=load();
   const state={watch:previous.watch??{},rules:previous.rules??[],events:previous.events??[],history:new Map(),busy:false,last:0,
     liveAlerts:previous.liveAlerts??true,evalBusy:false,evalResult:null,error:'',work:null};
-  const write=()=>{try{localStorage.setItem(settingKey,JSON.stringify({...previous,watch:state.watch,rules:state.rules,events:state.events,liveAlerts:state.liveAlerts}));}catch{notify('无法保存到浏览器。');}};
+  const write=()=>{try{savePersonal(settingKey,{...previous,watch:state.watch,rules:state.rules,events:state.events,liveAlerts:state.liveAlerts});}catch{notify('无法保存到浏览器。');}};
   const label=(title,value)=>`<div><small>${title}</small><b class="num">${value}</b></div>`;
   const compact=value=>Number.isFinite(value)?Live.fmt(value,0):'—';
   const rangeValue=(bar,prev)=>prev>0?100*(bar.high-bar.low)/prev:null;
@@ -3338,8 +3742,8 @@ const Research=(()=>{
   }
   function evaluation(){
     return `${title('信号回测','用此前已收日 K 生成信号，核算次日买入和按规则退出的历史表现。')}
-      <section class="card data-panel"><form id="research-backtest" class="research-form"><label>证券代码<input name="symbol" placeholder="603305" value="${e(state.work?.symbol??'')}" required></label><label>信号<select name="rule">${options.map(name=>`<option ${state.work?.rule===name?'selected':''}>${name}</option>`).join('')}</select></label><label>持有交易日<input name="days" type="number" min="1" max="20" value="${state.work?.days??1}" required></label><label>双边费用合计（%）<input name="cost" type="number" min="0" max="5" step="0.01" value="${state.work?.cost??0.2}" required></label><button class="button button-primary" type="submit" ${state.evalBusy?'disabled':''}>运行回测</button></form>
-      <p>信号日收盘后计算，下一交易日开盘入场。持有至少 1 个交易日后按开盘价退出。一字价买入跳过，退出递延。仓位独立计算，收益含估算费用。</p><div id="research-evaluation">${evaluationResults()}</div></section>`;
+      <section class="card data-panel"><form id="research-backtest" class="research-form"><label>证券代码<input name="symbol" placeholder="603305" value="${e(state.work?.symbol??'')}" required></label><label>信号<select name="rule">${options.map(name=>`<option ${state.work?.rule===name?'selected':''}>${name}</option>`).join('')}</select></label><label>持有交易日<input name="days" type="number" min="1" max="20" value="${state.work?.days??1}" required></label><label>双边费用合计（%）<input name="cost" type="number" min="0" max="5" step="0.001" value="${state.work?.cost??Number((currentCommissionRate()*2/100).toFixed(3))}" required></label><button class="button button-primary" type="submit" ${state.evalBusy?'disabled':''}>运行回测</button></form>
+      <p>默认按买卖两边各以万分之 ${Live.fmt(currentCommissionRate(),1)} 估算佣金，不设最低 5 元。历史回测扣除双边估算佣金，未包括其他实际费用。</p><p>信号日收盘后计算，下一交易日开盘入场。持有至少 1 个交易日后按开盘价退出。一字价买入跳过，退出递延。仓位独立计算，收益含估算费用。</p><div id="research-evaluation">${evaluationResults()}</div></section>`;
   }
   async function loadHistory(symbol,refresh=false){
     const stored=state.history.get(symbol);
@@ -3452,7 +3856,11 @@ const Research=(()=>{
       signalAlerts(rules);
     }catch{/* A later refresh retries automatically. */}finally{checking=false;}
   },12_000);
-  return {alerts,daily,tail,evaluation,mount,refresh,backtest};
+  function reload(){
+    const current=load();
+    Object.assign(state,{watch:current.watch??{},rules:current.rules??[],events:current.events??[],liveAlerts:current.liveAlerts??true,last:0,evalResult:null});
+  }
+  return {alerts,daily,tail,evaluation,mount,refresh,backtest,reload};
 })();
 
 const Terminal=(()=>{
@@ -3632,6 +4040,8 @@ const Terminal=(()=>{
       button.nextElementSibling.style.cssText=next.nextElementSibling.style.cssText;
       button.nextElementSibling.textContent=next.nextElementSibling.textContent;
     });
+    const strategy=document.querySelector('#ai-strategy-live');
+    if(strategy&&state.daily)strategy.innerHTML=aiStrategyPanel(state.daily.bars,state.daily.study,quote,state.item);
     const badge=document.querySelector('#mode-tag');
     badge.textContent=sampleSite?'模拟行情':quote?'行情数据':'等待行情';
     badge.classList.toggle('real',!sampleSite&&!!quote);
@@ -3655,38 +4065,112 @@ const Terminal=(()=>{
     const {support,resistance}=Technical.levels(bars,study,price);
     return `<section class="card data-panel levels-card"><h2>支撑与阻力</h2><div class="level-values">${labeled('支撑位',Number.isFinite(support)?`${number(support,digits)} ${unit}`:'—')}${labeled('阻力位',Number.isFinite(resistance)?`${number(resistance,digits)} ${unit}`:'—')}</div><p>${label}近 60 根内，现价上下最近的已确认分型价。${support===null||resistance===null?' 暂缺价位显示为 —。':''}</p></section>`;
   }
+  function aiStrategyPanel(bars,study,quote,item) {
+    if(!study||bars.length<35)return `<section class="card ai-strategy-card"><header><h2>策略智能分析</h2><span class="tag watch">数据不足</span></header><p>至少需要 35 根日 K 线才能计算趋势、MACD 和风险区间。</p></section>`;
+    const digits=decimals(item.symbol),lastIndex=bars.length-1,price=quote?.price??bars.at(-1).close;
+    if(!(price>0))return '';
+    const ma20=study.ma[20].at(-1),ma60=study.ma[60].at(-1),ma120=study.ma[120].at(-1);
+    const rsi=study.rsi.at(-1),hist=study.hist.at(-1),priorHist=study.hist.at(-2),atr=study.atr.at(-1);
+    if(!(atr>0))return '';
+    const recent=bars.slice(-60),rangeLow=Math.min(...recent.map(bar=>bar.low)),rangeHigh=Math.max(...recent.map(bar=>bar.high));
+    const rangePosition=rangeHigh>rangeLow?100*(price-rangeLow)/(rangeHigh-rangeLow):50;
+    const bandHigh=study.boll.high.at(-1),bandLow=study.boll.low.at(-1);
+    const bollPosition=Number.isFinite(bandHigh)&&Number.isFinite(bandLow)&&bandHigh>bandLow?100*(price-bandLow)/(bandHigh-bandLow):null;
+    const atrPercent=100*atr/price,volumeRatio=study.volRatio.at(-1);
+    const recentSignal=name=>study.signals.filter(signal=>signal.name===name&&lastIndex-signal.confirmed<=5).at(-1);
+    const golden=recentSignal('MACD金叉'),bottomDivergence=recentSignal('底背离'),bottomFractal=recentSignal('底分型'),topDivergence=recentSignal('顶背离');
+    let trendScore=0;
+    if(Number.isFinite(ma20)&&price>ma20)trendScore+=10;
+    if(Number.isFinite(ma20)&&Number.isFinite(ma60)&&ma20>ma60)trendScore+=10;
+    if(Number.isFinite(ma60)&&Number.isFinite(ma120)&&ma60>ma120)trendScore+=10;
+    else if(Number.isFinite(ma60)&&!Number.isFinite(ma120)&&price>ma60)trendScore+=8;
+    const macdScore=(hist>0?12:0)+(hist>priorHist?6:0)+(golden?7:0);
+    const rsiScore=rsi>=45&&rsi<=68?15:rsi>=35&&rsi<=72?10:rsi>=28&&rsi<=80?5:0;
+    const positionScore=rangePosition>=20&&rangePosition<=70?20:rangePosition>=10&&rangePosition<=85?12:rangePosition<=10?8:3;
+    const volatilityScore=atrPercent<=2?10:atrPercent<=4?7:atrPercent<=6?3:0;
+    const overheated=rsi>75||bollPosition>90||rangePosition>90;
+    const score=Math.max(0,Math.min(100,trendScore+macdScore+rsiScore+positionScore+volatilityScore-(topDivergence?15:0)-(overheated?10:0)));
+    const trend=price>ma20&&ma20>ma60&&(!Number.isFinite(ma120)||ma60>ma120)?'多头排列':price<ma20&&ma20<ma60?'偏空排列':price>ma60?'震荡偏强':'震荡偏弱';
+    const stateTone=score>=75&&!overheated?'positive':score>=55?'caution':'negative';
+    const rating=score>=75&&!overheated?'信号偏强':score>=55?'中性观察':'偏弱谨慎';
+    const reference=Technical.reference(bars,study,price,quote?.upper,quote?.lower,digits);
+    const supportCandidates=[reference?.support,ma20,ma60,bandLow,rangeLow].filter(value=>Number.isFinite(value)&&value<price);
+    const support=supportCandidates.length?Math.max(...supportCandidates):price-0.65*atr;
+    const tick=1/10**digits;
+    const entryHigh=Math.max(tick,Math.min(price,support+0.35*atr));
+    const entryLow=Math.max(tick,Math.min(entryHigh,support));
+    const stop=Math.max(tick,Math.min(entryLow-tick,support-0.5*atr));
+    const resistances=[reference?.resistance,bandHigh,rangeHigh].filter(value=>Number.isFinite(value)&&value>entryHigh).sort((a,b)=>a-b);
+    const resistance=resistances[0]??null;
+    let targetOne=resistance===null?entryHigh+atr:Math.max(entryHigh+0.25*atr,resistance-0.25*atr);
+    if(resistance!==null)targetOne=Math.min(targetOne,resistance);
+    const risk=entryHigh-stop,targetTwo=Math.max(targetOne,entryHigh+2*risk);
+    const round=value=>Math.round(value*10**digits)/10**digits;
+    const inEntryZone=price>=entryLow&&price<=entryHigh;
+    const sameDay=quote?.date===Live.clock().slice(0,10)&&!quote?.stale;
+    const verdict=!sameDay?'暂无有效实时结论':score<55||overheated?'暂缓买入':inEntryZone?'可观察，确认后再决定':'等待回踩，暂不追价';
+    const entryAdvice=!sameDay?'当前报价不是今天的有效行情。先看最近收盘预案，等实时行情恢复后再判断能否进场。':score<55||overheated?'当前不符合模型的进场条件。先不追价，等待趋势、动能和价格位置改善后重新评估。':inEntryZone?'现价进入回踩观察区。先看分时是否止跌、是否站回分时均价，以及成交量有没有配合，再按自己的仓位计划决定。':'现价高于回踩观察区，当前不建议追价。等待回落到计划区，并确认止跌后再重新评估。';
+    const hold=score>=75&&!overheated&&trend==='多头排列'?'趋势未破坏时观察 5–15 个交易日，每日收盘复核。':score>=55?'观察 1–5 个交易日，若量价不改善则重新评估。':'暂不建议新开仓，等待趋势与买入条件恢复。';
+    const macdText=hist>0?`红柱${hist>priorHist?'放大':'收缩'}`:`绿柱${hist<priorHist?'放大':'收缩'}`;
+    const rsiText=rsi>75?'偏热，避免追涨':rsi<30?'低位但仍需等止跌':rsi>=45&&rsi<=68?'处于相对平衡区':'动能偏弱或偏强，等待确认';
+    const volumeText=Number.isFinite(volumeRatio)?`${number(volumeRatio,2)} 倍（最近已收日 K）`:'成交量数据暂缺';
+    const quoteLabel=quote?.date?`${e(quote.date)} ${e(quote.time??'')} · ${sameDay?'今日报价':'最近可用报价'}`:'日 K 最近确认至 '+e(bars.at(-1).time);
+    const buyRange=`${number(round(entryLow),digits)} – ${number(round(entryHigh),digits)} 元`;
+    const priceText=value=>Number.isFinite(value)?`${number(round(value),digits)} 元`:'—';
+    const tags=[golden?'MACD 近 5 日金叉':'MACD 金叉未出现',bottomDivergence?'近 5 日底背离':'底背离未出现',bottomFractal?'近 5 日底分型':'底分型未出现',topDivergence?'近 5 日顶背离':'顶背离未出现'];
+    const checks=[['进场时机',entryAdvice],['量价确认',`成交量参考 ${volumeText}。计划进场前，检查分时是否企稳、回到均价上方，且上涨时成交量是否同步增加。`],['退出纪律',`参考止损 ${priceText(stop)}。收盘跌破该价或支撑位失效时，重新评估交易理由，不因成本价而忽略风险。`],['持有节奏',hold]];
+    return `<section class="card ai-strategy-card" aria-label="策略智能分析"><header><div><h2>AI 策略分析</h2><small>趋势、动能、位置与波动的可解释规则评分</small></div><span class="ai-badge ${stateTone}">${rating}</span></header>
+      <div class="ai-strategy-hero ${stateTone}"><div class="ai-score" style="--score:${score}%"><strong>${score}</strong><small>综合分 / 100</small></div><div><b>${sameDay?'当前判断':'最近收盘预案'} · ${verdict}</b><p>${e(entryAdvice)}</p><small>现价 ${number(price,digits)} 元 · ${quoteLabel}</small></div></div>
+      <div class="ai-factor-grid"><div class="ai-factor trend"><small>趋势方向</small><b>${trend}</b><span>MA20 ${priceText(ma20)} · MA60 ${priceText(ma60)} · MA120 ${priceText(ma120)}</span></div><div class="ai-factor macd"><small>MACD 动能</small><b>${macdText}</b><span>DIF ${number(study.dif.at(-1),4)} · DEA ${number(study.dea.at(-1),4)}</span></div><div class="ai-factor rsi"><small>RSI(14)</small><b>${number(rsi,1)}</b><span>${rsiText}</span></div><div class="ai-factor location"><small>60 日价格位置</small><b>${number(rangePosition,1)}%</b><span>区间 ${priceText(rangeLow)} – ${priceText(rangeHigh)}</span></div><div class="ai-factor volatility"><small>ATR(14) 波动</small><b>${number(atrPercent,2)}%</b><span>日均波动约 ${priceText(atr)}</span></div><div class="ai-factor boll"><small>布林带位置</small><b>${Number.isFinite(bollPosition)?`${number(bollPosition,1)}%`:'—'}</b><span>MA20 ${priceText(ma20)} · 上轨 ${priceText(bandHigh)}</span></div></div>
+      <div class="ai-plan-grid"><article class="ai-plan entry"><small>回踩观察区</small><b>${buyRange}</b><p>参考最近支撑、MA20/MA60、布林下轨与 ATR 估算。等待止跌确认，不代表区间内必涨。</p></article><article class="ai-plan target"><small>分批止盈参考</small><b>${priceText(targetOne)} / ${priceText(targetTwo)}</b><p>第一目标参考上方阻力，第二目标按约 2R 风险收益推算。接近阻力时检查量能和 MACD。</p></article><article class="ai-plan stop"><small>风险失效参考</small><b>${priceText(stop)}</b><p>计划区上方风险距离约 ${number(100*risk/entryHigh,2)}%。跌破支撑需重新评估，避免把模型价当保证价。</p></article><article class="ai-plan hold"><small>计划持有观察</small><b>${score>=75&&!overheated&&trend==='多头排列'?'5–15':score>=55?'1–5':'等待信号'}${score>=55?' 个交易日复核':''}</b><p>${e(hold)}</p></article></div>
+      <div class="ai-checks"><h3>买前检查</h3>${checks.map(([heading,body],index)=>`<div class="ai-check"><span>${index+1}</span><p><b>${heading}</b>${e(body)}</p></div>`).join('')}</div>
+      <div class="ai-signals">${tags.map((tag,index)=>`<span class="ai-signal ${index===3&&topDivergence?'warn':index<3&&[golden,bottomDivergence,bottomFractal][index]?'good':''}">${e(tag)}</span>`).join('')}</div>
+      <details class="ai-guide"><summary>新手怎么看这些指标</summary><div><p><b>综合分</b>把趋势、MACD、RSI、价格位置和波动合在一起。75 分以上偏强，55–74 分观察，低于 55 分偏弱。分数不能单独当作买入信号。</p><p><b>MA 均线</b>是过去一段时间的平均价格，用来观察大致方向。短期均线在长期均线上方通常较强，跌破后要留意趋势变化。</p><p><b>MACD</b>观察动能变化。金叉表示短线动能转强的信号之一，仍要配合价格和成交量。</p><p><b>RSI</b>大致反映近期涨跌强弱。数值很高可能偏热，数值很低也不代表已经止跌。</p><p><b>ATR</b>估算近期日常波动幅度，数值越大，价格上下波动通常越明显。<b>布林带</b>用于观察价格相对近期波动范围的位置，靠近上轨不等于一定上涨。</p><p><b>回踩观察区</b>是等待价格靠近支撑后的观察范围。只有价格企稳、走势符合计划时才考虑下一步。<b>止盈参考</b>是分批检查位置，<b>风险失效参考</b>表示原先计划可能不再成立。</p></div></details>
+      <p class="ai-footnote">评分由本地指标规则实时计算，不会自动下单，也不保证收益。止损价、目标价及持有期是情景参考；遇到跳空、停牌或涨跌停时，实际成交价和退出时点可能不同。</p>
+    </section>`;
+  }
 
   function tradeCalculator(plan,quote,digits) {
     const state=detail.calculator;
-    const fields=[['buy','买入价',state.buy??plan.buy?.[1]??quote?.price??''],['sell','卖出价',state.sell??plan.sell?.[0]??''],['qty','股数',state.qty??100],['cost','双边费用（元）',state.cost??'']];
-    return `<details id="t-calculator" class="t-calculator" ${state.open?'open':''}><summary>做 T 价差测算</summary><div class="fields">${fields.map(([key,label,value])=>`<label class="field">${label}<input type="number" min="0" step="${key==='qty'?'1':String(10**-(key==='cost'?2:digits))}" data-t-field="${key}" value="${e(value)}"></label>`).join('')}</div><p id="t-result" aria-live="polite"></p></details>`;
+    const fields=[['buy','买入价',state.buy??plan.buy?.[1]??quote?.price??''],['sell','卖出价',state.sell??plan.sell?.[0]??''],['qty','股数',state.qty??100],['commissionRate','佣金费率（万分之）',state.commissionRate??currentCommissionRate()],['cost','其他费用（元）',state.cost??0]];
+    return `<details id="t-calculator" class="t-calculator" ${state.open?'open':''}><summary>做 T 价差测算</summary><div class="fields">${fields.map(([key,label,value])=>`<label class="field">${label}<input type="number" min="0" ${key==='commissionRate'?'max="100"':''} step="${key==='qty'?'1':key==='commissionRate'?'0.1':String(10**-(key==='cost'?2:digits))}" data-t-field="${key}" value="${e(value)}"></label>`).join('')}</div><p id="t-result" aria-live="polite"></p></details>`;
   }
+  const currentCommissionRate=()=>Portfolio.commissionRate();
+  const commissionFor=(amount,rate)=>Portfolio.commissionForAmount(amount,rate);
   function calculateSpread() {
     const container=document.querySelector('#t-calculator');
     if(!container)return;
     const inputs=Object.fromEntries([...container.querySelectorAll('[data-t-field]')].map(input=>[input.dataset.tField,input.value===''?null:input.valueAsNumber]));
-    const {buy,sell,qty,cost}=inputs;
+    const {buy,sell,qty,cost,commissionRate}=inputs;
     const output=document.querySelector('#t-result');
-    if(!(buy>0) || !Number.isInteger(qty) || qty<=0 || cost===null || !(cost>=0)) {
-      output.textContent='填写计划买卖价、股数及佣金、税费等双边费用。';return;
+    if(!(buy>0) || !Number.isInteger(qty) || qty<=0 || cost===null || !(cost>=0)||commissionRate===null||commissionRate<0||commissionRate>100) {
+      output.textContent='填写买入价、股数、佣金费率和其他费用。';return;
     }
     const digits=decimals(detail.item.symbol),precision=10**digits;
-    const breakEven=Math.ceil((buy+cost/qty)*precision-1e-8)/precision;
-    output.textContent=`保本卖出价 ${number(breakEven,digits)} 元${sell>0?` · 预计净差额 ${number((sell-buy)*qty-cost)} 元`:''}`;
+    const buyAmount=buy*qty,buyCommission=commissionFor(buyAmount,commissionRate),ratio=commissionRate/10_000;
+    if(buyCommission===null){output.textContent='佣金费率无效，请填写 0 至 100 的万分比数值。';return;}
+    let breakEven=Math.ceil((buyAmount+buyCommission+cost)/(qty*(1-ratio))*precision-1e-8)/precision;
+    let breakEvenCommission=commissionFor(breakEven*qty,commissionRate);
+    while(breakEven*qty-breakEvenCommission-cost-buyAmount-buyCommission<0){breakEven+=1/precision;breakEvenCommission=commissionFor(breakEven*qty,commissionRate);}
+    const sellCommission=sell>0?commissionFor(sell*qty,commissionRate):breakEvenCommission;
+    if(sellCommission===null){output.textContent='卖出佣金无法计算，请检查成交价和费率。';return;}
+    const net=sell>0?(sell-buy)*qty-buyCommission-sellCommission-cost:null;
+    output.textContent=`保本卖出价 ${number(breakEven,digits)} 元 · 买入佣金 ${number(buyCommission)} 元 · 卖出佣金 ${number(sellCommission)} 元 · 其他费用 ${number(cost)} 元${sell>0?` · 预计净差额 ${number(net)} 元`:''}`;
   }
 
   function stock() {
     const {item,quote,period,bars,study,confirmedStudy,periodError,overlay,indicators,turns}=detail;
     const slice=confirmedStudy?[...confirmedStudy.signals].sort((a,b)=>b.confirmed-a.confirmed).slice(0,7):[];
     const realStock=!item.demo&&/^(sh(?:60[0135]|68[89])|sz(?:00[0-3]|30[01]))\d{3}$/.test(item.symbol);
-    const daily=detail.daily,book=orderBook(quote,item);
+    const daily=detail.daily,book=orderBook(quote,item),strategyEligible=!item.demo&&daily?.bars?.length>=35;
     return `${stockHeader(quote,item)}
       <div class="terminal-columns stock-columns"><section class="card chart-card">${headerCard('价格走势',item.demo?'演示 K 线':bars?.source?`${bars.source}${period==='line'?' · 当日分时':' · 不复权'}${bars.stale?' · 缓存':''}`:'读取价格历史')}
       <div class="chart-tabs segments" aria-label="行情周期">${times.map(([key,label])=>`<button class="segment ${period===key?'active':''}" data-period="${key}" aria-pressed="${period===key}">${label}</button>`).join('')}</div>
-      ${period!=='line'?`<div class="chart-tools"><label>主图<select id="overlay-select"><option value="ma" ${overlay==='ma'?'selected':''}>均线 MA</option><option value="boll" ${overlay==='boll'?'selected':''}>BOLL</option><option value="ema" ${overlay==='ema'?'selected':''}>EMA 12 / 26 / 50</option><option value="donchian" ${overlay==='donchian'?'selected':''}>唐奇安通道 20</option><option value="none" ${overlay==='none'?'selected':''}>K线</option></select></label><label><input id="turns-toggle" type="checkbox" ${turns?'checked':''}>缠论分型 / 笔 / 重叠区</label></div>`:''}
-      <div class="stock-chart-body ${period==='line'&&book?'intraday-layout':''}"><div class="stock-chart-main">${bars?.bars?.length?`<div class="chart-readout mono" id="chart-readout"></div><div class="chart-surface"><canvas id="price-chart" aria-label="${period==='line'?'分时价格和成交量':'K线和技术指标图'}"></canvas><div class="chart-hover" hidden></div>${(period==='line'?['VOL']:indicators).map(panel=>`<div class="subchart-readout" data-indicator="${panel}"></div>`).join('')}${period==='line'?'':indicators.map((current,slot)=>`<div class="subchart-toolbar" data-slot="${slot}" role="group" aria-label="副图 ${slot+1} 指标">${Object.entries(PriceChart.panels).map(([key,label])=>`<button class="subchart-option ${current===key?'selected':''}" data-panel-index="${slot}" data-panel="${key}" aria-pressed="${current===key}">${label}</button>`).join('')}</div>`).join('')}</div><p class="chart-tip">${period==='line'?'昨收为 0.00% · 北京时间':'在每张副图下选择指标 · 滚轮缩放 · 拖动查看历史'}</p>`:empty(periodError?'K 线暂不可用':'正在读取行情',e(periodError??'等待数据源返回价格历史。'),periodError?action('重试','swap','refresh-stock'):'')}</div>${period==='line'?book:''}</div></section>
+      ${period!=='line'?`<div class="chart-tools"><label>主图<select id="overlay-select"><option value="ma" ${overlay==='ma'?'selected':''}>均线 MA</option><option value="boll" ${overlay==='boll'?'selected':''}>BOLL</option><option value="ema" ${overlay==='ema'?'selected':''}>EMA 12 / 26 / 50</option><option value="donchian" ${overlay==='donchian'?'selected':''}>唐奇安通道 20</option><option value="none" ${overlay==='none'?'selected':''}>K线</option></select></label><label><input id="turns-toggle" type="checkbox" ${turns?'checked':''}>缠论分型 / 笔 / 重叠区</label><label><input id="gaps-toggle" type="checkbox" ${detail.showGaps?'checked':''}>跳空缺口</label></div>`:''}
+      <div class="stock-chart-body ${period==='line'&&book?'intraday-layout':''}"><div class="stock-chart-main">${bars?.bars?.length?`<div class="chart-readout mono" id="chart-readout"></div><div class="chart-surface"><canvas id="price-chart" aria-label="${period==='line'?'分时价格和成交量':'K线和技术指标图，含跳空缺口'}"></canvas><div class="chart-hover" hidden></div><p id="chart-gap-summary" class="gap-summary" aria-live="polite"></p>${(period==='line'?['VOL']:indicators).map(panel=>`<div class="subchart-readout" data-indicator="${panel}"></div>`).join('')}${period==='line'?'':indicators.map((current,slot)=>`<div class="subchart-toolbar" data-slot="${slot}" role="group" aria-label="副图 ${slot+1} 指标">${Object.entries(PriceChart.panels).map(([key,label])=>`<button class="subchart-option ${current===key?'selected':''}" data-panel-index="${slot}" data-panel="${key}" aria-pressed="${current===key}">${label}</button>`).join('')}</div>`).join('')}</div><p class="chart-tip">${period==='line'?'昨收为 0.00% · 北京时间':'红色表示向上跳空，绿色表示向下跳空。缺口延伸至价格完全回补的位置。副图可在各图下方切换。滚轮缩放，拖动查看历史。'}</p>`:empty(periodError?'K 线暂不可用':'正在读取行情',e(periodError??'等待数据源返回价格历史。'),periodError?action('重试','swap','refresh-stock'):'')}</div>${period==='line'?book:''}</div></section>
       <aside class="side-stack">${period!=='line'?book:''}${levelsPanel(daily?.bars??[],daily?.study,quote?.price??daily?.bars.at(-1)?.close,decimals(item.symbol),'日 K',descriptors.some(([symbol])=>symbol===item.symbol)?'点':'元')}${referencePanel(detail.confirmedBars??[],confirmedStudy,quote,item)}
       ${item.model?`<section class="card data-panel"><h2>竞价与次日退出</h2><div class="board-list"><div><span>盘前评分</span><b class="num">${item.model.score??'—'}</b>${tag(item.model.tier)}</div><div><span>次日全卖率</span><b class="num">${pct(item.model.exit.fullRate)}</b><small>${item.model.exit.n} 笔</small></div><div><span>全卖且净赚</span><b class="num">${pct(item.model.exit.profitRate)}</b></div></div><p>${e(item.model.reason)}</p></section>`:''}${realStock?`<section class="card data-panel"><h2>新闻与公司公告</h2><div data-context-news="${e(item.symbol)}" data-news-count="4">${Live.newsMarkup(item.symbol,4)}</div></section>`:''}</aside></div>
+      ${strategyEligible?`<div id="ai-strategy-live">${aiStrategyPanel(daily.bars,daily.study,quote,item)}</div>`:''}
       ${period!=='line' && study?`<div class="terminal-columns signal-panel"><section class="card data-panel"><h2>最近已确认信号</h2>${slice.length?`<div class="board-list">${slice.map(signal=>`<div><span>${signal.name}</span><b class="num">${e(detail.confirmedBars[signal.confirmed]?.time??'—')}</b><small>${signal.price?`${number(signal.price)} 元`:''}</small></div>`).join('')}</div>`:'<p>当前周期尚无可确认的技术信号。</p>'}</section><section class="card data-panel"><h2>图表计算口径</h2><p>缠论按方向处理包含关系，三根合并 K 线确认分型。相邻反向分型满足间隔后连笔，连续三笔的价格交集绘成重叠区。</p><p>底背离比较更低的新低与零轴下抬高的 DIF。顶背离比较更高的新高与零轴上降低的 DIF。MACD 副图的虚线连接对应的 DIF 点，信号时间以右侧 K 线确认日为准。</p><div class="links">${openLink(sources.chan,'缠论分型原文')}${openLink(sources.indicator,'技术指标参考')}${openLink('https://docs.static.szse.cn/www/lawrules/rule/trade/current/W020260424690713155663.pdf','深交所交易规则')}</div></section></div>`:''}`;
   }
 
@@ -3837,7 +4321,7 @@ const Terminal=(()=>{
     const preview=Demo.snapshot.stocks.find(item=>item.code===code);
     const model=raw.tier?raw:currentCodes().get(code);
     const item={symbol,code,name:raw.name??row?.name??index?.[1]??preview?.name,model,demo:symbol.startsWith('99')};
-    detail={item,period:'day',bars:null,cycles:new Map(),chart:new Map(),study:null,confirmedBars:null,confirmedStudy:null,quote:item.demo?null:Live.get(symbol),overlay:'ma',indicators:['VOL','MACD','RSI'],turns:true,sequence:0,calculator:{}};
+    detail={item,period:'day',bars:null,cycles:new Map(),chart:new Map(),study:null,confirmedBars:null,confirmedStudy:null,quote:item.demo?null:Live.get(symbol),overlay:'ma',indicators:['VOL','MACD','RSI'],turns:true,showGaps:true,sequence:0,calculator:{}};
     view='stock';window.scrollTo(0,0);void loadStock(item,'day');
     if(!item.demo&&onServer)void refreshQuote(detail,true);
   }
@@ -3846,7 +4330,7 @@ const Terminal=(()=>{
       const chart=document.querySelector('#price-chart');
       if(!detail.chart.has(detail.period))detail.chart.set(detail.period,{});
       const line=detail.period==='line'?lineSnapshot(detail):null;
-      detail.plot=PriceChart.mount(chart,{bars:line?.bars??detail.bars.bars,period:detail.period,study:detail.study,overlay:detail.overlay,indicators:detail.indicators,turns:detail.turns,readout:document.querySelector('#chart-readout'),chartState:detail.chart.get(detail.period),digits:decimals(detail.item.symbol),previousPrice:line?line.previous:detail.quote?.previous,sessionDate:detail.bars.date,position:Portfolio.chartData(detail.item.symbol)});
+      detail.plot=PriceChart.mount(chart,{bars:line?.bars??detail.bars.bars,period:detail.period,study:detail.study,overlay:detail.overlay,indicators:detail.indicators,turns:detail.turns,showGaps:detail.showGaps,readout:document.querySelector('#chart-readout'),chartState:detail.chart.get(detail.period),digits:decimals(detail.item.symbol),previousPrice:line?line.previous:detail.quote?.previous,sessionDate:detail.bars.date,position:Portfolio.chartData(detail.item.symbol)});
       calculateSpread();
         }
     if(view==='strategy')Screener.maybeRun();
@@ -3914,6 +4398,12 @@ const Terminal=(()=>{
     if(event.target.id==='market-query'){picker.search=event.target.value;picker.page=0;updateMarketList();}
     if(event.target.dataset.tField && detail){detail.calculator[event.target.dataset.tField]=event.target.value;calculateSpread();}
   });
+  document.addEventListener('change',event=>{
+    if(event.target.dataset.tField!=='commissionRate')return;
+    const commissionRate=event.target.valueAsNumber;
+    if(!Number.isFinite(commissionRate)||commissionRate<0||commissionRate>100)return;
+    try{savePersonal('research-trading-fees-v1',{commissionRate});}catch{notify('无法保存佣金费率。');}
+  });
   document.addEventListener('toggle',event=>{
     if(event.target.id==='t-calculator'&&event.target.isConnected&&detail)detail.calculator.open=event.target.open;
   },true);
@@ -3933,6 +4423,7 @@ const Terminal=(()=>{
     if(view!=='stock')return;
     if(control.id==='overlay-select'){detail.overlay=control.value;render();}
     if(control.id==='turns-toggle'){detail.turns=control.checked;render();}
+    if(control.id==='gaps-toggle'){detail.showGaps=control.checked;render();}
     if(indicator){detail.indicators=control.checked?[...detail.indicators,indicator]:detail.indicators.filter(x=>x!==indicator);render();}
   });
   function start() {
@@ -3954,6 +4445,239 @@ const Terminal=(()=>{
   return {market,stock,openStock,syncQuote,afterRender,headerState,start,closedBars,levelsPanel,refreshMarket,scopeChanged,universeRows:getRows,marketAttempted:()=>status.attempted,origin:()=>from==='board'?'themes':from};
 })();
 Terminal.start();
+
+(() => {
+  const service=document.querySelector('meta[name="desk-cloud"]')?.content;
+  const launch=document.querySelector('[data-sync-open]');
+  const label=document.querySelector('#sync-label');
+  if(!service||sampleSite||!window.isSecureContext||location.protocol==='file:')return;
+  const deviceKey='research-sync-device-v1';
+  const local=location.origin==='http://127.0.0.1:60391'||location.origin==='http://localhost:60391';
+  const encoder=new TextEncoder();
+  const endpoint=new URL('notebook',service);
+  let busy=false, timer, conflict=null, message='',lastChecked=0;
+  function device(){
+    try{return JSON.parse(localStorage.getItem(deviceKey));}catch{return null;}
+  }
+  const snapshot=()=>JSON.stringify(PersonalBackup.read());
+  const empty=records=>PersonalBackup.keys.every(name=>records[name]===null);
+  function base64(bytes){
+    let binary='';
+    for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
+    return btoa(binary).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+  }
+  function decode(value){
+    return Uint8Array.from(atob(value.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+  }
+  async function hash(text){
+    return base64(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(text))));
+  }
+  async function encrypt(code,version,plain){
+    const key=await crypto.subtle.importKey('raw',decode(code),'AES-GCM',false,['encrypt']);
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const options={name:'AES-GCM',iv,additionalData:encoder.encode('desk-v1/'+version)};
+    const bytes=new Uint8Array(await crypto.subtle.encrypt(options,key,encoder.encode(plain)));
+    const joined=new Uint8Array(iv.length+bytes.length);
+    joined.set(iv);
+    joined.set(bytes,12);
+    return base64(joined);
+  }
+  async function decrypt(code,row){
+    const key=await crypto.subtle.importKey('raw',decode(code),'AES-GCM',false,['decrypt']);
+    const bytes=decode(row.ciphertext);
+    const options={name:'AES-GCM',iv:bytes.slice(0,12),additionalData:encoder.encode('desk-v1/'+row.version)};
+    const plain=await crypto.subtle.decrypt(options,key,bytes.slice(12));
+    return new TextDecoder().decode(plain);
+  }
+  async function request(code,version,body){
+    const headers={Authorization:'Bearer '+await hash('desk-sync:'+code)};
+    if(version!=null)headers[body?'If-Match':'If-None-Match']='"'+version+'"';
+    const response=await fetch(endpoint,{method:body?'PUT':'GET',body,headers,cache:'no-store',
+      credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
+    if(response.status===304)return null;
+    const result=await response.json();
+    if(!response.ok)throw Error(result.error||'同步失败，请重试。');
+    if(!Number.isSafeInteger(result.version)||result.version<0)throw Error('同步版本无效。');
+    return result;
+  }
+  function status(title,detail,state=''){
+    label.textContent=title;
+    launch.dataset.state=state;
+    launch.title=detail;
+    message=detail;
+    const notice=dialog.querySelector('[data-sync-status]');
+    if(notice)notice.textContent=message;
+  }
+  function summarize(records){
+    return '自选 '+Object.keys(records[storageKey]?.saved?.real??{}).length+' 只 · 成交 '+(records['research-portfolio-v1']?.length??0)+' 笔';
+  }
+  function show(){
+    const paired=device()?.code;
+    const buttonFor=(name,title,style='white')=>button(title,'swap','type="button" data-pair="'+name+'"',style);
+    let actions='';
+    if(conflict){
+      actions='<p class="sync-details">其他设备也修改了记录，请核对后选择。替换前会下载被替换版本的备份。</p>'+
+        '<p>本机　'+summarize(PersonalBackup.read())+'</p><p>云端　'+summarize(JSON.parse(conflict.plain))+' · '+e(new Date(conflict.row.updated).toLocaleString('zh-CN'))+'</p>'+
+        '<div class="sync-actions">'+buttonFor('receive','使用云端记录','primary')+buttonFor('send','使用本机记录')+buttonFor('cancel','稍后处理')+'</div>';
+    }else if(paired){
+      actions='<p class="sync-details">'+summarize(PersonalBackup.read())+' · 云端版本 '+device().version+'</p>'+
+        '<div class="sync-actions">'+buttonFor('refresh','立即同步','primary')+buttonFor('copy','复制配对码')+buttonFor('reveal','查看配对码')+'</div>'+
+        '<input aria-label="本机配对码" readonly hidden autocomplete="off">'+
+        '<p>在自己的另一台设备打开网站，点击「个人同步」并粘贴配对码。持有码可读写账本，请妥善保管。</p>'+
+        '<div>'+buttonFor('unlink','断开此设备')+'</div>';
+    }else{
+      actions='<p class="sync-details">在原电脑的「个人同步」中复制配对码，粘贴到这里即可连接。</p>'+
+        (local?'<div>'+buttonFor('local','连接这台电脑的账本','primary')+'</div>':'')+
+        '<form id="pair-form" class="sync-panel"><label>配对码<input name="pair" type="password" required autocomplete="off" placeholder="粘贴原设备的配对码"></label>'+
+        '<div>'+button('连接并同步','swap','type="submit"','primary')+'</div></form>';
+    }
+    showDialog('个人同步','自选、成交、持仓归档、佣金、告警和选股设置在设备端加密。','<div class="sync-panel">'+actions+
+      '<p role="status" data-sync-status>'+e(message)+'</p><div>'+button('下载本机备份','download','type="button" data-backup-export')+'</div></div>');
+  }
+  function refreshView(){
+    data=load();
+    if(publicPage)data.mode='real';
+    Portfolio.reload();
+    Research.reload();
+    recalculate();
+    render();
+    Screener.scopeChanged();
+    Terminal.scopeChanged();
+    Funds.scopeChanged();
+  }
+  function accepted(code,row,digest){
+    localStorage.setItem(deviceKey,JSON.stringify({code,version:row.version,digest}));
+    lastChecked=Date.now();
+    conflict=null;
+    status('已同步','上次检查 '+Live.localClock(lastChecked)+' · 云端版本 '+row.version,'ok');
+  }
+  function receive(code,row,plain,digest){
+    const records=JSON.parse(plain);
+    if(!PersonalBackup.keys.every(key=>Object.hasOwn(records,key)))throw Error('云端数据缺项。');
+    PersonalBackup.apply({format:PersonalBackup.format,version:1,records});
+    accepted(code,row,digest);
+    refreshView();
+  }
+  async function send(code,version,plain,digest){
+    const body=await encrypt(code,version+1,plain);
+    const result=await request(code,version,body);
+    accepted(code,result,digest);
+  }
+  function editing(){
+    return (dialog.open&&!dialog.querySelector('.sync-panel'))||document.activeElement?.matches('#panel input,#panel textarea,#panel select');
+  }
+  async function sync(code,force=false){
+    if(busy||conflict)return;
+    const saved=device();
+    code=code||saved?.code;
+    if(!code)return;
+    busy=true;
+    try {
+      if(!/^[A-Za-z0-9_-]{43}$/.test(code)||base64(decode(code))!==code)throw Error('请粘贴完整配对码。');
+      const original=snapshot();
+      const digest=await hash(original);
+      const paired=saved?.code===code;
+      const dirty=paired&&digest!==saved.digest;
+      if(!force&&!dirty&&Date.now()-lastChecked<12000)return;
+      if(dirty||force)status('同步中','正在核对云端版本…');
+      const row=await request(code,paired?saved.version:null);
+      if(snapshot()!==original||JSON.stringify(saved)!==JSON.stringify(device()))return;
+      if(!row||row.version===0){
+        if(dirty||!paired&&!empty(JSON.parse(original))){
+          await send(code,row?.version??saved.version,original,digest);
+        }else accepted(code,row??saved,digest);
+      }else{
+        const plain=await decrypt(code,row);
+        const remoteDigest=await hash(plain);
+        if(snapshot()!==original||JSON.stringify(saved)!==JSON.stringify(device()))return;
+        if(remoteDigest===digest)accepted(code,row,digest);
+        else if(dirty||!paired&&!empty(JSON.parse(original))){
+          conflict={code,row,plain};
+          status('同步待确认','两个版本均已保留，请选择要同步的记录。','error');
+        }else if(editing()){
+          status('等待同步','请先完成当前编辑。');
+          return;
+        }else receive(code,row,plain,remoteDigest);
+      }
+      if(dialog.open&&dialog.querySelector('.sync-panel')&&(!paired||conflict||dirty||row))show();
+    }catch(error){
+      lastChecked=Date.now();
+      const reason=/[\u4e00-\u9fff]/.test(error.message)?error.message:'连接失败，原记录保存在本机。请检查网络后重试。';
+      status('同步待重试',reason,'error');
+    }finally{busy=false;}
+  }
+  async function resolve(choice){
+    if(busy||!conflict)return;
+    busy=true;
+    const {code,row,plain}=conflict;
+    try{
+      const original=snapshot();
+      const useRemote=choice==='receive';
+      const digest=await hash(useRemote?plain:original);
+      if(original!==snapshot())throw Error('记录刚有变化，请重新核对。');
+      PersonalBackup.exportBackup(JSON.parse(useRemote?original:plain));
+      if(useRemote)receive(code,row,plain,digest);
+      else await send(code,row.version,original,digest);
+      show();
+    } catch(error){
+      status('同步待重试',error.message,'error');
+      if(error.message.includes('其他设备已更新'))conflict=null;
+      show();
+    }finally{busy=false;}
+  }
+  async function connectLocal(){
+    try{
+      const res=await fetch('/api/local-pair',{headers:{'X-Desk-Pair':'local'},cache:'no-store'});
+      if(!res.ok)throw Error();
+      const {code}=await res.json();
+      await sync(code,true);
+    }catch{status('个人同步','请使用原电脑复制的配对码连接。');}
+  }
+  launch.hidden=false;
+  launch.addEventListener('click',show);
+  dialog.addEventListener('submit',event=>{
+    if(event.target.id!=='pair-form')return;
+    event.preventDefault();
+    void sync(event.target.elements.pair.value.trim(),true);
+  });
+  dialog.addEventListener('click',async event=>{
+    const action=event.target.closest('[data-pair]')?.dataset.pair;
+    if(!action||busy)return;
+    if(action==='local')return connectLocal();
+    if(action==='refresh')return sync(null,true);
+    if(action==='send'||action==='receive')return resolve(action);
+    if(action==='cancel'){dialog.close();return;}
+    if(action==='unlink'){
+      if(!confirm('断开后，本浏览器会保留已有的自选和账本。确定断开？'))return;
+      localStorage.setItem(deviceKey,JSON.stringify({disconnected:true}));
+      status('个人同步','已断开自动同步。');
+      show();
+      return;
+    }
+    if(action==='copy'){
+      try{await navigator.clipboard.writeText(device().code);notify('配对码已复制，请在自己的设备上粘贴。');return;}
+      catch{ /* Offer manual selection. */ }
+    }
+    const input=dialog.querySelector('input[readonly]');
+    input.value=device().code;
+    input.hidden=false;
+    input.select();
+  });
+  function changed(){
+    if(!device()?.code)return;
+    clearTimeout(timer);
+    timer=setTimeout(()=>void sync(null,true),450);
+  }
+  window.addEventListener('desk-saved',changed);
+  window.addEventListener('storage',event=>{
+    if(PersonalBackup.keys.includes(event.key)&&!editing())refreshView();
+    if(event.key===deviceKey&&!device()?.code)status('个人同步','已断开自动同步。');
+  });
+  document.addEventListener('visibilitychange',()=>void sync(null,true));
+  setInterval(()=>{if(!document.hidden&&device()?.code)void sync();},4000);
+  if(device()?.code)void sync(null,true);
+  else if(local&&!device()?.disconnected)void connectLocal();
+})();
 </script>
 </body>
 </html>

@@ -67,6 +67,7 @@ const Funds=(()=>{
   }
   function results() {
     const rows=sortedRows();
+    const fields=rows.some(row=>Number.isFinite(row.net))?{net:'资金净流入'}:keys;
     if(!rows.length)return empty(state.loading?'正在加载资金':'暂无资金样本',e(state.status||'请检查行情连接、日期和筛选范围。'));
     if(state.mode==='bars') {
       const valid=rows.filter(row=>Number.isFinite(row[state.order]));
@@ -75,10 +76,10 @@ const Funds=(()=>{
       const list=(sign,label)=>`<div><h3>${label}</h3>${valid.filter(row=>row[state.order]*sign>0).sort((a,b)=>(b[state.order]-a[state.order])*sign).slice(0,10).map(row=>`<div class="fund-rank-row">${flowName(row)}<div class="fund-meter ${color(row[state.order])}"><i style="width:${100*Math.abs(row[state.order])/limit}%"></i></div><b class="${color(row[state.order])} num">${amount(row[state.order])}</b></div>`).join('')||'<p>暂无</p>'}</div>`;
       return `<div class="fund-rank-columns">${list(1,'流入榜')}${list(-1,'流出榜')}</div>`;
     }
-    const metricHeaders=Object.entries(keys).map(([key,label])=>`<th><button class="button-text" data-fund-order="${key}" aria-label="按${label}排序">${label}${state.order===key?state.ascending?' ↑':' ↓':''}</button></th>`).join('');
+    const metricHeaders=Object.entries(fields).map(([key,label])=>`<th><button class="button-text" data-fund-order="${key}" aria-label="按${label}排序">${label}${state.order===key?state.ascending?' ↑':' ↓':''}</button></th>`).join('');
     return `<div class="table-wrap"><table class="table fund-table" aria-label="资金排行"><thead><tr><th>对比</th><th>名称</th><th>涨跌幅</th>${metricHeaders}<th>资金日期</th></tr></thead><tbody>${rows.map(row=>{
       const key=rowKey(row),percent=row.symbol?Live.get(row.symbol)?.percent??row.percent:row.percent;
-      return `<tr><td><input type="checkbox" data-fund-select="${e(key)}" aria-label="对比 ${e(row.name)}" ${state.selected.includes(key)?'checked':''}></td><td>${flowName(row)}</td><td class="${color(percent)} num">${Live.change(percent)}</td>${Object.keys(keys).map(metric=>`<td class="${color(row[metric])} num">${amount(row[metric])}</td>`).join('')}<td class="num">${e(row.time||'—')}</td></tr>`;
+      return `<tr><td><input type="checkbox" data-fund-select="${e(key)}" aria-label="对比 ${e(row.name)}" ${state.selected.includes(key)?'checked':''}></td><td>${flowName(row)}</td><td class="${color(percent)} num">${Live.change(percent)}</td>${Object.keys(fields).map(metric=>`<td class="${color(row[metric])} num">${amount(row[metric])}</td>`).join('')}<td class="num">${e(row.time||'来源未标注')}</td></tr>`;
     }).join('')}</tbody></table></div>`;
   }
   function page() {
@@ -109,16 +110,20 @@ const Funds=(()=>{
     const finish=()=>{state.loading=false;if(view==='funds')void refresh();};
     if((!requested||requested===Live.clock().slice(0,10))&&(kind==='board'||state.scope==='rank')) {
       state.status='正在读取实时资金排行…';paint();
-      const rank=await Live.api('fund-ranks',{kind:kind==='board'?state.group:'stock',scope:data.mainBoardOnly?'main':'all'},13_000).catch(()=>null);
+      const rank=await Live.api('fund-ranks',{kind:kind==='board'?state.group:'stock',scope:data.mainBoardOnly?'main':'all'},18_000).catch(()=>null);
       if(seq!==requestVersion){finish();return;}
       const all=rank?.rows??[];
-      const day=requested||all.map(row=>row.time.slice(0,10)).sort().at(-1);
-      const ranked=all.filter(row=>row.time.startsWith(day??'none')&&(!query||`${row.name} ${rowKey(row)}`.toLowerCase().includes(query)));
+      const net=rank?.metric==='net';
+      const day=requested||all.map(row=>row.time?.slice(0,10)).filter(Boolean).sort().at(-1);
+      const ranked=all.filter(row=>(net?!requested:row.time?.startsWith(day??'none'))&&(!query||`${row.name} ${rowKey(row)}`.toLowerCase().includes(query)));
       if(ranked.length) {
+        if(net)state.order='net';
+        else if(state.order==='net')state.order='main';
         for(const row of ranked)catalog.set(rowKey(row),row);
         state.rows=ranked.map(row=>({...row,combined:combined(row)}));
         state.last=Date.now();state.loading=false;
-        state.status=`${day} · ${rank.source??'资金排行'} · ${ranked.length} 项${rank.partial?' · 榜单部分返回':''}${rank.stale?' · 缓存':''}`;
+        const stamp=net?'获取于 '+new Date(rank.at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+' · 来源未标注交易日，按总净额展示':day;
+        state.status=`${stamp} · ${rank.source??'资金排行'} · ${ranked.length} 项${rank.partial?' · 榜单部分返回':''}${rank.stale?' · 缓存':''}`;
         if(view==='funds'){paint();void plot();}
         return;
       }
@@ -151,6 +156,7 @@ const Funds=(()=>{
     }));
     if(seq!==requestVersion){finish();return;}
     const reportDate=requested||rows.map(row=>row.time.slice(0,10)).sort().at(-1);
+    if(state.order==='net')state.order='main';
     state.rows=rows.filter(row=>row.time.startsWith(reportDate??''));
     state.loading=false;state.last=Date.now();
     const sources=[...new Set(state.rows.map(row=>row.source).filter(Boolean))].join('、');

@@ -1,0 +1,11 @@
+{
+  "name": "preopen-desk-261218",
+  "pages_build_output_dir": "./cloud-site",
+  "compatibility_date": "2026-10-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "preopen-desk-sync"
+    }
+  ]
+}

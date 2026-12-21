@@ -175,6 +175,8 @@ const Terminal=(()=>{
       button.nextElementSibling.style.cssText=next.nextElementSibling.style.cssText;
       button.nextElementSibling.textContent=next.nextElementSibling.textContent;
     });
+    const strategy=document.querySelector('#ai-strategy-live');
+    if(strategy&&state.daily)strategy.innerHTML=aiStrategyPanel(state.daily.bars,state.daily.study,quote,state.item);
     const badge=document.querySelector('#mode-tag');
     badge.textContent=sampleSite?'模拟行情':quote?'行情数据':'等待行情';
     badge.classList.toggle('real',!sampleSite&&!!quote);
@@ -198,38 +200,112 @@ const Terminal=(()=>{
     const {support,resistance}=Technical.levels(bars,study,price);
     return `<section class="card data-panel levels-card"><h2>支撑与阻力</h2><div class="level-values">${labeled('支撑位',Number.isFinite(support)?`${number(support,digits)} ${unit}`:'—')}${labeled('阻力位',Number.isFinite(resistance)?`${number(resistance,digits)} ${unit}`:'—')}</div><p>${label}近 60 根内，现价上下最近的已确认分型价。${support===null||resistance===null?' 暂缺价位显示为 —。':''}</p></section>`;
   }
+  function aiStrategyPanel(bars,study,quote,item) {
+    if(!study||bars.length<35)return `<section class="card ai-strategy-card"><header><h2>策略智能分析</h2><span class="tag watch">数据不足</span></header><p>至少需要 35 根日 K 线才能计算趋势、MACD 和风险区间。</p></section>`;
+    const digits=decimals(item.symbol),lastIndex=bars.length-1,price=quote?.price??bars.at(-1).close;
+    if(!(price>0))return '';
+    const ma20=study.ma[20].at(-1),ma60=study.ma[60].at(-1),ma120=study.ma[120].at(-1);
+    const rsi=study.rsi.at(-1),hist=study.hist.at(-1),priorHist=study.hist.at(-2),atr=study.atr.at(-1);
+    if(!(atr>0))return '';
+    const recent=bars.slice(-60),rangeLow=Math.min(...recent.map(bar=>bar.low)),rangeHigh=Math.max(...recent.map(bar=>bar.high));
+    const rangePosition=rangeHigh>rangeLow?100*(price-rangeLow)/(rangeHigh-rangeLow):50;
+    const bandHigh=study.boll.high.at(-1),bandLow=study.boll.low.at(-1);
+    const bollPosition=Number.isFinite(bandHigh)&&Number.isFinite(bandLow)&&bandHigh>bandLow?100*(price-bandLow)/(bandHigh-bandLow):null;
+    const atrPercent=100*atr/price,volumeRatio=study.volRatio.at(-1);
+    const recentSignal=name=>study.signals.filter(signal=>signal.name===name&&lastIndex-signal.confirmed<=5).at(-1);
+    const golden=recentSignal('MACD金叉'),bottomDivergence=recentSignal('底背离'),bottomFractal=recentSignal('底分型'),topDivergence=recentSignal('顶背离');
+    let trendScore=0;
+    if(Number.isFinite(ma20)&&price>ma20)trendScore+=10;
+    if(Number.isFinite(ma20)&&Number.isFinite(ma60)&&ma20>ma60)trendScore+=10;
+    if(Number.isFinite(ma60)&&Number.isFinite(ma120)&&ma60>ma120)trendScore+=10;
+    else if(Number.isFinite(ma60)&&!Number.isFinite(ma120)&&price>ma60)trendScore+=8;
+    const macdScore=(hist>0?12:0)+(hist>priorHist?6:0)+(golden?7:0);
+    const rsiScore=rsi>=45&&rsi<=68?15:rsi>=35&&rsi<=72?10:rsi>=28&&rsi<=80?5:0;
+    const positionScore=rangePosition>=20&&rangePosition<=70?20:rangePosition>=10&&rangePosition<=85?12:rangePosition<=10?8:3;
+    const volatilityScore=atrPercent<=2?10:atrPercent<=4?7:atrPercent<=6?3:0;
+    const overheated=rsi>75||bollPosition>90||rangePosition>90;
+    const score=Math.max(0,Math.min(100,trendScore+macdScore+rsiScore+positionScore+volatilityScore-(topDivergence?15:0)-(overheated?10:0)));
+    const trend=price>ma20&&ma20>ma60&&(!Number.isFinite(ma120)||ma60>ma120)?'多头排列':price<ma20&&ma20<ma60?'偏空排列':price>ma60?'震荡偏强':'震荡偏弱';
+    const stateTone=score>=75&&!overheated?'positive':score>=55?'caution':'negative';
+    const rating=score>=75&&!overheated?'信号偏强':score>=55?'中性观察':'偏弱谨慎';
+    const reference=Technical.reference(bars,study,price,quote?.upper,quote?.lower,digits);
+    const supportCandidates=[reference?.support,ma20,ma60,bandLow,rangeLow].filter(value=>Number.isFinite(value)&&value<price);
+    const support=supportCandidates.length?Math.max(...supportCandidates):price-0.65*atr;
+    const tick=1/10**digits;
+    const entryHigh=Math.max(tick,Math.min(price,support+0.35*atr));
+    const entryLow=Math.max(tick,Math.min(entryHigh,support));
+    const stop=Math.max(tick,Math.min(entryLow-tick,support-0.5*atr));
+    const resistances=[reference?.resistance,bandHigh,rangeHigh].filter(value=>Number.isFinite(value)&&value>entryHigh).sort((a,b)=>a-b);
+    const resistance=resistances[0]??null;
+    let targetOne=resistance===null?entryHigh+atr:Math.max(entryHigh+0.25*atr,resistance-0.25*atr);
+    if(resistance!==null)targetOne=Math.min(targetOne,resistance);
+    const risk=entryHigh-stop,targetTwo=Math.max(targetOne,entryHigh+2*risk);
+    const round=value=>Math.round(value*10**digits)/10**digits;
+    const inEntryZone=price>=entryLow&&price<=entryHigh;
+    const sameDay=quote?.date===Live.clock().slice(0,10)&&!quote?.stale;
+    const verdict=!sameDay?'暂无有效实时结论':score<55||overheated?'暂缓买入':inEntryZone?'可观察，确认后再决定':'等待回踩，暂不追价';
+    const entryAdvice=!sameDay?'当前报价不是今天的有效行情。先看最近收盘预案，等实时行情恢复后再判断能否进场。':score<55||overheated?'当前不符合模型的进场条件。先不追价，等待趋势、动能和价格位置改善后重新评估。':inEntryZone?'现价进入回踩观察区。先看分时是否止跌、是否站回分时均价，以及成交量有没有配合，再按自己的仓位计划决定。':'现价高于回踩观察区，当前不建议追价。等待回落到计划区，并确认止跌后再重新评估。';
+    const hold=score>=75&&!overheated&&trend==='多头排列'?'趋势未破坏时观察 5–15 个交易日，每日收盘复核。':score>=55?'观察 1–5 个交易日，若量价不改善则重新评估。':'暂不建议新开仓，等待趋势与买入条件恢复。';
+    const macdText=hist>0?`红柱${hist>priorHist?'放大':'收缩'}`:`绿柱${hist<priorHist?'放大':'收缩'}`;
+    const rsiText=rsi>75?'偏热，避免追涨':rsi<30?'低位但仍需等止跌':rsi>=45&&rsi<=68?'处于相对平衡区':'动能偏弱或偏强，等待确认';
+    const volumeText=Number.isFinite(volumeRatio)?`${number(volumeRatio,2)} 倍（最近已收日 K）`:'成交量数据暂缺';
+    const quoteLabel=quote?.date?`${e(quote.date)} ${e(quote.time??'')} · ${sameDay?'今日报价':'最近可用报价'}`:'日 K 最近确认至 '+e(bars.at(-1).time);
+    const buyRange=`${number(round(entryLow),digits)} – ${number(round(entryHigh),digits)} 元`;
+    const priceText=value=>Number.isFinite(value)?`${number(round(value),digits)} 元`:'—';
+    const tags=[golden?'MACD 近 5 日金叉':'MACD 金叉未出现',bottomDivergence?'近 5 日底背离':'底背离未出现',bottomFractal?'近 5 日底分型':'底分型未出现',topDivergence?'近 5 日顶背离':'顶背离未出现'];
+    const checks=[['进场时机',entryAdvice],['量价确认',`成交量参考 ${volumeText}。计划进场前，检查分时是否企稳、回到均价上方，且上涨时成交量是否同步增加。`],['退出纪律',`参考止损 ${priceText(stop)}。收盘跌破该价或支撑位失效时，重新评估交易理由，不因成本价而忽略风险。`],['持有节奏',hold]];
+    return `<section class="card ai-strategy-card" aria-label="策略智能分析"><header><div><h2>AI 策略分析</h2><small>趋势、动能、位置与波动的可解释规则评分</small></div><span class="ai-badge ${stateTone}">${rating}</span></header>
+      <div class="ai-strategy-hero ${stateTone}"><div class="ai-score" style="--score:${score}%"><strong>${score}</strong><small>综合分 / 100</small></div><div><b>${sameDay?'当前判断':'最近收盘预案'} · ${verdict}</b><p>${e(entryAdvice)}</p><small>现价 ${number(price,digits)} 元 · ${quoteLabel}</small></div></div>
+      <div class="ai-factor-grid"><div class="ai-factor trend"><small>趋势方向</small><b>${trend}</b><span>MA20 ${priceText(ma20)} · MA60 ${priceText(ma60)} · MA120 ${priceText(ma120)}</span></div><div class="ai-factor macd"><small>MACD 动能</small><b>${macdText}</b><span>DIF ${number(study.dif.at(-1),4)} · DEA ${number(study.dea.at(-1),4)}</span></div><div class="ai-factor rsi"><small>RSI(14)</small><b>${number(rsi,1)}</b><span>${rsiText}</span></div><div class="ai-factor location"><small>60 日价格位置</small><b>${number(rangePosition,1)}%</b><span>区间 ${priceText(rangeLow)} – ${priceText(rangeHigh)}</span></div><div class="ai-factor volatility"><small>ATR(14) 波动</small><b>${number(atrPercent,2)}%</b><span>日均波动约 ${priceText(atr)}</span></div><div class="ai-factor boll"><small>布林带位置</small><b>${Number.isFinite(bollPosition)?`${number(bollPosition,1)}%`:'—'}</b><span>MA20 ${priceText(ma20)} · 上轨 ${priceText(bandHigh)}</span></div></div>
+      <div class="ai-plan-grid"><article class="ai-plan entry"><small>回踩观察区</small><b>${buyRange}</b><p>参考最近支撑、MA20/MA60、布林下轨与 ATR 估算。等待止跌确认，不代表区间内必涨。</p></article><article class="ai-plan target"><small>分批止盈参考</small><b>${priceText(targetOne)} / ${priceText(targetTwo)}</b><p>第一目标参考上方阻力，第二目标按约 2R 风险收益推算。接近阻力时检查量能和 MACD。</p></article><article class="ai-plan stop"><small>风险失效参考</small><b>${priceText(stop)}</b><p>计划区上方风险距离约 ${number(100*risk/entryHigh,2)}%。跌破支撑需重新评估，避免把模型价当保证价。</p></article><article class="ai-plan hold"><small>计划持有观察</small><b>${score>=75&&!overheated&&trend==='多头排列'?'5–15':score>=55?'1–5':'等待信号'}${score>=55?' 个交易日复核':''}</b><p>${e(hold)}</p></article></div>
+      <div class="ai-checks"><h3>买前检查</h3>${checks.map(([heading,body],index)=>`<div class="ai-check"><span>${index+1}</span><p><b>${heading}</b>${e(body)}</p></div>`).join('')}</div>
+      <div class="ai-signals">${tags.map((tag,index)=>`<span class="ai-signal ${index===3&&topDivergence?'warn':index<3&&[golden,bottomDivergence,bottomFractal][index]?'good':''}">${e(tag)}</span>`).join('')}</div>
+      <details class="ai-guide"><summary>新手怎么看这些指标</summary><div><p><b>综合分</b>把趋势、MACD、RSI、价格位置和波动合在一起。75 分以上偏强，55–74 分观察，低于 55 分偏弱。分数不能单独当作买入信号。</p><p><b>MA 均线</b>是过去一段时间的平均价格，用来观察大致方向。短期均线在长期均线上方通常较强，跌破后要留意趋势变化。</p><p><b>MACD</b>观察动能变化。金叉表示短线动能转强的信号之一，仍要配合价格和成交量。</p><p><b>RSI</b>大致反映近期涨跌强弱。数值很高可能偏热，数值很低也不代表已经止跌。</p><p><b>ATR</b>估算近期日常波动幅度，数值越大，价格上下波动通常越明显。<b>布林带</b>用于观察价格相对近期波动范围的位置，靠近上轨不等于一定上涨。</p><p><b>回踩观察区</b>是等待价格靠近支撑后的观察范围。只有价格企稳、走势符合计划时才考虑下一步。<b>止盈参考</b>是分批检查位置，<b>风险失效参考</b>表示原先计划可能不再成立。</p></div></details>
+      <p class="ai-footnote">评分由本地指标规则实时计算，不会自动下单，也不保证收益。止损价、目标价及持有期是情景参考；遇到跳空、停牌或涨跌停时，实际成交价和退出时点可能不同。</p>
+    </section>`;
+  }
 
   function tradeCalculator(plan,quote,digits) {
     const state=detail.calculator;
-    const fields=[['buy','买入价',state.buy??plan.buy?.[1]??quote?.price??''],['sell','卖出价',state.sell??plan.sell?.[0]??''],['qty','股数',state.qty??100],['cost','双边费用（元）',state.cost??'']];
-    return `<details id="t-calculator" class="t-calculator" ${state.open?'open':''}><summary>做 T 价差测算</summary><div class="fields">${fields.map(([key,label,value])=>`<label class="field">${label}<input type="number" min="0" step="${key==='qty'?'1':String(10**-(key==='cost'?2:digits))}" data-t-field="${key}" value="${e(value)}"></label>`).join('')}</div><p id="t-result" aria-live="polite"></p></details>`;
+    const fields=[['buy','买入价',state.buy??plan.buy?.[1]??quote?.price??''],['sell','卖出价',state.sell??plan.sell?.[0]??''],['qty','股数',state.qty??100],['commissionRate','佣金费率（万分之）',state.commissionRate??currentCommissionRate()],['cost','其他费用（元）',state.cost??0]];
+    return `<details id="t-calculator" class="t-calculator" ${state.open?'open':''}><summary>做 T 价差测算</summary><div class="fields">${fields.map(([key,label,value])=>`<label class="field">${label}<input type="number" min="0" ${key==='commissionRate'?'max="100"':''} step="${key==='qty'?'1':key==='commissionRate'?'0.1':String(10**-(key==='cost'?2:digits))}" data-t-field="${key}" value="${e(value)}"></label>`).join('')}</div><p id="t-result" aria-live="polite"></p></details>`;
   }
+  const currentCommissionRate=()=>Portfolio.commissionRate();
+  const commissionFor=(amount,rate)=>Portfolio.commissionForAmount(amount,rate);
   function calculateSpread() {
     const container=document.querySelector('#t-calculator');
     if(!container)return;
     const inputs=Object.fromEntries([...container.querySelectorAll('[data-t-field]')].map(input=>[input.dataset.tField,input.value===''?null:input.valueAsNumber]));
-    const {buy,sell,qty,cost}=inputs;
+    const {buy,sell,qty,cost,commissionRate}=inputs;
     const output=document.querySelector('#t-result');
-    if(!(buy>0) || !Number.isInteger(qty) || qty<=0 || cost===null || !(cost>=0)) {
-      output.textContent='填写计划买卖价、股数及佣金、税费等双边费用。';return;
+    if(!(buy>0) || !Number.isInteger(qty) || qty<=0 || cost===null || !(cost>=0)||commissionRate===null||commissionRate<0||commissionRate>100) {
+      output.textContent='填写买入价、股数、佣金费率和其他费用。';return;
     }
     const digits=decimals(detail.item.symbol),precision=10**digits;
-    const breakEven=Math.ceil((buy+cost/qty)*precision-1e-8)/precision;
-    output.textContent=`保本卖出价 ${number(breakEven,digits)} 元${sell>0?` · 预计净差额 ${number((sell-buy)*qty-cost)} 元`:''}`;
+    const buyAmount=buy*qty,buyCommission=commissionFor(buyAmount,commissionRate),ratio=commissionRate/10_000;
+    if(buyCommission===null){output.textContent='佣金费率无效，请填写 0 至 100 的万分比数值。';return;}
+    let breakEven=Math.ceil((buyAmount+buyCommission+cost)/(qty*(1-ratio))*precision-1e-8)/precision;
+    let breakEvenCommission=commissionFor(breakEven*qty,commissionRate);
+    while(breakEven*qty-breakEvenCommission-cost-buyAmount-buyCommission<0){breakEven+=1/precision;breakEvenCommission=commissionFor(breakEven*qty,commissionRate);}
+    const sellCommission=sell>0?commissionFor(sell*qty,commissionRate):breakEvenCommission;
+    if(sellCommission===null){output.textContent='卖出佣金无法计算，请检查成交价和费率。';return;}
+    const net=sell>0?(sell-buy)*qty-buyCommission-sellCommission-cost:null;
+    output.textContent=`保本卖出价 ${number(breakEven,digits)} 元 · 买入佣金 ${number(buyCommission)} 元 · 卖出佣金 ${number(sellCommission)} 元 · 其他费用 ${number(cost)} 元${sell>0?` · 预计净差额 ${number(net)} 元`:''}`;
   }
 
   function stock() {
     const {item,quote,period,bars,study,confirmedStudy,periodError,overlay,indicators,turns}=detail;
     const slice=confirmedStudy?[...confirmedStudy.signals].sort((a,b)=>b.confirmed-a.confirmed).slice(0,7):[];
     const realStock=!item.demo&&/^(sh(?:60[0135]|68[89])|sz(?:00[0-3]|30[01]))\d{3}$/.test(item.symbol);
-    const daily=detail.daily,book=orderBook(quote,item);
+    const daily=detail.daily,book=orderBook(quote,item),strategyEligible=!item.demo&&daily?.bars?.length>=35;
     return `${stockHeader(quote,item)}
       <div class="terminal-columns stock-columns"><section class="card chart-card">${headerCard('价格走势',item.demo?'演示 K 线':bars?.source?`${bars.source}${period==='line'?' · 当日分时':' · 不复权'}${bars.stale?' · 缓存':''}`:'读取价格历史')}
       <div class="chart-tabs segments" aria-label="行情周期">${times.map(([key,label])=>`<button class="segment ${period===key?'active':''}" data-period="${key}" aria-pressed="${period===key}">${label}</button>`).join('')}</div>
-      ${period!=='line'?`<div class="chart-tools"><label>主图<select id="overlay-select"><option value="ma" ${overlay==='ma'?'selected':''}>均线 MA</option><option value="boll" ${overlay==='boll'?'selected':''}>BOLL</option><option value="ema" ${overlay==='ema'?'selected':''}>EMA 12 / 26 / 50</option><option value="donchian" ${overlay==='donchian'?'selected':''}>唐奇安通道 20</option><option value="none" ${overlay==='none'?'selected':''}>K线</option></select></label><label><input id="turns-toggle" type="checkbox" ${turns?'checked':''}>缠论分型 / 笔 / 重叠区</label></div>`:''}
-      <div class="stock-chart-body ${period==='line'&&book?'intraday-layout':''}"><div class="stock-chart-main">${bars?.bars?.length?`<div class="chart-readout mono" id="chart-readout"></div><div class="chart-surface"><canvas id="price-chart" aria-label="${period==='line'?'分时价格和成交量':'K线和技术指标图'}"></canvas><div class="chart-hover" hidden></div>${(period==='line'?['VOL']:indicators).map(panel=>`<div class="subchart-readout" data-indicator="${panel}"></div>`).join('')}${period==='line'?'':indicators.map((current,slot)=>`<div class="subchart-toolbar" data-slot="${slot}" role="group" aria-label="副图 ${slot+1} 指标">${Object.entries(PriceChart.panels).map(([key,label])=>`<button class="subchart-option ${current===key?'selected':''}" data-panel-index="${slot}" data-panel="${key}" aria-pressed="${current===key}">${label}</button>`).join('')}</div>`).join('')}</div><p class="chart-tip">${period==='line'?'昨收为 0.00% · 北京时间':'在每张副图下选择指标 · 滚轮缩放 · 拖动查看历史'}</p>`:empty(periodError?'K 线暂不可用':'正在读取行情',e(periodError??'等待数据源返回价格历史。'),periodError?action('重试','swap','refresh-stock'):'')}</div>${period==='line'?book:''}</div></section>
+      ${period!=='line'?`<div class="chart-tools"><label>主图<select id="overlay-select"><option value="ma" ${overlay==='ma'?'selected':''}>均线 MA</option><option value="boll" ${overlay==='boll'?'selected':''}>BOLL</option><option value="ema" ${overlay==='ema'?'selected':''}>EMA 12 / 26 / 50</option><option value="donchian" ${overlay==='donchian'?'selected':''}>唐奇安通道 20</option><option value="none" ${overlay==='none'?'selected':''}>K线</option></select></label><label><input id="turns-toggle" type="checkbox" ${turns?'checked':''}>缠论分型 / 笔 / 重叠区</label><label><input id="gaps-toggle" type="checkbox" ${detail.showGaps?'checked':''}>跳空缺口</label></div>`:''}
+      <div class="stock-chart-body ${period==='line'&&book?'intraday-layout':''}"><div class="stock-chart-main">${bars?.bars?.length?`<div class="chart-readout mono" id="chart-readout"></div><div class="chart-surface"><canvas id="price-chart" aria-label="${period==='line'?'分时价格和成交量':'K线和技术指标图，含跳空缺口'}"></canvas><div class="chart-hover" hidden></div><p id="chart-gap-summary" class="gap-summary" aria-live="polite"></p>${(period==='line'?['VOL']:indicators).map(panel=>`<div class="subchart-readout" data-indicator="${panel}"></div>`).join('')}${period==='line'?'':indicators.map((current,slot)=>`<div class="subchart-toolbar" data-slot="${slot}" role="group" aria-label="副图 ${slot+1} 指标">${Object.entries(PriceChart.panels).map(([key,label])=>`<button class="subchart-option ${current===key?'selected':''}" data-panel-index="${slot}" data-panel="${key}" aria-pressed="${current===key}">${label}</button>`).join('')}</div>`).join('')}</div><p class="chart-tip">${period==='line'?'昨收为 0.00% · 北京时间':'红色表示向上跳空，绿色表示向下跳空。缺口延伸至价格完全回补的位置。副图可在各图下方切换。滚轮缩放，拖动查看历史。'}</p>`:empty(periodError?'K 线暂不可用':'正在读取行情',e(periodError??'等待数据源返回价格历史。'),periodError?action('重试','swap','refresh-stock'):'')}</div>${period==='line'?book:''}</div></section>
       <aside class="side-stack">${period!=='line'?book:''}${levelsPanel(daily?.bars??[],daily?.study,quote?.price??daily?.bars.at(-1)?.close,decimals(item.symbol),'日 K',descriptors.some(([symbol])=>symbol===item.symbol)?'点':'元')}${referencePanel(detail.confirmedBars??[],confirmedStudy,quote,item)}
       ${item.model?`<section class="card data-panel"><h2>竞价与次日退出</h2><div class="board-list"><div><span>盘前评分</span><b class="num">${item.model.score??'—'}</b>${tag(item.model.tier)}</div><div><span>次日全卖率</span><b class="num">${pct(item.model.exit.fullRate)}</b><small>${item.model.exit.n} 笔</small></div><div><span>全卖且净赚</span><b class="num">${pct(item.model.exit.profitRate)}</b></div></div><p>${e(item.model.reason)}</p></section>`:''}${realStock?`<section class="card data-panel"><h2>新闻与公司公告</h2><div data-context-news="${e(item.symbol)}" data-news-count="4">${Live.newsMarkup(item.symbol,4)}</div></section>`:''}</aside></div>
+      ${strategyEligible?`<div id="ai-strategy-live">${aiStrategyPanel(daily.bars,daily.study,quote,item)}</div>`:''}
       ${period!=='line' && study?`<div class="terminal-columns signal-panel"><section class="card data-panel"><h2>最近已确认信号</h2>${slice.length?`<div class="board-list">${slice.map(signal=>`<div><span>${signal.name}</span><b class="num">${e(detail.confirmedBars[signal.confirmed]?.time??'—')}</b><small>${signal.price?`${number(signal.price)} 元`:''}</small></div>`).join('')}</div>`:'<p>当前周期尚无可确认的技术信号。</p>'}</section><section class="card data-panel"><h2>图表计算口径</h2><p>缠论按方向处理包含关系，三根合并 K 线确认分型。相邻反向分型满足间隔后连笔，连续三笔的价格交集绘成重叠区。</p><p>底背离比较更低的新低与零轴下抬高的 DIF。顶背离比较更高的新高与零轴上降低的 DIF。MACD 副图的虚线连接对应的 DIF 点，信号时间以右侧 K 线确认日为准。</p><div class="links">${openLink(sources.chan,'缠论分型原文')}${openLink(sources.indicator,'技术指标参考')}${openLink('https://docs.static.szse.cn/www/lawrules/rule/trade/current/W020260424690713155663.pdf','深交所交易规则')}</div></section></div>`:''}`;
   }
 
@@ -380,7 +456,7 @@ const Terminal=(()=>{
     const preview=Demo.snapshot.stocks.find(item=>item.code===code);
     const model=raw.tier?raw:currentCodes().get(code);
     const item={symbol,code,name:raw.name??row?.name??index?.[1]??preview?.name,model,demo:symbol.startsWith('99')};
-    detail={item,period:'day',bars:null,cycles:new Map(),chart:new Map(),study:null,confirmedBars:null,confirmedStudy:null,quote:item.demo?null:Live.get(symbol),overlay:'ma',indicators:['VOL','MACD','RSI'],turns:true,sequence:0,calculator:{}};
+    detail={item,period:'day',bars:null,cycles:new Map(),chart:new Map(),study:null,confirmedBars:null,confirmedStudy:null,quote:item.demo?null:Live.get(symbol),overlay:'ma',indicators:['VOL','MACD','RSI'],turns:true,showGaps:true,sequence:0,calculator:{}};
     view='stock';window.scrollTo(0,0);void loadStock(item,'day');
     if(!item.demo&&onServer)void refreshQuote(detail,true);
   }
@@ -389,7 +465,7 @@ const Terminal=(()=>{
       const chart=document.querySelector('#price-chart');
       if(!detail.chart.has(detail.period))detail.chart.set(detail.period,{});
       const line=detail.period==='line'?lineSnapshot(detail):null;
-      detail.plot=PriceChart.mount(chart,{bars:line?.bars??detail.bars.bars,period:detail.period,study:detail.study,overlay:detail.overlay,indicators:detail.indicators,turns:detail.turns,readout:document.querySelector('#chart-readout'),chartState:detail.chart.get(detail.period),digits:decimals(detail.item.symbol),previousPrice:line?line.previous:detail.quote?.previous,sessionDate:detail.bars.date,position:Portfolio.chartData(detail.item.symbol)});
+      detail.plot=PriceChart.mount(chart,{bars:line?.bars??detail.bars.bars,period:detail.period,study:detail.study,overlay:detail.overlay,indicators:detail.indicators,turns:detail.turns,showGaps:detail.showGaps,readout:document.querySelector('#chart-readout'),chartState:detail.chart.get(detail.period),digits:decimals(detail.item.symbol),previousPrice:line?line.previous:detail.quote?.previous,sessionDate:detail.bars.date,position:Portfolio.chartData(detail.item.symbol)});
       calculateSpread();
         }
     if(view==='strategy')Screener.maybeRun();
@@ -457,6 +533,12 @@ const Terminal=(()=>{
     if(event.target.id==='market-query'){picker.search=event.target.value;picker.page=0;updateMarketList();}
     if(event.target.dataset.tField && detail){detail.calculator[event.target.dataset.tField]=event.target.value;calculateSpread();}
   });
+  document.addEventListener('change',event=>{
+    if(event.target.dataset.tField!=='commissionRate')return;
+    const commissionRate=event.target.valueAsNumber;
+    if(!Number.isFinite(commissionRate)||commissionRate<0||commissionRate>100)return;
+    try{savePersonal('research-trading-fees-v1',{commissionRate});}catch{notify('无法保存佣金费率。');}
+  });
   document.addEventListener('toggle',event=>{
     if(event.target.id==='t-calculator'&&event.target.isConnected&&detail)detail.calculator.open=event.target.open;
   },true);
@@ -476,6 +558,7 @@ const Terminal=(()=>{
     if(view!=='stock')return;
     if(control.id==='overlay-select'){detail.overlay=control.value;render();}
     if(control.id==='turns-toggle'){detail.turns=control.checked;render();}
+    if(control.id==='gaps-toggle'){detail.showGaps=control.checked;render();}
     if(indicator){detail.indicators=control.checked?[...detail.indicators,indicator]:detail.indicators.filter(x=>x!==indicator);render();}
   });
   function start() {

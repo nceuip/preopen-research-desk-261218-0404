@@ -1,17 +1,21 @@
-(() => {
-  const keys=[storageKey,'research-portfolio-v1','research-portfolio-archives-v1','research-dashboard-v1'];
+const PersonalBackup=(() => {
+  const feeSettingsKey='research-trading-fees-v1';
+  const keys=[storageKey,'research-portfolio-v1','research-portfolio-archives-v1','research-dashboard-v1',feeSettingsKey];
   const format='preopen-desk-backup';
   const isObject=row=>!!row&&typeof row==='object'&&!Array.isArray(row);
   const validFavorite=row=>isObject(row)&&typeof row.code==='string'&&typeof row.name==='string'&&(row.addedAt==null||typeof row.addedAt==='string');
   const tradeBase=row=>isObject(row)&&typeof row.id==='string'&&typeof row.symbol==='string'&&Number.isFinite(row.created)&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(row.time??'');
   const validators={
     [storageKey]:row=>isObject(row)&&isObject(row.rules)&&isObject(row.saved)&&['demo','real'].every(mode=>isObject(row.saved[mode])&&Object.values(row.saved[mode]).every(validFavorite))&&Array.isArray(row.history),
-    'research-portfolio-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&['buy','sell'].includes(row.side)&&Number.isFinite(row.price)&&row.price>0&&Number.isSafeInteger(row.shares)&&row.shares>0&&Number.isFinite(row.fee)&&row.fee>=0),
+    'research-portfolio-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&['buy','sell'].includes(row.side)&&Number.isFinite(row.price)&&row.price>0&&Number.isSafeInteger(row.shares)&&row.shares>0&&Number.isFinite(row.fee)&&row.fee>=0&&(row.commission===undefined||Number.isFinite(row.commission)&&row.commission>=0)&&(row.commissionRate===undefined||Number.isFinite(row.commissionRate)&&row.commissionRate>=0&&row.commissionRate<=100)&&(row.otherFee===undefined||Number.isFinite(row.otherFee)&&row.otherFee>=0)),
     'research-portfolio-archives-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&row.side==='archive'),
-    'research-dashboard-v1':row=>isObject(row)&&(row.watch==null||isObject(row.watch))&&(row.rules==null||Array.isArray(row.rules))&&(row.events==null||Array.isArray(row.events))
+    'research-dashboard-v1':row=>isObject(row)&&(row.watch==null||isObject(row.watch))&&(row.rules==null||Array.isArray(row.rules))&&(row.events==null||Array.isArray(row.events)),
+    [feeSettingsKey]:row=>isObject(row)&&Number.isFinite(row.commissionRate)&&row.commissionRate>=0&&row.commissionRate<=100
   };
-  function exportBackup(){
-    const records=Object.fromEntries(keys.map(key=>[key,JSON.parse(localStorage.getItem(key))]));
+  function read(){
+    return Object.fromEntries(keys.map(key=>[key,JSON.parse(localStorage.getItem(key))]));
+  }
+  function exportBackup(records=read()){
     const createdAt=new Date().toISOString();
     const json=JSON.stringify({format,version:1,createdAt,records},null,2);
     const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
@@ -28,18 +32,24 @@
     let backup;
     try{backup=JSON.parse((await file.text()).replace(/^\uFEFF/,''));}
     catch{throw Error('备份文件无法读取。');}
+    apply(backup);
+  }
+  function apply(backup){
+    const requiredKeys=keys.filter(key=>key!==feeSettingsKey);
     if(backup?.format!==format||backup.version!==1||!isObject(backup.records)||
-       !keys.every(key=>Object.hasOwn(backup.records,key)&&(backup.records[key]===null||validators[key](backup.records[key])))){
+       !requiredKeys.every(key=>Object.hasOwn(backup.records,key)&&(backup.records[key]===null||validators[key](backup.records[key])))||
+       Object.hasOwn(backup.records,feeSettingsKey)&&backup.records[feeSettingsKey]!==null&&!validators[feeSettingsKey](backup.records[feeSettingsKey])){
       throw Error('备份格式或数据不完整。请选择从本网站导出的备份。');
     }
+    Portfolio.summarize(backup.records['research-portfolio-v1']??[],backup.records['research-portfolio-archives-v1']??[]);
     const previous=new Map(keys.map(key=>[key,localStorage.getItem(key)]));
     function write(key,value){
       if(value===null)localStorage.removeItem(key);
       else localStorage.setItem(key,value);
     }
     try{
-      for(const key of keys)if(backup.records[key]===null)localStorage.removeItem(key);
-      const changes=keys.filter(key=>backup.records[key]!==null).map(key=>[key,JSON.stringify(backup.records[key])]);
+      for(const key of keys)if(Object.hasOwn(backup.records,key)&&backup.records[key]===null)localStorage.removeItem(key);
+      const changes=keys.filter(key=>Object.hasOwn(backup.records,key)&&backup.records[key]!==null).map(key=>[key,JSON.stringify(backup.records[key])]);
       changes.sort(([a,x],[b,y])=>(x.length-(previous.get(a)?.length??0))-(y.length-(previous.get(b)?.length??0)));
       for(const [key,value] of changes)write(key,value);
     }catch{
@@ -52,7 +62,7 @@
     trigger.addEventListener('click',()=>{
       showDialog('迁移个人数据','换电脑或浏览器时，可用个人备份恢复现有记录。',`
         <div class="personal-backup">
-          <p>备份包含自选、成交、持仓归档、告警和选股设置。文件中含个人交易记录，请自行保管。</p>
+          <p>备份包含自选、成交、持仓归档、佣金费率、告警和选股设置。文件中含个人交易记录，请自行保管。</p>
           <div>${button('下载个人备份','download','type="button" data-backup-export','primary')}</div>
           <form id="personal-restore" class="personal-backup">
             <label>选择个人备份 <input name="backup" type="file" accept=".json,application/json" required></label>
@@ -79,4 +89,5 @@
     try{await restoreBackup(form.elements.backup.files[0]);location.reload();}
     catch(error){status.textContent=error.message;submit.disabled=false;}
   });
+  return {read,exportBackup,apply,format,keys};
 })();

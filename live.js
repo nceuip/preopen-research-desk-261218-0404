@@ -35,8 +35,30 @@ const Live=(()=>{
     if(/^(00[0-3]|30[01]|1\d\d)\d{3}$/.test(code))return 'sz'+code;
     return '';
   }
-  async function api(path,params={},limit=path==='auction'||path==='board'?32_000:12_000) {
+  const builtIn=!sampleSite&&!!document.querySelector('meta[name="desk-cloud"]')&&!savedEndpoint;
+  let retryDirectAt=0;
+  async function api(path,params={},limit=path==='auction'||path==='board'?32_000:15_000) {
     if(!connected)throw Error('离线预览');
+    if(builtIn&&Date.now()>=retryDirectAt&&['indices','quote','quotes','universe','bars'].includes(path)) {
+      try {
+        const payload=await DirectFeed.read(path,params);
+        if(path==='universe')void DirectFeed.updateDirectory(()=>serverApi(path,params,limit)).catch(()=>{});
+        return payload;
+      } catch {
+        if(path==='universe')retryDirectAt=Date.now()+60_000;
+      }
+    }
+    if(!publicPage&&builtIn&&['sectors','fund-ranks','board','fund-flow','auction','context'].includes(path)){
+      const cloud=document.querySelector('meta[name="desk-cloud"]').content;
+      try{
+        const value=await MarketCheck.readAt(cloud,path,params,limit);
+        if(!value.stale&&(path!=='auction'||value.rows?.length))return value;
+        return await serverApi(path,params,limit).catch(()=>value);
+      }catch{ /* The local adapters can still reach domestic sources. */ }
+    }
+    return serverApi(path,params,limit);
+  }
+  async function serverApi(path,params,limit) {
     const query=new URLSearchParams(params);
     if(staticSample) {
       const data=staticSample(path,query);
@@ -47,6 +69,7 @@ const Live=(()=>{
     const response=await fetch(`${resource}${query.size?'?'+query:''}`,{signal:AbortSignal.timeout(limit),cache:'no-store'});
     const payload=await response.json();
     if(!response.ok)throw Error(payload.error||'行情暂无回报');
+    if(path==='universe'&&params.part==null)return MarketCheck.combineListings(payload,part=>serverApi(path,{part},limit));
     return payload;
   }
   const gate=document.querySelector('#public-connection');
@@ -66,6 +89,7 @@ const Live=(()=>{
   if(publicPage){
     settingsButton.setAttribute('aria-controls',gate.id);
     heading.textContent=connected?'行情连接':'行情服务尚未连接';
+    if(connected)gate.querySelector('p').textContent='已连接行情服务。交易时段自动刷新，休市时显示最近交易日的报价。';
     resetButton.hidden=!savedEndpoint;
     form.elements.endpoint.value=endpoint.startsWith('https:')?endpoint:'';
     settingsButton.addEventListener('click',()=>{
@@ -255,9 +279,9 @@ const Live=(()=>{
     const requests=groups.filter(group=>manual||group.some(code=>!ticks.has(code)||Date.now()-(ticks.get(code).checked??0)>10_000)).map(group=>api('quotes',{symbols:group.join(',')}).then(payload=>{
       putTicks(payload.quotes,payload);if(!payload.stale)state.last=Date.parse(payload.at)||Date.now();paint();
     }));
-    if(manual||Date.now()-state.sectorChecked>52_000) {
+    if(manual||Date.now()-state.sectorChecked>(state.sectors?.concept?.length&&state.sectors?.industry?.length?52_000:4500)) {
       state.sectorChecked=Date.now();
-      requests.push(api('sectors').then(value=>{state.sectors=value;paintContext();if(view==='themes')Boards.syncCards();}));
+      requests.push(api('sectors',{},20000).then(value=>{state.sectors=value;paintContext();if(view==='themes')Boards.syncCards();}));
     }
     const contextTask=async()=>{
       let index=0;
@@ -284,5 +308,5 @@ const Live=(()=>{
     return `<p class="live-sector-meta">${source} · 本次拉取 ${time}${state.sectors?.stale?' · 缓存':''}</p><div class="content-grid">${body('industry','行业涨幅榜')}${body('concept','概念涨幅榜')}</div>`;
   }
   function paintSectors() {const area=document.querySelector('#live-sector-content');if(area)area.innerHTML=sectorPanel();}
-  return {api,connected,connectionPanel,state,quoteState,marketSession,get,symbol,addIndex,addUniverse,putTicks,queue,refresh,cells,board,newsMarkup,sectorPanel,clock,fmt,change,direction,fetchContext,lookupContext};
+  return {api,connected,connectionPanel,state,quoteState,marketSession,get,symbol,addIndex,addUniverse,putTicks,queue,refresh,cells,board,newsMarkup,sectorPanel,clock,localClock,fmt,change,direction,fetchContext,lookupContext};
 })();

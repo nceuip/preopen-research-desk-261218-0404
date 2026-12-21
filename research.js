@@ -2,13 +2,14 @@ const Research=(()=>{
   const activeViews=new Set(['alerts','daily','tail']);
   const options=['MACD金叉','底分型','PPO金叉','CMF转正','唐奇安上轨突破','N字放量回踩','EMA多头转换'];
   const settingKey='research-dashboard-v1';
+  const currentCommissionRate=()=>Portfolio.commissionRate();
   function load(){
     try{return JSON.parse(localStorage.getItem(settingKey))??{};}catch{return {};}
   }
   const previous=load();
   const state={watch:previous.watch??{},rules:previous.rules??[],events:previous.events??[],history:new Map(),busy:false,last:0,
     liveAlerts:previous.liveAlerts??true,evalBusy:false,evalResult:null,error:'',work:null};
-  const write=()=>{try{localStorage.setItem(settingKey,JSON.stringify({...previous,watch:state.watch,rules:state.rules,events:state.events,liveAlerts:state.liveAlerts}));}catch{notify('无法保存到浏览器。');}};
+  const write=()=>{try{savePersonal(settingKey,{...previous,watch:state.watch,rules:state.rules,events:state.events,liveAlerts:state.liveAlerts});}catch{notify('无法保存到浏览器。');}};
   const label=(title,value)=>`<div><small>${title}</small><b class="num">${value}</b></div>`;
   const compact=value=>Number.isFinite(value)?Live.fmt(value,0):'—';
   const rangeValue=(bar,prev)=>prev>0?100*(bar.high-bar.low)/prev:null;
@@ -86,8 +87,8 @@ const Research=(()=>{
   }
   function evaluation(){
     return `${title('信号回测','用此前已收日 K 生成信号，核算次日买入和按规则退出的历史表现。')}
-      <section class="card data-panel"><form id="research-backtest" class="research-form"><label>证券代码<input name="symbol" placeholder="603305" value="${e(state.work?.symbol??'')}" required></label><label>信号<select name="rule">${options.map(name=>`<option ${state.work?.rule===name?'selected':''}>${name}</option>`).join('')}</select></label><label>持有交易日<input name="days" type="number" min="1" max="20" value="${state.work?.days??1}" required></label><label>双边费用合计（%）<input name="cost" type="number" min="0" max="5" step="0.01" value="${state.work?.cost??0.2}" required></label><button class="button button-primary" type="submit" ${state.evalBusy?'disabled':''}>运行回测</button></form>
-      <p>信号日收盘后计算，下一交易日开盘入场。持有至少 1 个交易日后按开盘价退出。一字价买入跳过，退出递延。仓位独立计算，收益含估算费用。</p><div id="research-evaluation">${evaluationResults()}</div></section>`;
+      <section class="card data-panel"><form id="research-backtest" class="research-form"><label>证券代码<input name="symbol" placeholder="603305" value="${e(state.work?.symbol??'')}" required></label><label>信号<select name="rule">${options.map(name=>`<option ${state.work?.rule===name?'selected':''}>${name}</option>`).join('')}</select></label><label>持有交易日<input name="days" type="number" min="1" max="20" value="${state.work?.days??1}" required></label><label>双边费用合计（%）<input name="cost" type="number" min="0" max="5" step="0.001" value="${state.work?.cost??Number((currentCommissionRate()*2/100).toFixed(3))}" required></label><button class="button button-primary" type="submit" ${state.evalBusy?'disabled':''}>运行回测</button></form>
+      <p>默认按买卖两边各以万分之 ${Live.fmt(currentCommissionRate(),1)} 估算佣金，不设最低 5 元。历史回测扣除双边估算佣金，未包括其他实际费用。</p><p>信号日收盘后计算，下一交易日开盘入场。持有至少 1 个交易日后按开盘价退出。一字价买入跳过，退出递延。仓位独立计算，收益含估算费用。</p><div id="research-evaluation">${evaluationResults()}</div></section>`;
   }
   async function loadHistory(symbol,refresh=false){
     const stored=state.history.get(symbol);
@@ -200,5 +201,9 @@ const Research=(()=>{
       signalAlerts(rules);
     }catch{/* A later refresh retries automatically. */}finally{checking=false;}
   },12_000);
-  return {alerts,daily,tail,evaluation,mount,refresh,backtest};
+  function reload(){
+    const current=load();
+    Object.assign(state,{watch:current.watch??{},rules:current.rules??[],events:current.events??[],liveAlerts:current.liveAlerts??true,last:0,evalResult:null});
+  }
+  return {alerts,daily,tail,evaluation,mount,refresh,backtest,reload};
 })();

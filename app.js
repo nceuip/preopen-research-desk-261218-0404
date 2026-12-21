@@ -81,8 +81,12 @@ function notify(message) {
   toast.classList.add('visible');
   toastTimer=setTimeout(()=>toast.classList.remove('visible'),3200);
 }
+function savePersonal(key,value) {
+  localStorage.setItem(key,JSON.stringify(value));
+  window.dispatchEvent(new Event('desk-saved'));
+}
 function save() {
-  try { localStorage.setItem(storageKey,JSON.stringify(data)); return true; }
+  try { savePersonal(storageKey,data); return true; }
   catch { return false; }
 }
 function saveNotice(message) {

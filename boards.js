@@ -92,8 +92,26 @@ const Boards=(()=>{
     state.loading=true;state.stamp=Date.now();
     const id=state.sequence;
     const params={code:state.item.code,name:state.item.name};
-    const member=Live.api('board',params).then(value=>{if(id===state.sequence){state.members=value;state.error='';if(view==='board')syncMembers();}}).catch(error=>{if(id===state.sequence)state.error=error.message;});
-    const chart=Live.api('board',{...params,part:'bars'}).then(value=>{if(id===state.sequence){state.bars=value;state.chartError='';}}).catch(error=>{if(id===state.sequence)state.chartError=error.message;});
+    const member=Live.api('board',params).then(value=>{
+      if(id!==state.sequence)return;
+      state.members=value;
+      state.error='';
+      if(view==='board')syncMembers();
+      return value;
+    }).catch(error=>{if(id===state.sequence)state.error=error.message;});
+    async function loadChart(){
+      if(params.code.startsWith('BK')||sampleSite){
+        try{return await Live.api('board',{...params,part:'bars'},15000);}
+        catch{/* Use the verified member list to rebuild the series. */}
+      }
+      const response=await member;
+      if(!response?.members?.length)throw Error('此板块缺少可用成分股。');
+      try{return await DirectFeed.boardHistory(response.members);}
+      catch{return Live.api('board',{...params,part:'bars'});}
+    }
+    const chart=loadChart().then(value=>{
+      if(id===state.sequence){state.bars=value;state.chartError='';}
+    }).catch(error=>{if(id===state.sequence)state.chartError=error.message;});
     await Promise.all([member,chart]);
     if(id===state.sequence){state.loading=false;if(view==='board'){render();void refreshSignals();}}
   }
@@ -101,7 +119,7 @@ const Boards=(()=>{
     const node=document.querySelector('#board-chart');
     if(view==='board'&&node&&state.bars?.bars?.length) {
       const data=state.bars.bars;
-      PriceChart.mount(node,{bars:data,study:Technical.analyze(data),period:'day',overlay:'ma',indicators:[],turns:false,readout:document.querySelector('#board-readout'),chartState:state.viewport});
+      PriceChart.mount(node,{bars:data,study:Technical.analyze(data),period:'day',overlay:'ma',indicators:[],turns:false,showGaps:state.bars.sample===null,readout:document.querySelector('#board-readout'),chartState:state.viewport});
     }
   }
   function open(row,kind=state.kind){

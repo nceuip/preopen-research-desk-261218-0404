@@ -34,6 +34,22 @@ const PriceChart=(()=>{
     }
     return markers;
   }
+  function findGaps(bars) {
+    const gaps=[];
+    for(let index=1;index<bars.length;index++) {
+      const previous=bars[index-1],current=bars[index];
+      let gap=null;
+      if(Number.isFinite(previous.high)&&Number.isFinite(current.low)&&current.low>previous.high) {
+        gap={index,direction:'up',low:previous.high,high:current.low,filledIndex:null};
+        for(let fill=index+1;fill<bars.length;fill++)if(bars[fill].low<=gap.low){gap.filledIndex=fill;break;}
+      } else if(Number.isFinite(previous.low)&&Number.isFinite(current.high)&&current.high<previous.low) {
+        gap={index,direction:'down',low:current.high,high:previous.low,filledIndex:null};
+        for(let fill=index+1;fill<bars.length;fill++)if(bars[fill].high>=gap.high){gap.filledIndex=fill;break;}
+      }
+      if(gap)gaps.push(gap);
+    }
+    return gaps;
+  }
   function indicatorValues(panel,index,bar,study) {
     const vals=(keys,values,tints,precision=2)=>keys.map((key,i)=>[key,fmt(values[i],precision),tints[i]]);
     if(panel==='VOL')return [['VOL',compact(bar.volume),colors.blue]];
@@ -46,15 +62,16 @@ const PriceChart=(()=>{
     if(panel==='VRATIO')return [['量比',`${fmt(study.volRatio[index])}×`,colors.blue]];
     return vals([panel],[study[panel.toLowerCase()]?.[index]],[colors.blue],panel==='TRIX'?3:2);
   }
-  function mount(canvas,{bars,study,period,overlay,indicators,turns,readout,chartState,digits=2,previousPrice=null,sessionDate=null,position=null}) {
+  function mount(canvas,{bars,study,period,overlay,indicators,turns,showGaps=false,readout,chartState,digits=2,previousPrice=null,sessionDate=null,position=null}) {
     cleanup();
     const context=canvas.getContext('2d');
     const isLine=period==='line';
     let visible=chartState?.visible??80;
     let offset=chartState?.offset??0;
     let hover=null,hoverX=null,hoverY=null,drag=null,geometries=null;
-    let tradeMarkers, slots;
+    let tradeMarkers, slots, gaps;
     function prepare() {
+      gaps=showGaps&&!isLine?findGaps(bars):[];
       if(isLine) {
         bars=bars.filter(bar=>sessionSlot(bar.time)!==null&&Number.isFinite(bar.close));
         slots=bars.map(bar=>sessionSlot(bar.time));
@@ -79,6 +96,7 @@ const PriceChart=(()=>{
       tooltip.style.transform=`translate(${Math.min(maxLeft,Math.max(left,preferredX))}px,${Math.min(maxTop,Math.max(top,preferredY))}px)`;
     }
     const panelReadouts=[...surface?.querySelectorAll('.subchart-readout')??[]];
+    const gapSummary=surface?.querySelector('#chart-gap-summary');
     const save=()=>{if(chartState){chartState.visible=visible;chartState.offset=offset;}};
     function draw() {
       const width=canvas.clientWidth;
@@ -104,6 +122,7 @@ const PriceChart=(()=>{
       if(!points.length) return;
       const spacing=plotWidth/(isLine?lastSessionSlot:points.length);
       const x=index=>left+(isLine?slots[index]:index-start+0.5)*spacing;
+      const visibleGaps=gaps.filter(gap=>gap.index<end&&(gap.filledIndex===null||gap.filledIndex>=start));
       geometries={left,right,spacing,start,end};
       for(const control of canvas.parentElement.querySelectorAll('.subchart-toolbar')) {
         control.style.top=`${mainHeight+(Number(control.dataset.slot)+1)*subHeight-31}px`;
@@ -180,6 +199,18 @@ const PriceChart=(()=>{
         const last=points.at(-1),tint=previousPrice>0?lineTone(last.close,previousPrice):colors.blue;
         ctx.fillStyle=tint;ctx.beginPath();ctx.arc(x(end-1),y(last.close),2.6,0,Math.PI*2);ctx.fill();
       } else {
+        if(visibleGaps.length) {
+          ctx.save();ctx.beginPath();ctx.rect(left,plotTop,plotWidth,plotBottom-plotTop);ctx.clip();
+          for(const gap of visibleGaps) {
+            const startX=Math.max(left,x(gap.index)-spacing/2);
+            const endX=Math.min(right,gap.filledIndex===null?right:x(gap.filledIndex)+spacing/2);
+            const top=y(gap.high),bottom=y(gap.low),tone=gap.direction==='up'?'#c91f39':'#148161';
+            ctx.fillStyle=gap.direction==='up'?'#c91f391c':'#1481611c';ctx.fillRect(startX,top,Math.max(1,endX-startX),Math.max(1,bottom-top));
+            ctx.setLineDash([4,3]);ctx.strokeStyle=tone;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(startX,top);ctx.lineTo(endX,top);ctx.moveTo(startX,bottom);ctx.lineTo(endX,bottom);ctx.stroke();ctx.setLineDash([]);
+            if(gap.index>=start)label(gap.direction==='up'?'向上跳空':'向下跳空',Math.min(right-3,startX+3),top+8,tone,'left',9);
+          }
+          ctx.restore();
+        }
         if(turns&&study)for(const zone of study.zones.slice(-12)) {
           if(zone.end<start||zone.start>=end)continue;
           const x0=Math.max(left,x(zone.start)),x1=Math.min(right,x(zone.end));
@@ -323,10 +354,18 @@ const PriceChart=(()=>{
       if(tooltip) {
         tooltip.hidden=hover===null||hover<start||hover>=end;
         if(!tooltip.hidden) {
-          const markup=`<strong>${e(isLine&&sessionDate?`${sessionDate} ${active.time}`:active.time)}</strong><dl>${fields.map(([key,value,change])=>`<div><dt>${key}</dt><dd class="${change>0?'pos':change<0?'neg':''}">${value}</dd></div>`).join('')}${(tradeMarkers.get(index)??[]).map(trade=>`<div><dt>${trade.side==='buy'?'B 买入':'S 卖出'}</dt><dd>${fmt(trade.price,digits)} · ${trade.shares}股</dd></div>`).join('')}</dl>`;
+          const relatedGaps=visibleGaps.filter(gap=>index>=gap.index&&(gap.filledIndex===null||index<=gap.filledIndex));
+          const gapFields=relatedGaps.map(gap=>[gap.direction==='up'?'向上跳空':'向下跳空',`${fmt(gap.low,digits)} – ${fmt(gap.high,digits)} · ${gap.filledIndex===index?'本 K 回补':'当时未回补'}`]);
+          const markup=`<strong>${e(isLine&&sessionDate?`${sessionDate} ${active.time}`:active.time)}</strong><dl>${fields.map(([key,value,change])=>`<div><dt>${key}</dt><dd class="${change>0?'pos':change<0?'neg':''}">${value}</dd></div>`).join('')}${gapFields.map(([key,value])=>`<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}${(tradeMarkers.get(index)??[]).map(trade=>`<div><dt>${trade.side==='buy'?'B 买入':'S 卖出'}</dt><dd>${fmt(trade.price,digits)} · ${trade.shares}股</dd></div>`).join('')}</dl>`;
           if(tooltip.innerHTML!==markup)tooltip.innerHTML=markup;
           positionTooltip(width,height);
         }
+      }
+      if(gapSummary) {
+        const up=visibleGaps.filter(gap=>gap.direction==='up'),down=visibleGaps.filter(gap=>gap.direction==='down');
+        const open=gap=>gap.filledIndex===null||gap.filledIndex>=end;
+        gapSummary.textContent=visibleGaps.length?`跳空缺口 ${visibleGaps.length} 处 · 向上 ${up.length}（未回补 ${up.filter(open).length}） · 向下 ${down.length}（未回补 ${down.filter(open).length}）`:'当前可见区间无跳空缺口';
+        gapSummary.hidden=!showGaps||isLine;
       }
     }
     const wheel=event=>{
@@ -375,5 +414,5 @@ const PriceChart=(()=>{
       draw();
     }};
   }
-  return {mount,panels,sessionSlot,release:()=>cleanup()};
+  return {mount,panels,sessionSlot,findGaps,release:()=>cleanup()};
 })();
