@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>盘前研究台 · A 股选股</title>
+  <style>/* STYLES */</style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail" aria-label="工作台导航">
+      <button class="brand" data-view="overview" aria-label="盘前研究台首页">
+        <span class="brand-mark" data-icon="logo"></span><span><strong>盘前研究台</strong><small>沪深 A 股</small></span>
+      </button>
+      <span class="nav-label">工作台</span>
+      <nav id="nav"></nav>
+      <div class="rail-bottom">
+        <button class="nav-btn" type="button" data-backup-open aria-label="迁移个人数据" title="迁移个人数据"><span data-icon="download"></span><span>迁移个人数据</span></button>
+        <div class="window-card"><span class="window-icon" data-icon="clock"></span><div><b>盘前筛选窗口</b><small>09:25 – 09:29:59</small></div></div>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>研究工作台</span><span data-icon="chevron"></span><b id="crumb">盘前总览</b></div>
+        <div class="top-actions"><button class="button button-white backup-mobile" data-backup-open type="button" aria-label="迁移个人数据" title="迁移个人数据"><span data-icon="download"></span></button><button class="button button-white stock-search-trigger" data-stock-search aria-label="个股搜索"><span data-icon="search"></span><span>个股搜索</span></button><label class="market-scope"><input id="main-board-only" type="checkbox">仅看主板</label><button class="button button-white" data-market-settings hidden type="button">行情连接</button><span id="live-update" class="live-update" title="当前行情的实际报价时间"></span><span class="mode-tag" id="mode-tag"></span><time id="stamp"></time><button class="button button-white" data-terminal="refresh-all"><span data-icon="swap"></span>更新数据</button></div>
+      </header>
+      <div class="public-sample" role="status">公开演示 · 所有报价为模拟数据</div>
+      <section id="public-connection" class="public-connection" hidden>
+        <strong id="market-api-heading">行情服务尚未连接</strong>
+        <p>当前公开网址只托管网页，尚未连接行情服务器。接通后，周末和节假日会显示最近交易日收盘数据并标注日期。</p>
+        <form id="market-api-form">
+          <label>行情服务地址 <input name="endpoint" type="url" placeholder="https://…/api/" required></label>
+          <button class="button button-white" type="submit">检查行情</button>
+          <button class="button button-primary" id="market-api-save" type="button" hidden>保存并连接</button>
+          <button class="button button-white" id="market-api-reset" type="button" hidden>清除本机地址</button>
+        </form>
+        <p id="market-api-message" role="status"></p><ul id="market-api-results" hidden></ul>
+      </section>
+      <main id="panel"></main>
+    </div>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>/* ENGINE */</script>
+  <script>/* APP */</script>
+</body>
+</html>
