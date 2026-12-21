@@ -1,0 +1,11 @@
+{
+  "name": "preopen-research",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs .",
+    "start": "node market-server.mjs --public",
+    "check:market": "node check-market.mjs"
+  }
+}

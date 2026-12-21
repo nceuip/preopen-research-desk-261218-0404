@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: preopen-research
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: RESEARCH_PUBLIC_SOURCE
+        value: local
+      - key: RESEARCH_CORS_ORIGIN
+        value: https://nceuip.github.io

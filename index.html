@@ -131,7 +131,12 @@ main{max-width:1680px;margin:0 auto;padding:21px clamp(18px,2.2vw,36px) 26px}.pa
 .public-connection{margin:12px clamp(12px,2vw,30px) 0;padding:13px 15px;border:1px solid #e8d8c0;border-radius:8px;background:#fffaf2;color:#6e4e37;font-size:13px}
 .public-connection strong,.public-connection span{display:block;margin-bottom:4px}
 .public-connection form{display:flex;gap:9px;align-items:end;flex-wrap:wrap}
-.public-connection form p{margin:0;font-size:12px}
+.public-connection p{margin:6px 0;font-size:12px}
+.public-connection ul{margin:8px 0 0;padding-inline-start:20px;font-size:12px;line-height:1.6}
+.personal-backup{display:grid;gap:12px}
+.personal-backup p{margin:0}
+.personal-backup label{display:block}
+.personal-backup input[type=file]{display:block;max-width:100%;margin-top:5px}
 .public-connection input,.research-form input,.research-form select,.fund-controls input,.fund-compare input,.fund-compare select{border:1px solid #dce4dc;border-radius:6px;padding:7px 8px;background:#fff;color:#303f35;min-width:0;width:100%}
 .fund-controls,.fund-controls form,.research-form,.fund-compare form{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .fund-controls form,.research-form,.fund-compare form{align-items:end}
@@ -179,6 +184,9 @@ main{max-width:1680px;margin:0 auto;padding:21px clamp(18px,2.2vw,36px) 26px}.pa
 @media(max-width:920px){.monitor-workspace{grid-template-columns:1fr}.nav-group h2{margin-left:4px}}
 @media(max-width:630px){.monitor-cards,.fund-rank-columns{grid-template-columns:1fr}.monitor-workspace{gap:7px}.research-form small{flex:1 0 100%}#fund-chart{height:250px}}
 @media(max-width:540px){.rail{overflow-x:auto;align-items:stretch}.rail .brand{flex:none}.rail nav{display:flex;gap:7px;overflow-x:auto;min-width:0;scrollbar-width:thin}.nav-group{display:grid;grid-auto-columns:minmax(43px,auto);grid-auto-flow:column;grid-template-rows:auto auto;min-width:max-content;margin:0;padding-right:5px;border-right:1px solid #e6e9e6}.nav-group h2{grid-column:1/-1;font-size:9px;margin:0;text-align:center}.nav-group .nav-btn{white-space:nowrap;padding-inline:5px}.nav-group .nav-btn span:nth-child(2){font-size:8px}}
+
+.button[hidden], .backup-mobile{display:none}
+@media(max-width:540px){.rail [data-backup-open]{display:none}.backup-mobile{display:inline-flex}.top-actions{flex-wrap:wrap}.public-connection .button{white-space:normal}}
 </style>
 <meta name="market-api" content=""></head>
 <body>
@@ -190,18 +198,26 @@ main{max-width:1680px;margin:0 auto;padding:21px clamp(18px,2.2vw,36px) 26px}.pa
       <span class="nav-label">工作台</span>
       <nav id="nav"></nav>
       <div class="rail-bottom">
+        <button class="nav-btn" type="button" data-backup-open aria-label="迁移个人数据" title="迁移个人数据"><span data-icon="download"></span><span>迁移个人数据</span></button>
         <div class="window-card"><span class="window-icon" data-icon="clock"></span><div><b>盘前筛选窗口</b><small>09:25 – 09:29:59</small></div></div>
       </div>
     </aside>
     <div class="workspace">
       <header class="topbar">
         <div class="breadcrumbs"><span>研究工作台</span><span data-icon="chevron"></span><b id="crumb">盘前总览</b></div>
-        <div class="top-actions"><button class="button button-white stock-search-trigger" data-stock-search aria-label="个股搜索"><span data-icon="search"></span><span>个股搜索</span></button><label class="market-scope"><input id="main-board-only" type="checkbox">仅看主板</label><span id="live-update" class="live-update" title="当前行情的实际报价时间"></span><span class="mode-tag" id="mode-tag"></span><time id="stamp"></time><button class="button button-white" data-terminal="refresh-all"><span data-icon="swap"></span>更新数据</button></div>
+        <div class="top-actions"><button class="button button-white backup-mobile" data-backup-open type="button" aria-label="迁移个人数据" title="迁移个人数据"><span data-icon="download"></span></button><button class="button button-white stock-search-trigger" data-stock-search aria-label="个股搜索"><span data-icon="search"></span><span>个股搜索</span></button><label class="market-scope"><input id="main-board-only" type="checkbox">仅看主板</label><button class="button button-white" data-market-settings hidden type="button">行情连接</button><span id="live-update" class="live-update" title="当前行情的实际报价时间"></span><span class="mode-tag" id="mode-tag"></span><time id="stamp"></time><button class="button button-white" data-terminal="refresh-all"><span data-icon="swap"></span>更新数据</button></div>
       </header>
       <div class="public-sample" role="status">公开演示 · 所有报价为模拟数据</div>
       <section id="public-connection" class="public-connection" hidden>
-        <strong>行情服务尚未连接</strong><span>连接授权行情后加载真实股票名称、价格和资金数据。</span>
-        <form id="market-api-form"><label>行情服务地址 <input name="endpoint" type="url" placeholder="https://…/api/" required></label><button class="button button-primary" type="submit">连接行情</button><p id="market-api-message" role="status"></p></form>
+        <strong id="market-api-heading">行情服务尚未连接</strong>
+        <p>当前公开网址只托管网页，尚未连接行情服务器。接通后，周末和节假日会显示最近交易日收盘数据并标注日期。</p>
+        <form id="market-api-form">
+          <label>行情服务地址 <input name="endpoint" type="url" placeholder="https://…/api/" required></label>
+          <button class="button button-white" type="submit">检查行情</button>
+          <button class="button button-primary" id="market-api-save" type="button" hidden>保存并连接</button>
+          <button class="button button-white" id="market-api-reset" type="button" hidden>清除本机地址</button>
+        </form>
+        <p id="market-api-message" role="status"></p><ul id="market-api-results" hidden></ul>
       </section>
       <main id="panel"></main>
     </div>
@@ -1270,6 +1286,87 @@ const PriceChart=(()=>{
   }
   return {mount,panels,sessionSlot,release:()=>cleanup()};
 })();
+
+const MarketCheck=(()=>{
+  const stockSymbol=/^(?:sh(?:60[0135]|68[89])|sz(?:00[0-3]|30[01]))\d{3}$/;
+  const knownName=name=>typeof name==='string'&&name.trim()&&!/样本|模拟|虚构/.test(name);
+  const price=value=>Number.isFinite(value)&&value>0;
+  const date=value=>/^\d{4}-\d{2}-\d{2}$/.test(value??'');
+  const time=value=>/^\d{2}:\d{2}:\d{2}$/.test(value??'');
+  const timestamp=value=>date(value?.date)&&time(value?.time)&&Number.isFinite(Date.parse(`${value.date}T${value.time}+08:00`));
+  const describe=quote=>`${quote.name} · ${quote.date} ${quote.time}（北京时间）`;
+  function requireValue(value, message) {
+    if(!value)throw Error(message);
+    return value;
+  }
+  async function readAt(base,route,params={},limit=15000) {
+    const target=new URL(route,base);
+    target.search=new URLSearchParams(params);
+    const response=await fetch(target,{cache:'no-store',signal:AbortSignal.timeout(limit)});
+    if(!response.ok)throw Error(`服务返回 HTTP ${response.status}。`);
+    try{return await response.json();}
+    catch{throw Error('服务未返回 JSON 行情数据。');}
+  }
+  async function run(read) {
+    async function check(label, task) {
+      try{return {label,ok:true,...await task()};}
+      catch(error){
+        const timedOut=error.name==='TimeoutError'||error.name==='AbortError';
+        const blocked=error instanceof TypeError;
+        return {label,ok:false,detail:timedOut?'请求超时。':blocked?'无法访问服务。请检查服务地址、网络和网页跨域设置。':error.message};
+      }
+    }
+    const [list,index]=await Promise.all([
+      check('沪深股票列表',async()=>{
+        const value=await read('universe');
+        const rows=Array.isArray(value?.rows)?value.rows:[];
+        const stocks=rows.filter(row=>stockSymbol.test(row?.symbol??'')&&row.code===row.symbol.slice(2)&&knownName(row.name)&&price(row.price)&&Number.isFinite(row.percent));
+        requireValue(stocks.length,'缺少有效的证券名称、代码、价格或涨跌幅。');
+        const symbol=(stocks.find(row=>row.symbol==='sh600519')??stocks.find(row=>row.amount>0)??stocks[0]).symbol;
+        return {symbol,detail:`${stocks.length} 只股票有有效名称、价格和涨跌幅`};
+      }),
+      check('指数与报价时间',async()=>{
+        const value=await read('indices');
+        const row=value?.indices?.find?.(item=>item?.symbol==='sh000001'&&price(item.price)&&Number.isFinite(item.percent)&&timestamp(item));
+        requireValue(row&&knownName(row.name),'缺少上证指数报价或交易时间。');
+        return {detail:describe(row)};
+      })
+    ]);
+    const symbol=list.symbol;
+    const quote=check('个股报价与五档',async()=>{
+      requireValue(symbol,'需要先取得有效个股代码。');
+      const value=await read('quote',{symbol});
+      const row=value?.quote;
+      requireValue(row?.symbol===symbol&&knownName(row.name)&&price(row.price)&&Number.isFinite(row.percent)&&timestamp(row),'缺少个股名称、价格、涨跌幅或交易时间。');
+      const levels=book=>Array.isArray(book)&&book.some(level=>Array.isArray(level)&&price(level[0])&&Number.isFinite(level[1]));
+      return {detail:`${describe(row)}${levels(row.bids)||levels(row.asks)?' · 有盘口档位':' · 五档暂缺'}`,book:levels(row.bids)||levels(row.asks)};
+    });
+    const bars=([period,label])=>check(label,async()=>{
+      requireValue(symbol,'需要先取得有效个股代码。');
+      const params=period==='day'?{symbol,period,capital:'1'}:{symbol,period};
+      const value=await read('bars',params);
+      const rows=Array.isArray(value?.bars)?value.bars:[];
+      requireValue(rows.some(row=>row?.time&&price(row.close)&&(period==='line'||[row.open,row.high,row.low].every(price))),'缺少有效的价格序列。');
+      return {detail:`${rows.length} 条${period==='day'?(price(value.capitalLots)?' · 已返回流通股本':' · 流通股本暂缺'):''}`,capital:period!=='day'||price(value.capitalLots)};
+    });
+    const funds=([kind,label])=>check(label,async()=>{
+      const value=await read('fund-ranks',{kind,scope:'all'});
+      const rows=Array.isArray(value?.rows)?value.rows:[];
+      const valid=rows.filter(row=>knownName(row?.name)&&Number.isFinite(row.main)&&/^\d{4}-\d{2}-\d{2}/.test(row.time??''));
+      requireValue(valid.length,'缺少带交易日期的主力资金。');
+      const dark=valid.some(row=>Number.isFinite(row.dark));
+      return {detail:`${valid.length} 条主力资金 · ${dark?'有暗盘数据':'暗盘字段暂缺'}`,dark};
+    });
+    const [individual,...extras]=await Promise.all([
+      quote,...[['line','分时走势'],['m1','一分钟 K 线'],['day','日 K 与流通股本']].map(bars),
+      ...[['stock','个股资金榜'],['industry','行业资金榜'],['concept','概念资金榜']].map(funds)
+    ]);
+    const items=[list,index,individual,...extras];
+    return {items,canConnect:list.ok&&index.ok&&individual.ok,complete:items.every(item=>item.ok&&item.book!==false&&item.capital!==false&&item.dark!==false)};
+  }
+  return {readAt,run};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=MarketCheck;
 </script>
   <script>const paths = {
   logo:'<path d="M3 17h4l4-10 4 8 3-5h3"/><path d="M3 21h18"/>',
@@ -1390,8 +1487,7 @@ function render() {
   PriceChart.release();
   Funds.release();
   header();
-  const gate=document.querySelector('#public-connection');
-  gate.hidden=!publicPage||Live.connected;
+  Live.connectionPanel();
   root.innerHTML={market:Terminal.market, stock:Terminal.stock, search:StockSearch.page, overview:Auction.overview, strategy, themes:Boards.list, board:Boards.detail, funds:Funds.page, tail:Research.tail, alerts:Research.alerts, evaluation:Research.evaluation, daily:Research.daily, watchlist, review:Portfolio.page}[view]();
   Terminal.afterRender();
   Boards.mount();
@@ -1693,7 +1789,10 @@ const Live=(()=>{
   let endpoint='';
   if(publicPage){
     const configured=document.querySelector('meta[name="market-api"]')?.content;
-    try{endpoint=marketEndpoint(configured||savedEndpoint);}catch{/* Empty and invalid configurations stay disconnected. */}
+    try{if(savedEndpoint)endpoint=marketEndpoint(savedEndpoint);}catch{/* Ignore an outdated local setting. */}
+    try{
+      if(!endpoint&&configured)endpoint=configured==='/api/'?new URL(configured,location.href).href:marketEndpoint(configured);
+    }catch{/* Invalid site defaults stay disconnected. */}
   }
   const connected=publicPage?!!endpoint:!!staticSample||/^https?:$/.test(location.protocol);
   const ticks=new Map(),universe=new Map(),context=new Map(),contextJobs=new Map();
@@ -1727,19 +1826,64 @@ const Live=(()=>{
     if(!response.ok)throw Error(payload.error||'行情暂无回报');
     return payload;
   }
-  document.addEventListener('submit',async event=>{
-    if(event.target.id!=='market-api-form')return;
-    event.preventDefault();
-    const message=document.querySelector('#market-api-message');
-    message.textContent='正在检查真实证券数据…';
-    try{
-      const url=marketEndpoint(new FormData(event.target).get('endpoint'));
-      const value=await fetch(new URL('universe',url),{signal:AbortSignal.timeout(15000),cache:'no-store'});
-      const payload=await value.json();
-      if(!value.ok||!payload.rows?.some(row=>row.name&&!/^行情样本/.test(row.name)))throw Error('行情地址没有返回真实证券列表。');
-      localStorage.setItem(endpointKey,url);location.reload();
-    }catch(error){message.textContent=error.message;}
-  });
+  const gate=document.querySelector('#public-connection');
+  const form=document.querySelector('#market-api-form');
+  const heading=document.querySelector('#market-api-heading');
+  const settingsButton=document.querySelector('[data-market-settings]');
+  const saveButton=document.querySelector('#market-api-save');
+  const resetButton=document.querySelector('#market-api-reset');
+  const message=document.querySelector('#market-api-message');
+  const results=document.querySelector('#market-api-results');
+  let settingsOpen=false, verifiedEndpoint='';
+  function connectionPanel(){
+    gate.hidden=!publicPage||connected&&!settingsOpen;
+    settingsButton.hidden=!publicPage||!connected;
+    settingsButton.setAttribute('aria-expanded',String(settingsOpen));
+  }
+  if(publicPage){
+    settingsButton.setAttribute('aria-controls',gate.id);
+    heading.textContent=connected?'行情连接':'行情服务尚未连接';
+    resetButton.hidden=!savedEndpoint;
+    form.elements.endpoint.value=endpoint.startsWith('https:')?endpoint:'';
+    settingsButton.addEventListener('click',()=>{
+      settingsOpen=!settingsOpen;
+      connectionPanel();
+      if(settingsOpen)form.elements.endpoint.focus();
+    });
+    form.elements.endpoint.addEventListener('input',()=>{
+      verifiedEndpoint='';saveButton.hidden=true;results.hidden=true;message.textContent='';
+    });
+    resetButton.addEventListener('click',()=>{
+      try{localStorage.removeItem(endpointKey);location.reload();}
+      catch{message.textContent='浏览器无法修改本机连接设置。';}
+    });
+    saveButton.addEventListener('click',()=>{
+      if(!verifiedEndpoint)return;
+      try{localStorage.setItem(endpointKey,verifiedEndpoint);location.reload();}
+      catch{message.textContent='浏览器无法保存本机连接设置。';}
+    });
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const input=form.elements.endpoint, submitted=input.value;
+      const submit=form.querySelector('button[type="submit"]');
+      verifiedEndpoint='';saveButton.hidden=true;results.hidden=true;submit.disabled=true;
+      message.textContent='正在检查报价、K 线和资金榜…';
+      try{
+        const url=marketEndpoint(submitted);
+        const report=await MarketCheck.run((route,params)=>MarketCheck.readAt(url,route,params));
+        if(input.value!==submitted)return;
+        results.replaceChildren(...report.items.map(({ok,label,detail})=>{
+          const row=document.createElement('li');
+          row.textContent=`${label} · ${ok?'可用':'缺失'} · ${detail}`;
+          return row;
+        }));
+        results.hidden=false;
+        message.textContent=report.complete?'所检查项目均有数据。':report.canConnect?'基础报价可用，部分功能待补。':'基础报价检查未通过。';
+        if(report.canConnect){verifiedEndpoint=url;saveButton.hidden=false;}
+      }catch(error){message.textContent=error.message;}
+      finally{submit.disabled=false;}
+    });
+  }
   function marketSession(now=clock()) {
     const weekday=new Date(now.slice(0,10)+'T00:00:00Z').getUTCDay();
     if(weekday===0||weekday===6)return '休市';
@@ -1755,7 +1899,13 @@ const Live=(()=>{
   function quoteState(quote) {
     if(!quote)return '';
     const now=clock();
-    if(quote.stale || (quote.date&&quote.date!==now.slice(0,10)))return '历史报价';
+    const session=marketSession(now);
+    if(session==='休市')return quote.date?`休市 · 最近交易日 ${quote.date}`:'休市 · 等待最近收盘数据';
+    if(quote.date&&quote.date!==now.slice(0,10)) {
+      if(['盘前','集合竞价','午间休市','收盘集合竞价时段','已收盘'].includes(session))return `休市 · 最近交易日 ${quote.date}`;
+      return `暂无今日行情 · 最近交易日 ${quote.date}`;
+    }
+    if(quote.stale)return '历史报价';
     const elapsed=Date.parse(now.replace(' ','T')+'+08:00')-Date.parse(`${quote.date}T${quote.time}+08:00`);
     if(marketSession(now)==='连续竞价时段' && Number.isFinite(elapsed)&&elapsed>150_000)return '时间戳滞后';
     return marketSession(now);
@@ -1827,9 +1977,10 @@ const Live=(()=>{
     if(!element)return;
     const q=ticks.get('sh000001');
     const freshness=quoteState(q);
-    const label=!connected?'离线预览':state.fetching?'更新中':state.error?'部分数据待更新':freshness==='时间戳滞后'||freshness==='历史报价'?freshness:state.last?'自动更新':'连接行情中';
-    element.classList.toggle('active',state.last!==null&&!state.error&&!['历史报价','时间戳滞后'].includes(freshness));
-    element.textContent=`${label}${state.last?' · '+localClock(state.last):''}`;
+    const closed=freshness.startsWith('休市');
+    const label=!connected?'离线预览':state.fetching?'更新中':state.error?'部分数据待更新':closed||freshness==='时间戳滞后'||freshness==='历史报价'?freshness:state.last?'自动更新':'连接行情中';
+    element.classList.toggle('active',state.last!==null&&!state.error&&!closed&&!['历史报价','时间戳滞后'].includes(freshness));
+    element.textContent=`${label}${state.last&&!closed?' · '+localClock(state.last):''}`;
     element.title=`${q?.time?`指数报价 ${q.date} ${q.time} · ${freshness}。`:''}可见证券约每 12 秒轮询，批量行情约两分钟更新。`;
   }
   const lookupContext=code=>context.get(symbol(code))?.value??null;
@@ -1910,7 +2061,90 @@ const Live=(()=>{
     return `<p class="live-sector-meta">${source} · 本次拉取 ${time}${state.sectors?.stale?' · 缓存':''}</p><div class="content-grid">${body('industry','行业涨幅榜')}${body('concept','概念涨幅榜')}</div>`;
   }
   function paintSectors() {const area=document.querySelector('#live-sector-content');if(area)area.innerHTML=sectorPanel();}
-  return {api,connected,state,quoteState,marketSession,get,symbol,addIndex,addUniverse,putTicks,queue,refresh,cells,board,newsMarkup,sectorPanel,clock,fmt,change,direction,fetchContext,lookupContext};
+  return {api,connected,connectionPanel,state,quoteState,marketSession,get,symbol,addIndex,addUniverse,putTicks,queue,refresh,cells,board,newsMarkup,sectorPanel,clock,fmt,change,direction,fetchContext,lookupContext};
+})();
+
+(() => {
+  const keys=[storageKey,'research-portfolio-v1','research-portfolio-archives-v1','research-dashboard-v1'];
+  const format='preopen-desk-backup';
+  const isObject=row=>!!row&&typeof row==='object'&&!Array.isArray(row);
+  const validFavorite=row=>isObject(row)&&typeof row.code==='string'&&typeof row.name==='string'&&(row.addedAt==null||typeof row.addedAt==='string');
+  const tradeBase=row=>isObject(row)&&typeof row.id==='string'&&typeof row.symbol==='string'&&Number.isFinite(row.created)&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(row.time??'');
+  const validators={
+    [storageKey]:row=>isObject(row)&&isObject(row.rules)&&isObject(row.saved)&&['demo','real'].every(mode=>isObject(row.saved[mode])&&Object.values(row.saved[mode]).every(validFavorite))&&Array.isArray(row.history),
+    'research-portfolio-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&['buy','sell'].includes(row.side)&&Number.isFinite(row.price)&&row.price>0&&Number.isSafeInteger(row.shares)&&row.shares>0&&Number.isFinite(row.fee)&&row.fee>=0),
+    'research-portfolio-archives-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&row.side==='archive'),
+    'research-dashboard-v1':row=>isObject(row)&&(row.watch==null||isObject(row.watch))&&(row.rules==null||Array.isArray(row.rules))&&(row.events==null||Array.isArray(row.events))
+  };
+  function exportBackup(){
+    const records=Object.fromEntries(keys.map(key=>[key,JSON.parse(localStorage.getItem(key))]));
+    const createdAt=new Date().toISOString();
+    const json=JSON.stringify({format,version:1,createdAt,records},null,2);
+    const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    const link=document.createElement('a');
+    link.href=url;
+    link.download=`盘前研究台-个人备份-${createdAt.slice(0,10)}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  async function restoreBackup(file){
+    if(!file?.size||file.size>16*1024*1024)throw Error('请选择小于 16 MB 的个人备份 JSON。');
+    let backup;
+    try{backup=JSON.parse((await file.text()).replace(/^\uFEFF/,''));}
+    catch{throw Error('备份文件无法读取。');}
+    if(backup?.format!==format||backup.version!==1||!isObject(backup.records)||
+       !keys.every(key=>Object.hasOwn(backup.records,key)&&(backup.records[key]===null||validators[key](backup.records[key])))){
+      throw Error('备份格式或数据不完整。请选择从本网站导出的备份。');
+    }
+    const previous=new Map(keys.map(key=>[key,localStorage.getItem(key)]));
+    function write(key,value){
+      if(value===null)localStorage.removeItem(key);
+      else localStorage.setItem(key,value);
+    }
+    try{
+      for(const key of keys)if(backup.records[key]===null)localStorage.removeItem(key);
+      const changes=keys.filter(key=>backup.records[key]!==null).map(key=>[key,JSON.stringify(backup.records[key])]);
+      changes.sort(([a,x],[b,y])=>(x.length-(previous.get(a)?.length??0))-(y.length-(previous.get(b)?.length??0)));
+      for(const [key,value] of changes)write(key,value);
+    }catch{
+      for(const key of keys)localStorage.removeItem(key);
+      for(const [key,value] of previous)write(key,value);
+      throw Error('浏览器空间不足，已保留原记录。');
+    }
+  }
+  for(const trigger of document.querySelectorAll('[data-backup-open]')){
+    trigger.addEventListener('click',()=>{
+      showDialog('迁移个人数据','换电脑或浏览器时，可用个人备份恢复现有记录。',`
+        <div class="personal-backup">
+          <p>备份包含自选、成交、持仓归档、告警和选股设置。文件中含个人交易记录，请自行保管。</p>
+          <div>${button('下载个人备份','download','type="button" data-backup-export','primary')}</div>
+          <form id="personal-restore" class="personal-backup">
+            <label>选择个人备份 <input name="backup" type="file" accept=".json,application/json" required></label>
+            <label><input name="replace" type="checkbox" required> 用该备份替换这个浏览器当前的个人记录</label>
+            <div>${button('恢复备份','upload','type="submit"')}</div>
+            <p role="status" id="personal-restore-status"></p>
+          </form>
+        </div>`);
+    });
+  }
+  dialog.addEventListener('click',event=>{
+    if(!event.target.closest('[data-backup-export]'))return;
+    try{exportBackup();notify('已下载个人数据备份。');}
+    catch{notify('个人数据读取出错，无法生成备份。');}
+  });
+  dialog.addEventListener('submit',async event=>{
+    if(event.target.id!=='personal-restore')return;
+    event.preventDefault();
+    const form=event.target;
+    const submit=form.querySelector('button[type="submit"]');
+    const status=form.querySelector('#personal-restore-status');
+    if(!form.elements.replace.checked)return;
+    submit.disabled=true;
+    try{await restoreBackup(form.elements.backup.files[0]);location.reload();}
+    catch(error){status.textContent=error.message;submit.disabled=false;}
+  });
 })();
 
 const Screener=(()=>{
@@ -3282,7 +3516,7 @@ const Terminal=(()=>{
   function market() {
     const metrics=stats(getRows());
     const indexStamp=Live.get('sh000001');
-    const connection=status.connected?status.indices?.stale||status.universe?.stale?'显示缓存':'行情已连接':!status.attempted?'连接行情中':onServer?'行情连接暂不可用':'离线预览';
+    const connection=status.connected?Live.marketSession()==='休市'?`休市 · 最近交易日 ${indexStamp?.date??''}`:status.indices?.stale||status.universe?.stale?'显示缓存':'行情已连接':!status.attempted?'连接行情中':onServer?'行情连接暂不可用':'离线预览';
     const coverage=!!status.universe && status.universe.pages<status.universe.totalPages;
     return `${title('大盘行情','沪深行情、涨跌分布和成交活跃度',action('刷新行情','swap','refresh','primary'))}
       <div class="terminal-status"><span class="connection ${status.connected?'online':''}">${connection}</span><span>${indexStamp?.date?`指数报价 ${e(indexStamp.date)} ${e(indexStamp.time)} · 北京时间`:'等待指数报价'}</span><span>${status.universe?`沪深股票覆盖 ${int(getRows().length)} 只${coverage?' · 部分分页未返回':''}`:''}</span></div>

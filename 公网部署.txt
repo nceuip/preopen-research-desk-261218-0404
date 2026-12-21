@@ -1,0 +1,40 @@
+﻿盘前研究台 · 公网行情部署
+
+原网站 https://nceuip.github.io/preopen-research-desk-261218-0404/
+GitHub Pages 负责网页。要让所有外网访客看到真实报价，需要可公开展示的沪深行情接口。资金榜、竞价专线、明盘或暗盘字段按行情服务实际覆盖范围提供。
+
+一、连接与检查
+如果已有兼容的 HTTPS 行情网关，先在项目目录执行：
+  npm run check:market -- https://你的行情网关/api/
+检查会列出股票名称、指数和个股报价时间、五档、分时、1 分钟 K 线、日 K、流通股本，以及个股、行业、概念资金榜。暗盘若缺字段会单独显示。检查只能核对返回的字段与时间戳，实时频率需在交易时间另行对照来源。
+新版 GitHub Pages 页面也可点「检查行情」，通过后可保存到当前浏览器。这个操作仅影响当前浏览器。
+
+二、部署云端行情服务
+本版本可将本机已有的行情适配器一起运行在云端。在对应行情源允许公开展示且云端可正常访问行情源时，设置 RESEARCH_PUBLIC_SOURCE=local。云端首页会直接连接自己的 /api/，不需要访客手动导入数据。行情源能否在目标机房访问，以及实际价格、名称、五档、K 线和资金覆盖情况，应在发布前检查。Render 免费实例可能休眠，要求持续在线时应选择支持常驻运行的实例并确认费用。
+
+如果行情商的接口需要密钥或格式不同，先在服务端接一个适配器，将响应转换为下方约定。可以把本项目作为 Node Web Service 部署，例如在 Render 使用 npm run build 和 npm start。配置 RESEARCH_DATA_URL 指向提供方适配器的 HTTPS 路由前缀，例如 https://provider.example.com/market/。服务端可用 RESEARCH_DATA_TOKEN 发送 Bearer 密钥。凭证应保存在云端服务设置，发布内容只写网关地址。
+使用 GitHub Pages 加载网关时，请在云端设置 RESEARCH_CORS_ORIGIN=https://nceuip.github.io。若在其他云服务或用自己的域名，设置 RESEARCH_HOSTS 为网关的域名。访问云端网关自身首页也可以同域查看行情。服务存活检查是 /api/health，行情验收使用上面的 npm run check:market。
+
+三、让原网站上的所有访客共用网关
+在 Windows PowerShell 的项目目录运行以下两行，替换示例地址。
+  $env:RESEARCH_PUBLIC_API = 'https://你的行情网关/api/'
+  npm run build
+将生成的「盘前研究台-GitHub-Pages」下的 index.html 和 .nojekyll 发布到原 GitHub 仓库主分支对应的 Pages 根目录。打开无痕窗口重新检查原网址，并点击个股和资金榜核对时间。使用同域云端首页时可直接打开该云端网址。
+
+四、让本机和公开网址共用同一份行情
+公开网页配置好 RESEARCH_PUBLIC_API 后，在本机关闭旧窗口，再在 PowerShell 项目目录中运行：
+  $env:RESEARCH_SHARED_API = 'https://你的行情网关/api/'
+  .\launch.cmd
+本机仍从 http://127.0.0.1:60391/ 打开，已有记录仍由原浏览器保存。两边都查询同一个行情网关。本机转发时保留上游的报价和资金时间。交易中两台设备刷新时刻可能相差一个轮询周期。
+验收时可用以下命令同时核对两边的指数、个股列表、报价及五档、分时、分钟线、日线和三类资金榜。收盘后也能用最后一次公开快照验证。
+  npm run check:market -- --compare http://127.0.0.1:60391/api/ https://你的行情网关/api/ sh603305
+
+适配器接口
+GET /indices、/universe、/sectors、/board、/auction、/quotes、/context、/quote、/bars、/fund-flow、/fund-ranks，响应结构可对照 market-server.mjs 的对应本机路由。报价提供带交易所前缀的 symbol、股票代码 code、名称 name、价格 price、百分数 percent，以及北京时间 date 与 time。当前行情日期需要由上游提供。
+fund-flow 按 symbol 或板块 code 查询，period 为 minute 或 day。fund-ranks 的 kind 为 stock、industry 或 concept，scope 可为 main 或 all。rows 每项含交易所日期时间 time（YYYY-MM-DD 或 YYYY-MM-DD HH:mm）、main、large、extraLarge，金额单位都是元。由行情商独立提供的 visible / dark 才能显示明暗盘。缺字段用 null。
+bars 的 period=day、capital=1 给通达信公式使用。capitalLots 是当前流通股本，以手为单位。成交量用相同单位。取不到真实股本时返回 null。
+
+服务资料
+GitHub Pages https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
+Render https://render.com/docs/web-services
+上证行情 https://www.sseinfo.com/services/assortment/market/
