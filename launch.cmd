@@ -7,11 +7,9 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-powershell -NoProfile -Command "try { if ((Invoke-RestMethod 'http://127.0.0.1:60391/api/health' -TimeoutSec 2).ok) { exit 0 } } catch {}; exit 1"
-if not errorlevel 1 (
-  start "" "http://127.0.0.1:60391/"
-  exit /b 0
-)
-start "" powershell -NoProfile -WindowStyle Hidden -Command "for($attempt = 0; $attempt -lt 15; $attempt++) { try { if ((Invoke-RestMethod 'http://127.0.0.1:60391/api/health' -TimeoutSec 1).ok) { Start-Process 'http://127.0.0.1:60391/'; exit } } catch {}; Start-Sleep -Milliseconds 350 }"
+set "DESK_OPEN=foreach($base in @('http://127.0.0.1:60391/','http://localhost:60391/')) { try { $health=Invoke-RestMethod ($base+'api/health') -TimeoutSec 1; if ($health.ok) { Start-Process $base; exit 0 } } catch {} }"
+powershell -NoProfile -Command "%DESK_OPEN%; exit 1"
+if not errorlevel 1 exit /b 0
+start "" powershell -NoProfile -WindowStyle Hidden -Command "for($attempt = 0; $attempt -lt 15; $attempt++) { %DESK_OPEN%; Start-Sleep -Milliseconds 350 }"
 node market-server.mjs
 pause

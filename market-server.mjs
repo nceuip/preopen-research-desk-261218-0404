@@ -105,8 +105,8 @@ const handleRequest = async(request,response)=>{
     } catch { return send(response,500,{error:'找不到配套的盘前研究台.html。'}); }
   }
   if (url.pathname==='/api/health') return send(response,200,{ok:true});
-  if (url.pathname==='/api/local-pair' && !publicMode && request.socket.localAddress===localAddress
-      && request.socket.remoteAddress===localAddress && request.headers['sec-fetch-site']==='same-origin'
+  if (url.pathname==='/api/local-pair' && !publicMode && [localAddress,'::1'].includes(request.socket.localAddress)
+      && request.socket.remoteAddress===request.socket.localAddress && request.headers['sec-fetch-site']==='same-origin'
       && request.headers['x-desk-pair']==='local' && process.env.LOCALAPPDATA) {
     try {
       const code=(await fs.readFile(path.join(process.env.LOCALAPPDATA,'PreopenDesk','pair.key'),'utf8')).trim();
@@ -129,13 +129,24 @@ async function listen(address, listenPort) {
   return server.address().port;
 }
 
+async function listenLocal() {
+  try {
+    return {host:localAddress,activePort:await listen(localAddress,port)};
+  } catch(error) {
+    // Windows may reserve the usual IPv4 port for an outgoing connection.
+    if(error.code!=='EACCES'||port!==60391)throw error;
+    return {host:'localhost',activePort:await listen('::1',port)};
+  }
+}
+
 try {
   if(publicMode) {
     const activePort=await listen('0.0.0.0',port);
     console.log(`公开网站监听端口 ${activePort} · ${sampleFeed?'模拟行情':dataService?'授权行情':directFeed?'与本机共用行情适配器':'待接入授权行情'}`);
   } else {
-  const activePort = await listen(localAddress, port);
-  console.log(`本机电脑  http://${localAddress}:${activePort}/  ${path.basename(pagePath)}${sharedFeed?' · 已设置共用行情':''}`);
+  const {host,activePort} = await listenLocal();
+  console.log(`本机电脑  http://${host}:${activePort}/  ${path.basename(pagePath)}${sharedFeed?' · 已设置共用行情':''}`);
+  if(host==='localhost')console.log('原地址被占用，已切换到 localhost。不同网址的浏览器记录各自保存，请核对配对账本。');
   for (const [address, name] of sharedAddresses) {
     try {
       await listen(address, activePort);
