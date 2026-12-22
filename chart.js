@@ -242,8 +242,10 @@ const PriceChart=(()=>{
       if(Number.isFinite(position?.cost)) {
         const raw=y(position.cost), level=Math.min(plotBottom-5,Math.max(36,raw));
         ctx.setLineDash([6,3]);ctx.strokeStyle='#b87820';ctx.beginPath();ctx.moveTo(left,level);ctx.lineTo(right,level);ctx.stroke();ctx.setLineDash([]);
-        ctx.fillStyle='#fff7e5';ctx.fillRect(left+2,level-15,103,14);
-        label(`成本 ${fmt(position.cost,digits)}${raw<36?' ↑':raw>plotBottom-5?' ↓':''}`,left+5,level-8,'#87530d');
+        const cost=position.cost.toLocaleString('zh-CN',{minimumFractionDigits:4,maximumFractionDigits:4});
+        const caption=`成本 ${cost}${raw<36?' ↑':raw>plotBottom-5?' ↓':''}`;
+        ctx.fillStyle='#fff7e5';ctx.fillRect(left+2,level-15,Math.max(103,ctx.measureText(caption).width+12),14);
+        label(caption,left+5,level-8,'#87530d');
       }
       for(const [i,trades] of tradeMarkers) {
         if(i<start||i>=end)continue;

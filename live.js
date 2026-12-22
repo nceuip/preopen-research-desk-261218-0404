@@ -272,7 +272,9 @@ const Live=(()=>{
     if(!connected){statusLine();return;}
     if(state.fetching)return;
     state.fetching=true;statusLine();
-    const codes=[...new Set([...document.querySelectorAll('[data-live-symbol]')].map(x=>x.dataset.liveSymbol).filter(code=>code&&!code.startsWith('99')))];
+    const visible=[...document.querySelectorAll('[data-live-symbol]')].map(x=>x.dataset.liveSymbol);
+    const holdings=document.querySelector('[data-holding-symbols]')?.dataset.holdingSymbols.split(',')??[];
+    const codes=[...new Set([...visible,...holdings].filter(code=>code&&!code.startsWith('99')))];
     const groups=[];
     for(let i=0;i<codes.length;i+=50)groups.push(codes.slice(i,i+50));
     const contextCodes=[...new Set([...document.querySelectorAll('[data-context-news],[data-context-board]')].map(x=>x.dataset.contextNews||x.dataset.contextBoard))];
