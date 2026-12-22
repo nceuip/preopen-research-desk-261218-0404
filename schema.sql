@@ -9,3 +9,8 @@ CREATE TABLE IF NOT EXISTS market_snapshots (
   received INTEGER NOT NULL,
   payload TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS pairing_limits (
+  bucket TEXT PRIMARY KEY,
+  hour INTEGER NOT NULL,
+  attempts INTEGER NOT NULL
+);

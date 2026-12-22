@@ -3,28 +3,57 @@ import {marketRequest} from './market-core.mjs';
 const clients = new Set(['https://nceuip.github.io','http://127.0.0.1:60391','http://localhost:60391']);
 const maxSize = 1_800_000;
 
+async function digest(text) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2,'0')).join('');
+}
+
+async function allowCreation(request, db) {
+  const hour = Math.floor(Date.now()/3600000);
+  const address = request.headers.get('CF-Connecting-IP') || 'local';
+  const bucket = await digest('pairing/'+hour+'/'+address);
+  const [,result] = await db.batch([
+    db.prepare('DELETE FROM pairing_limits WHERE hour < ?').bind(hour),
+    db.prepare('INSERT INTO pairing_limits(bucket,hour,attempts) VALUES(?,?,1) '+
+      'ON CONFLICT(bucket) DO UPDATE SET attempts=attempts+1 WHERE attempts<8').bind(bucket,hour)
+  ]);
+  return result.meta.changes===1;
+}
+
 async function notebook(request, db) {
   const token = request.headers.get('Authorization')?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
   const denied = () => Response.json({error:'配对码无效，请在原设备核对。'}, {status:401});
   if (!token) return denied();
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
-  const id = Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2,'0')).join('');
+  const id = await digest(token);
   const current = await db.prepare('SELECT version, updated FROM notebooks WHERE access_hash=?').bind(id).first();
-  if (!current) return denied();
+  const creating = request.method === 'POST';
+  if (!current && !creating) return denied();
   if (request.method === 'GET') {
     if (request.headers.get('If-None-Match') === '"'+current.version+'"') return new Response(null,{status:304});
     const row = await db.prepare('SELECT version,ciphertext,updated FROM notebooks WHERE access_hash=?').bind(id).first();
     return Response.json(row);
   }
-  if (request.method !== 'PUT') return new Response(null, {status:405});
+  if (!creating && request.method !== 'PUT') return new Response(null, {status:405});
   const version = Number(request.headers.get('If-Match')?.match(/^"(\d+)"$/)?.[1]);
   const conflict = () => Response.json({error:'其他设备已更新，请核对两个版本。'}, {status:409});
-  if (current.version !== version) return conflict();
+  if (creating ? current : current.version !== version) return conflict();
   const size = Number(request.headers.get('Content-Length'));
   if (!size || size > maxSize) return Response.json({error:'同步数据过大，请下载个人备份。'},{status:413});
   const value = await request.text();
-  if (value.length > maxSize || value.length < 40 || !/^[\w-]+$/.test(value)) return new Response(null,{status:400});
+  if (value.length !== size || value.length < 40 || !/^[\w-]+$/.test(value)) {
+    return Response.json({error:'同步数据格式无效。'},{status:400});
+  }
   const updated = Date.now();
+  if (creating) {
+    if (!await allowCreation(request,db)) {
+      return Response.json({error:'生成过于频繁，请稍后重试。已有配对码可直接连接。'},{status:429});
+    }
+    const inserted = await db.prepare(
+      'INSERT INTO notebooks(access_hash,version,ciphertext,updated) VALUES(?,1,?,?) ON CONFLICT(access_hash) DO NOTHING'
+    ).bind(id,value,updated).run();
+    if (!inserted.meta.changes) return conflict();
+    return Response.json({version:1,updated},{status:201});
+  }
   const result = await db.prepare(
     'UPDATE notebooks SET version=version+1, ciphertext=?, updated=? WHERE access_hash=? AND version=?'
   ).bind(value,updated,id,version).run();
@@ -105,7 +134,7 @@ export default {
     headers.set('Vary','Origin');
     if (origin) headers.set('Access-Control-Allow-Origin', origin);
     if (request.method==='OPTIONS') {
-      headers.set('Access-Control-Allow-Methods',sync?'GET,PUT':'GET');
+      headers.set('Access-Control-Allow-Methods',sync?'GET,POST,PUT':'GET');
       headers.set('Access-Control-Allow-Headers','Authorization,If-Match,If-None-Match,Content-Type');
       headers.set('Access-Control-Max-Age','3600');
     }
