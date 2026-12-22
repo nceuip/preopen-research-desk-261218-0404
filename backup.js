@@ -5,9 +5,10 @@ const PersonalBackup=(() => {
   const isObject=row=>!!row&&typeof row==='object'&&!Array.isArray(row);
   const validFavorite=row=>isObject(row)&&typeof row.code==='string'&&typeof row.name==='string'&&(row.addedAt==null||typeof row.addedAt==='string');
   const tradeBase=row=>isObject(row)&&typeof row.id==='string'&&typeof row.symbol==='string'&&Number.isFinite(row.created)&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(row.time??'');
+  const validFee=row=>(row.feeMode===undefined||['huaxin','actual'].includes(row.feeMode))&&['stampDuty','transferFee'].every(key=>row[key]===undefined||Number.isFinite(row[key])&&row[key]>=0);
   const validators={
     [storageKey]:row=>isObject(row)&&isObject(row.rules)&&isObject(row.saved)&&['demo','real'].every(mode=>isObject(row.saved[mode])&&Object.values(row.saved[mode]).every(validFavorite))&&Array.isArray(row.history),
-    'research-portfolio-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&['buy','sell'].includes(row.side)&&Number.isFinite(row.price)&&row.price>0&&Number.isSafeInteger(row.shares)&&row.shares>0&&Number.isFinite(row.fee)&&row.fee>=0&&(row.commission===undefined||Number.isFinite(row.commission)&&row.commission>=0)&&(row.commissionRate===undefined||Number.isFinite(row.commissionRate)&&row.commissionRate>=0&&row.commissionRate<=100)&&(row.otherFee===undefined||Number.isFinite(row.otherFee)&&row.otherFee>=0)),
+    'research-portfolio-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&validFee(row)&&['buy','sell'].includes(row.side)&&Number.isFinite(row.price)&&row.price>0&&Number.isSafeInteger(row.shares)&&row.shares>0&&Number.isFinite(row.fee)&&row.fee>=0&&(row.commission===undefined||Number.isFinite(row.commission)&&row.commission>=0)&&(row.commissionRate===undefined||Number.isFinite(row.commissionRate)&&row.commissionRate>=0&&row.commissionRate<=100)&&(row.otherFee===undefined||Number.isFinite(row.otherFee)&&row.otherFee>=0)),
     'research-portfolio-archives-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&row.side==='archive'),
     'research-dashboard-v1':row=>isObject(row)&&(row.watch==null||isObject(row.watch))&&(row.rules==null||Array.isArray(row.rules))&&(row.events==null||Array.isArray(row.events)),
     [feeSettingsKey]:row=>isObject(row)&&Number.isFinite(row.commissionRate)&&row.commissionRate>=0&&row.commissionRate<=100

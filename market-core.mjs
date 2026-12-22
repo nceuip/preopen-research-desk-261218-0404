@@ -2,6 +2,27 @@ import {indices,stockCode,validSymbol,numeric,request,quotes,poolMap,exchangeBoa
 const sina = 'https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.';
 const cache = new Map();
 const pending = new Map();
+async function securitySearch(query) {
+  let rows,source;
+  try {
+    const raw=await request(`https://smartbox.gtimg.cn/s3/?q=${encodeURIComponent(query)}&t=all`,'gb18030',3800);
+    const wrapped=/^\s*v_hint\s*=\s*("(?:\\.|[^"\\])*")\s*;?\s*$/.exec(raw);
+    if(!wrapped)throw Error('证券查询格式异常');
+    const content=JSON.parse(wrapped[1]);
+    rows=content==='N'?[]:content.split('^').map(line=>{
+      const [market,code,name,pinyin,kind]=line.split('~');
+      return {symbol:market+code,code,name,pinyin,kind};
+    }).filter(row=>row.kind==='GP-A'&&stockCode.test(row.symbol));
+    source='腾讯证券检索';
+  } catch {
+    const raw=await request(`https://searchapi.eastmoney.com/api/suggest/get?input=${encodeURIComponent(query)}&type=14&count=20`,'utf-8',3800);
+    const table=JSON.parse(raw).QuotationCodeTable;
+    if(!table||!Array.isArray(table.Data))throw Error('证券名称查询暂不可用');
+    rows=table.Data.filter(row=>row.Classify==='AStock').map(row=>({symbol:(String(row.MktNum)==='1'?'sh':'sz')+row.Code,code:row.Code,name:row.Name,pinyin:row.PinYin})).filter(row=>stockCode.test(row.symbol));
+    source='东方财富证券检索';
+  }
+  return {rows:[...new Map(rows.filter(row=>row.name).map(({kind,...row})=>[row.symbol,{...row,board:exchangeBoard(row.symbol)}])).values()].slice(0,30),source,at:new Date().toISOString()};
+}
 // Workers bind pending network I/O to the request that initiated it.
 const sharePending = typeof WebSocketPair==='undefined';
 export function cached(key, ttl, job) {
@@ -312,6 +333,11 @@ async function fundingRanks(kind,mainOnly) {
 export async function marketRequest(url, {splitListings=false}={}) {
   const reply=(status,body)=>({status,body});
   try {
+    if(url.pathname==='/api/security-search') {
+      const query=(url.searchParams.get('q')||'').normalize('NFKC').replace(/\s/g,'').toLowerCase();
+      if(!query||query.length>40||!/^[\p{L}\p{N}*._-]+$/u.test(query))return reply(400,{error:'请输入有效的股票名称、拼音或代码。'});
+      return reply(200,await cached(`security-search:${query}`,300_000,()=>securitySearch(query)));
+    }
     if (url.pathname==='/api/indices') return reply(200,await cached('indices',12_000,async()=>({indices:await quotes(Object.keys(indices)),source:'腾讯行情',at:new Date().toISOString()})));
     if (url.pathname==='/api/universe') {
       const part=splitListings?Number(url.searchParams.get('part')||0):null;

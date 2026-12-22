@@ -1,14 +1,14 @@
 const StockSearch=(()=>{
   const state={query:'',lookback:3,page:0,rows:[],total:0,note:''};
   const itemsPerPage=8;
-  const histories=new Map(), pending=new Map(), extra=new Map();
+  const histories=new Map(), pending=new Map(), extra=new Map(), searches=new Map();
   let debounce,revision=0;
-  const queryKey=value=>value.trim().toLowerCase();
+  const queryKey=value=>String(value??'').normalize('NFKC').replace(/\s/g,'').toLowerCase();
   const lookupCode=value=>{
     const symbol=Live.symbol(value.replace(/\s/g,''));
     return /^(?:sh(?:60[0135]|68[89]|5\d{2})|sz(?:00[0-3]|30[01]|1\d{2}))\d{3}$/.test(symbol)?symbol:'';
   };
-  const matches=(row,query)=>[row.code,row.name,row.symbol].some(value=>String(value??'').toLowerCase().includes(query));
+  const matches=(row,query)=>[row.code,row.name,row.symbol,row.pinyin].some(value=>queryKey(value).includes(query));
   function page() {
     return `${title('个股搜索','输入代码或简称，查看个股最近已收日 K 命中的技术和形态条件。')}
       <section class="card data-panel"><form id="stock-search-form" role="search" class="stock-search-form">
@@ -22,7 +22,7 @@ const StockSearch=(()=>{
     if(!queryKey(state.query))return empty('搜索沪深个股','支持股票简称和部分代码。');
     if(!state.rows.length)return empty(state.note||'暂无匹配个股',data.mainBoardOnly?'当前范围为沪深主板。':'可换用完整代码或股票简称。');
     const pages=Math.ceil(state.total/itemsPerPage);
-    return `<div class="table-wrap"><table class="table stock-search-table" aria-label="个股搜索结果"><thead><tr><th>股票</th><th>市场</th><th class="align-right">最新价</th><th class="align-right">涨跌幅</th><th>匹配条件</th><th>最近信号</th></tr></thead><tbody>${state.rows.map(row=>`
+    return `${state.note?`<p role="status">${e(state.note)}</p>`:''}<div class="table-wrap"><table class="table stock-search-table" aria-label="个股搜索结果"><thead><tr><th>股票</th><th>市场</th><th class="align-right">最新价</th><th class="align-right">涨跌幅</th><th>匹配条件</th><th>最近信号</th></tr></thead><tbody>${state.rows.map(row=>`
       <tr><td><button class="ticker" data-symbol="${e(row.symbol)}"><strong>${e(row.name)}</strong><small class="mono">${e(row.code)}</small></button></td><td>${e(row.board||'—')}</td>${Live.cells(row.symbol)}<td data-search-matches="${e(row.symbol)}"></td><td class="num" data-search-date="${e(row.symbol)}">—</td></tr>`).join('')}</tbody></table></div>
       <div class="table-foot"><span>共 ${state.total} 只</span>${pager(state.page,pages,'stock-search-page')}</div>`;
   }
@@ -55,25 +55,47 @@ const StockSearch=(()=>{
     const serial=++revision;
     const query=queryKey(state.query);
     const symbol=lookupCode(query);
-    const rows=query?Terminal.universeRows().filter(row=>matches(row,query)):[];
+    const found=new Map(query?[...Terminal.universeRows(),...extra.values()].filter(row=>matchesScope(row.symbol)&&matches(row,query)).map(row=>[row.symbol,row]):[]);
     const rank=row=>row.code===query||row.symbol===query||queryKey(row.name??'')===query?0:row.code?.startsWith(query)||queryKey(row.name??'').startsWith(query)?1:2;
-    rows.sort((a,b)=>rank(a)-rank(b)||(b.amount??0)-(a.amount??0));
     state.note='';
-    if(symbol&&matchesScope(symbol)&&!rows.length&&Live.connected) {
+    if(query&&Live.connected) {
+      state.note='正在查询证券名称';
+      state.rows=[...found.values()].slice(0,itemsPerPage);state.total=found.size;
+      const target=document.querySelector('#stock-search-results');
+      if(target)target.innerHTML=results();
+      try {
+        let saved=searches.get(query);
+        if(!saved||Date.now()-saved.at>300_000) {
+          const payload=await Live.api('security-search',{q:query});
+          if(!Array.isArray(payload.rows))throw Error('证券查询未返回结果');
+          saved={rows:payload.rows,at:Date.now(),stale:payload.stale};searches.set(query,saved);
+        }
+        if(serial!==revision||view!=='search')return;
+        for(const row of saved.rows)if(lookupCode(row.symbol)) {
+          extra.set(row.symbol,row);
+          if(matchesScope(row.symbol))found.set(row.symbol,{...found.get(row.symbol),...row});
+        }
+        state.note=saved.stale?'证券名称使用缓存，价格单独更新':saved.rows.length&&!found.size&&data.mainBoardOnly?'匹配的证券在当前主板范围外':'';
+      } catch {
+        if(serial!==revision||view!=='search')return;
+        state.note='证券名称查询暂不可用，可点击搜索重试，或输入六位代码。';
+      }
+    }
+    if(symbol&&matchesScope(symbol)&&!found.size&&Live.connected) {
       let row=extra.get(symbol);
       if(!row) {
         state.note='正在查询证券代码';
         const target=document.querySelector('#stock-search-results');
-        state.rows=[];state.total=0;target.innerHTML=results();
+        state.rows=[];state.total=0;if(target)target.innerHTML=results();
         try{
           const payload=await Live.api('quote',{symbol});
           if(payload.quote?.name){row=payload.quote;extra.set(symbol,row);Live.putTicks([row],payload);}
-        }catch{/* Missing codes show an empty search result. */}
+        }catch{state.note='该证券的报价暂不可用，请稍后重试。';}
       }
       if(serial!==revision||view!=='search')return;
-      if(row)rows.push(row);
-      state.note='';
+      if(row){found.set(row.symbol,row);state.note='';}
     }
+    const rows=[...found.values()].sort((a,b)=>rank(a)-rank(b)||(b.amount??0)-(a.amount??0));
     state.total=rows.length;
     state.page=Math.min(state.page,Math.max(0,Math.ceil(rows.length/itemsPerPage)-1));
     state.rows=rows.slice(state.page*itemsPerPage,(state.page+1)*itemsPerPage);

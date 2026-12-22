@@ -2149,7 +2149,7 @@ const Live=(()=>{
         if(path==='universe')retryDirectAt=Date.now()+60_000;
       }
     }
-    if(!publicPage&&builtIn&&['sectors','fund-ranks','board','fund-flow','auction','context'].includes(path)){
+    if(!publicPage&&builtIn&&['sectors','fund-ranks','board','fund-flow','auction','context','security-search'].includes(path)){
       const cloud=document.querySelector('meta[name="desk-cloud"]').content;
       try{
         const value=await MarketCheck.readAt(cloud,path,params,limit);
@@ -2421,9 +2421,10 @@ const PersonalBackup=(() => {
   const isObject=row=>!!row&&typeof row==='object'&&!Array.isArray(row);
   const validFavorite=row=>isObject(row)&&typeof row.code==='string'&&typeof row.name==='string'&&(row.addedAt==null||typeof row.addedAt==='string');
   const tradeBase=row=>isObject(row)&&typeof row.id==='string'&&typeof row.symbol==='string'&&Number.isFinite(row.created)&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(row.time??'');
+  const validFee=row=>(row.feeMode===undefined||['huaxin','actual'].includes(row.feeMode))&&['stampDuty','transferFee'].every(key=>row[key]===undefined||Number.isFinite(row[key])&&row[key]>=0);
   const validators={
     [storageKey]:row=>isObject(row)&&isObject(row.rules)&&isObject(row.saved)&&['demo','real'].every(mode=>isObject(row.saved[mode])&&Object.values(row.saved[mode]).every(validFavorite))&&Array.isArray(row.history),
-    'research-portfolio-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&['buy','sell'].includes(row.side)&&Number.isFinite(row.price)&&row.price>0&&Number.isSafeInteger(row.shares)&&row.shares>0&&Number.isFinite(row.fee)&&row.fee>=0&&(row.commission===undefined||Number.isFinite(row.commission)&&row.commission>=0)&&(row.commissionRate===undefined||Number.isFinite(row.commissionRate)&&row.commissionRate>=0&&row.commissionRate<=100)&&(row.otherFee===undefined||Number.isFinite(row.otherFee)&&row.otherFee>=0)),
+    'research-portfolio-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&validFee(row)&&['buy','sell'].includes(row.side)&&Number.isFinite(row.price)&&row.price>0&&Number.isSafeInteger(row.shares)&&row.shares>0&&Number.isFinite(row.fee)&&row.fee>=0&&(row.commission===undefined||Number.isFinite(row.commission)&&row.commission>=0)&&(row.commissionRate===undefined||Number.isFinite(row.commissionRate)&&row.commissionRate>=0&&row.commissionRate<=100)&&(row.otherFee===undefined||Number.isFinite(row.otherFee)&&row.otherFee>=0)),
     'research-portfolio-archives-v1':rows=>Array.isArray(rows)&&rows.every(row=>tradeBase(row)&&row.side==='archive'),
     'research-dashboard-v1':row=>isObject(row)&&(row.watch==null||isObject(row.watch))&&(row.rules==null||Array.isArray(row.rules))&&(row.events==null||Array.isArray(row.events)),
     [feeSettingsKey]:row=>isObject(row)&&Number.isFinite(row.commissionRate)&&row.commissionRate>=0&&row.commissionRate<=100
@@ -2946,7 +2947,7 @@ const Portfolio=(()=>{
   // 成交价支持三位小数，每笔成交金额先按股数计算，再四舍五入到分。
   const amountCents=(price,shares)=>Math.round(Math.round(price*1000)*shares/10);
   function cashCents(row) {
-    const fee=cents(row.fee);
+    const fee=cents(feeDetails(row).fee);
     return amountCents(row.price,row.shares)+(row.side==='buy'?fee:-fee);
   }
   function newCycle() {
@@ -2979,8 +2980,9 @@ const Portfolio=(()=>{
       const cycle=stock.cycle;
       const cash=cashCents(row);
       cycle.trades.push(row);
-      fees+=cents(row.fee);
-      commissions+=cents(row.commission??0);
+      const detail=feeDetails(row);
+      fees+=cents(detail.fee);
+      commissions+=cents(detail.commission);
       if(row.side==='buy') {
         cycle.closedOn=null;
         cycle.buys+=cash;
@@ -3037,12 +3039,33 @@ const Portfolio=(()=>{
       return Number.isFinite(saved)&&saved>=0&&saved<=100?saved:defaultCommissionRate;
     } catch { return defaultCommissionRate; }
   }
-  function commissionFor(price,shares,rate) {
-    return commissionForAmount(price*shares,rate);
-  }
   function commissionForAmount(amount,rate=commissionRate()) {
     if(!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<0||rate>100)return null;
     return Math.round(amount*rate/100+Number.EPSILON)/100;
+  }
+  function saveCommissionRate(rate) {
+    let settings={};
+    try{settings=JSON.parse(localStorage.getItem(feeSettingsKey)||'{}');}catch{/* Use the account default. */}
+    savePersonal(feeSettingsKey,{...settings,commissionRate:rate});
+  }
+  function estimateFees(row,rate=commissionRate()) {
+    const amount=amountCents(row.price,row.shares)/100;
+    const commission=commissionForAmount(amount,rate);
+    const stock=/^(?:sh(?:60[0135]|68[89])|sz(?:00[0-3]|30[01]))\d{3}$/.test(row.symbol);
+    const date=String(row.time??Live.clock()).slice(0,10);
+    if(commission===null||!Number.isFinite(amount)||amount<0||stock&&date<'2022-04-29')return null;
+    const stampDuty=stock&&row.side==='sell'?Math.round(amount*(date>='2023-08-28'?0.0005:0.001)*100+1e-9)/100:0;
+    // 华鑫公示佣金包含深圳过户费，沪市 A 股的过户费在佣金外收取。
+    const transferFee=stock&&row.symbol.startsWith('sh')?Math.round(amount*0.00001*100+1e-9)/100:0;
+    return {commission,stampDuty,transferFee,otherFee:0,fee:(cents(commission)+cents(stampDuty)+cents(transferFee))/100};
+  }
+  function feeDetails(row) {
+    const legacyEstimate=row.feeMode===undefined&&Number.isFinite(row.commission)&&Number.isFinite(row.commissionRate)&&row.otherFee===0&&cents(row.fee)===cents(row.commission);
+    if(legacyEstimate) {
+      const estimate=estimateFees(row,row.commissionRate);
+      if(estimate)return {...estimate,commission:row.commission,fee:(cents(row.commission)+cents(estimate.stampDuty)+cents(estimate.transferFee))/100,estimated:true,adjusted:true};
+    }
+    return {commission:row.commission??0,stampDuty:row.stampDuty??0,transferFee:row.transferFee??0,otherFee:row.otherFee??0,fee:row.fee,estimated:row.feeMode==='huaxin',adjusted:false};
   }
   function openTrade(options={}) {
     const record=options.record;
@@ -3052,22 +3075,31 @@ const Portfolio=(()=>{
     const price=record?.price??options.price??'';
     const current=Live.clock().slice(0,16).replace(' ','T');
     const digits=(record||/^(sh5|sz1)/.test(symbol))?3:2;
+    const fees=record?feeDetails(record):null;
+    const feeMode=record?(fees.estimated?'huaxin':'actual'):'huaxin';
     const rate=record?(record.commissionRate??0):commissionRate();
-    const otherFee=record?(record.otherFee??(record.commission===undefined?record.fee:0)):0;
-    const feeHint=record&&record.commission===undefined?'旧成交按已录入的实际费用保留，佣金率先置 0 以免重复扣费。如确认原费用不含佣金，可在此补算。':`佣金按万分之 ${Live.fmt(rate,1)} 逐笔计算，不设最低 5 元。其他费用可填写券商实际收取的税费及费用。`;
-    const form=`<form id="portfolio-trade-form" data-trade-id="${e(record?.id??'')}"><div class="fields"><label class="field">证券代码<input name="symbol" value="${e(symbol?symbol.slice(2):'')}" required placeholder="六位代码"></label><label class="field">名称<input name="name" value="${e(name)}" placeholder="可留空，自动取行情名称"></label><label class="field">方向<select name="side"><option value="buy" ${side==='buy'?'selected':''}>买入</option><option value="sell" ${side==='sell'?'selected':''}>卖出</option></select></label><label class="field">成交时间（北京时间）<input type="datetime-local" name="time" value="${e(record?.time??current)}" max="${current}" required></label><label class="field">成交价（元）<input name="price" type="number" min="0.001" step="0.001" value="${e(typeof price==='number'?price.toFixed(digits):price)}" required></label><label class="field">数量（手）<input name="lots" type="number" min="0.01" max="1000000" step="0.01" value="${record?record.shares/100:1}" required></label><label class="field">佣金费率（万分之）<input name="commissionRate" type="number" min="0" max="100" step="0.1" value="${rate}" required></label><label class="field">其他实际费用（元）<input name="otherFee" type="number" min="0" step="0.01" value="${otherFee}" required></label></div><p id="portfolio-fill-total" aria-live="polite"></p><p class="chart-tip fee-hint">${e(feeHint)}</p><p class="form-error" id="portfolio-form-error" role="status"></p><div class="form-footer">${record?`<button class="button button-white" type="button" data-portfolio-remove="${e(record.id)}">删除记录</button>`:''}<button class="button button-primary" type="submit">${icon('check')}保存到成交复盘</button></div></form>`;
+    const otherFee=record?.otherFee??0;
+    const feeHint='账户佣金沿用万 1.3 免五，可逐笔修改。华鑫估算按成交日计算印花税与沪市过户费，深市过户费已含佣金。交割单实际总费用可直接填写。每笔录入应对应一笔委托的合并成交，以核对最终结算。';
+    const form=`<form id="portfolio-trade-form" data-trade-id="${e(record?.id??'')}"><div class="fields"><label class="field">证券代码<input name="symbol" value="${e(symbol?symbol.slice(2):'')}" required placeholder="六位代码"></label><label class="field">名称<input name="name" value="${e(name)}" placeholder="可留空，自动取行情名称"></label><label class="field">方向<select name="side"><option value="buy" ${side==='buy'?'selected':''}>买入</option><option value="sell" ${side==='sell'?'selected':''}>卖出</option></select></label><label class="field">成交时间（北京时间）<input type="datetime-local" name="time" value="${e(record?.time??current)}" max="${current}" required></label><label class="field">成交价（元）<input name="price" type="number" min="0.001" step="0.001" value="${e(typeof price==='number'?price.toFixed(digits):price)}" required></label><label class="field">数量（手）<input name="lots" type="number" min="0.01" max="1000000" step="0.01" value="${record?record.shares/100:1}" required></label><label class="field">费用计算<select name="feeMode"><option value="huaxin" ${feeMode==='huaxin'?'selected':''}>华鑫公示估算</option><option value="actual" ${feeMode==='actual'?'selected':''}>交割单实际费用</option></select></label><label class="field">佣金费率（万分之）<input name="commissionRate" type="number" min="0" max="100" step="0.1" value="${rate}" required></label><label class="field" data-auto-fee>额外费用（元）<input name="otherFee" type="number" min="0" step="0.01" value="${otherFee}"></label><label class="field" data-actual-fee>交割单总费用（元）<input name="actualFee" type="number" min="0" step="0.01" value="${fees?.fee??0}"></label><label class="field" data-actual-fee>其中佣金（元）<input name="actualCommission" type="number" min="0" step="0.01" value="${fees?.commission??0}"></label></div><p id="portfolio-fill-total" aria-live="polite"></p><p class="chart-tip fee-hint">${e(feeHint)}</p><p class="form-error" id="portfolio-form-error" role="status"></p><div class="form-footer">${record?`<button class="button button-white" type="button" data-portfolio-remove="${e(record.id)}">删除记录</button>`:''}<button class="button button-primary" type="submit">${icon('check')}保存到成交复盘</button></div></form>`;
     showDialog(record?'编辑成交记录':'手工记一笔成交','五档价格只作预填，可按实际成交修改。佣金及费用会计入买入成本、卖出净额和盈亏。',form);
     updateTradeTotal();
   }
   function updateTradeTotal() {
     const form=document.querySelector('#portfolio-trade-form');if(!form)return;
-    const values=new FormData(form);const price=Number(values.get('price')),shares=Math.round(Number(values.get('lots'))*100),rate=Number(values.get('commissionRate')),otherFee=Number(values.get('otherFee'));
-    const side=values.get('side');
-    const commission=price>0&&shares>0?commissionFor(price,shares,rate):null;
-    const totalFee=commission+otherFee;
-    const net=cashCents({price,shares,side,fee:totalFee})/100;
-    const cash=price>0&&shares>0&&commission!==null&&Number.isFinite(otherFee)&&otherFee>=0?`佣金 ${money(commission)} · 其他费用 ${money(otherFee)} · 总费用 ${money(totalFee)} · ${side==='sell'?'预计到账':'预计支出'} ${money(net)} · ${int(shares)} 股`:'输入有效价格、手数、佣金费率和其他费用后计算成交金额。';
+    const values=new FormData(form),row=tradeValues(values);
+    const actual=row.feeMode==='actual';
+    for(const label of form.querySelectorAll('[data-auto-fee]'))label.hidden=actual;
+    for(const label of form.querySelectorAll('[data-actual-fee]'))label.hidden=!actual;
+    form.elements.commissionRate.closest('label').hidden=actual;
+    const net=cashCents(row)/100;
+    const cash=row.price>0&&row.shares>0&&Number.isFinite(row.fee)&&row.fee>=0?`佣金 ${money(row.commission)}${actual?' · 交割单实际费用':` · 印花税 ${money(row.stampDuty)} · 另收过户费 ${money(row.transferFee)} · 额外费用 ${money(row.otherFee)}`} · 总费用 ${money(row.fee)} · ${row.side==='sell'?'预计到账':'预计支出'} ${money(net)} · ${int(row.shares)} 股`:'请核对成交信息。2022 年 4 月 29 日以前的成交请填写交割单实际费用。';
     document.querySelector('#portfolio-fill-total').textContent=cash;
+  }
+  function tradeValues(form) {
+    const row={symbol:Live.symbol(String(form.get('symbol')??'').normalize('NFKC').trim()),price:Number(form.get('price')),shares:Math.round(Number(form.get('lots'))*100),side:form.get('side'),time:String(form.get('time')||''),commissionRate:Number(form.get('commissionRate')),feeMode:form.get('feeMode')};
+    if(row.feeMode==='actual')return {...row,commission:Number(form.get('actualCommission')),otherFee:0,fee:Number(form.get('actualFee'))};
+    const detail=estimateFees(row,row.commissionRate),otherFee=Number(form.get('otherFee'));
+    return {...row,...detail,otherFee,fee:detail&&(Number.isFinite(otherFee)&&otherFee>=0)?(cents(detail.fee)+cents(otherFee))/100:NaN};
   }
   function costDetails(symbol) {
     const stock=summarize(state.entries).holdings.get(symbol);
@@ -3082,7 +3114,8 @@ const Portfolio=(()=>{
       const cash=cashCents(trade);
       day.shares+=buy?trade.shares:-trade.shares;
       day.net+=buy?-cash:cash;
-      day.trades.push(`<div><span>${e(trade.time.slice(11))} ${buy?'买入':'卖出'} ${int(trade.shares)} 股 × ${Live.fmt(trade.price,3)}</span><b class="num">${buy?'−':'+'}${money(cash/100)}</b></div>`);
+      const fees=feeDetails(trade);
+      day.trades.push(`<div><span>${e(trade.time.slice(11))} ${buy?'买入':'卖出'} ${int(trade.shares)} 股 × ${Live.fmt(trade.price,3)}<small class="value-sub">${fees.estimated?'华鑫估算':'已录实际'}费用 ${money(fees.fee)} · 佣金 ${money(fees.commission)}${fees.estimated?` · 印花税 ${money(fees.stampDuty)} · 另收过户费 ${money(fees.transferFee)}`:''}</small></span><b class="num">${buy?'−':'+'}${money(cash/100)}</b></div>`);
     }
     const ledger=[...days].reverse().map(([date,day])=>{
       const summary=day.shares===0?`做 T 净收益 ${gains(day.net/100)}`:'';
@@ -3115,7 +3148,10 @@ const Portfolio=(()=>{
   function historyTable() {
     const filtered=state.entries.filter(row=>matchesScope(row.symbol));
     if(!filtered.length)return empty('暂无成交记录','当前股票范围内的买入和卖出会显示在这里。');
-    return `<div class="table-wrap"><table class="table portfolio-table" aria-label="成交记录"><thead><tr><th>成交时间</th><th>股票</th><th>方向</th><th class="align-right">成交价</th><th class="align-right">数量</th><th class="align-right">佣金 / 总费用</th><th class="align-right">净支出 / 到账</th><th>操作</th></tr></thead><tbody>${sort(filtered).reverse().map(row=>`<tr><td class="num">${e(row.time.replace('T',' '))}</td><td><button class="ticker" data-symbol="${e(row.symbol)}"><strong>${e(row.name)}</strong><small class="mono">${row.symbol.slice(2)}</small></button></td><td class="${row.side==='buy'?'pos':'neg'}">${row.side==='buy'?'买入':'卖出'}</td><td class="align-right num">${Live.fmt(row.price,3)}</td><td class="align-right num">${Live.fmt(row.shares/100)} 手</td><td class="align-right num">${money(row.commission??0)}<small class="value-sub">总费用 ${money(row.fee)}</small></td><td class="align-right num">${money(cashCents(row)/100)}</td><td><button class="button-text" data-portfolio-edit="${e(row.id)}">编辑</button></td></tr>`).join('')}</tbody></table></div>`;
+    return `<div class="table-wrap"><table class="table portfolio-table" aria-label="成交记录"><thead><tr><th>成交时间</th><th>股票</th><th>方向</th><th class="align-right">成交价</th><th class="align-right">数量</th><th class="align-right">佣金 / 总费用</th><th class="align-right">净支出 / 到账</th><th>操作</th></tr></thead><tbody>${sort(filtered).reverse().map(row=>{
+      const fees=feeDetails(row);
+      return `<tr><td class="num">${e(row.time.replace('T',' '))}</td><td><button class="ticker" data-symbol="${e(row.symbol)}"><strong>${e(row.name)}</strong><small class="mono">${row.symbol.slice(2)}</small></button></td><td class="${row.side==='buy'?'pos':'neg'}">${row.side==='buy'?'买入':'卖出'}</td><td class="align-right num">${Live.fmt(row.price,3)}</td><td class="align-right num">${Live.fmt(row.shares/100)} 手</td><td class="align-right num">${money(fees.commission)}<small class="value-sub">总费用 ${money(fees.fee)} · ${fees.estimated?'华鑫估算':'已录实际'}</small>${fees.estimated?`<small class="value-sub">印花税 ${money(fees.stampDuty)} · 另收过户费 ${money(fees.transferFee)}</small>`:''}</td><td class="align-right num">${money(cashCents(row)/100)}</td><td><button class="button-text" data-portfolio-edit="${e(row.id)}">编辑</button></td></tr>`;
+    }).join('')}</tbody></table></div>`;
   }
   function profitPanel() {
     const timeline=state.historyKey===JSON.stringify([state.entries,state.archives,data.mainBoardOnly])?state.history:[];
@@ -3134,6 +3170,7 @@ const Portfolio=(()=>{
         ${kpi('累计盈亏',gains(mark.total),'已结算 + 持仓盈亏','flag')}
         ${kpi('累计佣金',money(book.commissions),'已计入每笔成交费用','wallet')}
       </div>
+      <p class="chart-tip">费用采用华鑫公示估算，账户佣金沿用自定义费率。持仓显示本轮现金流摊薄成本，逐笔交割单费用可在「实际成交 → 编辑」中填写。${state.entries.some(row=>feeDetails(row).adjusted)?'历史仅含佣金的自动记录已补估税费，原录费用在编辑保存前保留。':''}</p>
       <div class="segments portfolio-tabs"><button class="segment ${state.tab==='positions'?'active':''}" data-portfolio-tab="positions">我的持仓</button><button class="segment ${state.tab==='trades'?'active':''}" data-portfolio-tab="trades">实际成交</button><button class="segment ${state.tab==='profit'?'active':''}" data-portfolio-tab="profit">我的盈亏 K 线</button></div>
       <section class="card portfolio-content">${state.tab==='positions'?headerCard('持仓明细','当天卖清再买回，做 T 盈亏计入成本。点击成本价查看逐笔核算。')+positions(mark):state.tab==='trades'?headerCard('成交明细',`共 ${state.entries.filter(row=>matchesScope(row.symbol)).length} 笔`)+historyTable():profitPanel()}</section>`;
   }
@@ -3195,24 +3232,25 @@ const Portfolio=(()=>{
     }
   }
   document.addEventListener('input',event=>{if(event.target.closest('#portfolio-trade-form'))updateTradeTotal();});
+  document.addEventListener('change',event=>{if(event.target.closest('#portfolio-trade-form'))updateTradeTotal();});
   document.addEventListener('submit',event=>{
     if(event.target.id!=='portfolio-trade-form')return;
     event.preventDefault();
-    const form=new FormData(event.target),symbol=Live.symbol(form.get('symbol'));
-    const price=Number(form.get('price')),shares=Math.round(Number(form.get('lots'))*100),rate=Number(form.get('commissionRate')),otherFee=Number(form.get('otherFee'));
-    const commission=commissionFor(price,shares,rate),fee=commission===null?NaN:commission+otherFee;
-    const side=form.get('side'),time=String(form.get('time')||'');
-    const invalid=!security.test(symbol)||!(price>0)||!(shares>0)||!Number.isFinite(rate)||rate<0||rate>100||!Number.isFinite(otherFee)||otherFee<0||time.length!==16||time>Live.clock().slice(0,16).replace(' ','T');
+    const form=new FormData(event.target),values=tradeValues(form);
+    const {symbol,price,shares,commissionRate:rate,fee,commission,otherFee,side,time,feeMode}=values;
+    const invalid=!security.test(symbol)||!Number.isFinite(price)||!(price>0)||!Number.isSafeInteger(shares)||!(shares>0)||!Number.isSafeInteger(amountCents(price,shares))||!Number.isFinite(rate)||rate<0||rate>100||!Number.isSafeInteger(cents(fee))||fee<0||!Number.isFinite(commission)||commission<0||commission>fee||!Number.isFinite(otherFee)||otherFee<0||!['buy','sell'].includes(side)||!['huaxin','actual'].includes(feeMode)||time.length!==16||!Number.isFinite(Date.parse(time))||time>Live.clock().slice(0,16).replace(' ','T');
     const error=document.querySelector('#portfolio-form-error');
-    if(invalid){error.textContent='请核对证券代码、价格、数量、佣金费率、其他费用及成交时间。';return;}
+    if(invalid){error.textContent='请核对证券代码、价格、数量、费用及成交时间。其中佣金应小于或等于交割单总费用。早于 2022 年 4 月 29 日的成交请填写实际费用。';return;}
     if(side==='sell'&&cents(fee)>amountCents(price,shares)){error.textContent='卖出费用不能超过该笔成交金额。';return;}
     const record=state.entries.find(row=>row.id===event.target.dataset.tradeId);
     const name=String(form.get('name')||'').trim()||Live.get(symbol)?.name||symbol.slice(2);
     if(!matchesScope(symbol)&&!record){error.textContent='当前仅看主板，请切换股票范围后再记录这笔成交。';return;}
-    const row={id:record?.id??recordId(),created:record?.created??Date.now(),symbol,name,price,shares,fee,commission,commissionRate:rate,otherFee,time,side};
+    const row={...values,id:record?.id??recordId(),created:record?.created??Date.now(),name};
     const next=[...state.entries.filter(item=>item.id!==row.id),row];
-    try{summarize(next);if(!record||record.commission!==undefined||rate>0)localStorage.setItem(feeSettingsKey,JSON.stringify({commissionRate:rate}));write(next);}catch(failure){error.textContent=failure.message||'浏览器无法保存成交记录。';return;}
-    dialog.close();state.tab='positions';navigate('review');notify('成交已记入本机复盘');
+    try{summarize(next);write(next);}catch(failure){error.textContent=failure.message||'浏览器无法保存成交记录。';return;}
+    let settingsSaved=true;
+    if(feeMode==='huaxin')try{saveCommissionRate(rate);}catch{settingsSaved=false;}
+    dialog.close();state.tab='positions';navigate('review');notify(settingsSaved?'成交已记入本机复盘':'成交已保存，默认佣金费率保存失败。');
   });
   document.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button||button.disabled)return;
@@ -3247,7 +3285,7 @@ const Portfolio=(()=>{
     state.historyKey='';
     state.history=[];
   }
-  return {page,mount,revalue,summarize,valuation,chartData,commissionRate,commissionForAmount,reload};
+  return {page,mount,revalue,summarize,valuation,chartData,commissionRate,commissionForAmount,saveCommissionRate,estimateFees,feeDetails,reload};
 })();
 
 const Watchlist=(()=>{
@@ -3328,14 +3366,14 @@ const Watchlist=(()=>{
 const StockSearch=(()=>{
   const state={query:'',lookback:3,page:0,rows:[],total:0,note:''};
   const itemsPerPage=8;
-  const histories=new Map(), pending=new Map(), extra=new Map();
+  const histories=new Map(), pending=new Map(), extra=new Map(), searches=new Map();
   let debounce,revision=0;
-  const queryKey=value=>value.trim().toLowerCase();
+  const queryKey=value=>String(value??'').normalize('NFKC').replace(/\s/g,'').toLowerCase();
   const lookupCode=value=>{
     const symbol=Live.symbol(value.replace(/\s/g,''));
     return /^(?:sh(?:60[0135]|68[89]|5\d{2})|sz(?:00[0-3]|30[01]|1\d{2}))\d{3}$/.test(symbol)?symbol:'';
   };
-  const matches=(row,query)=>[row.code,row.name,row.symbol].some(value=>String(value??'').toLowerCase().includes(query));
+  const matches=(row,query)=>[row.code,row.name,row.symbol,row.pinyin].some(value=>queryKey(value).includes(query));
   function page() {
     return `${title('个股搜索','输入代码或简称，查看个股最近已收日 K 命中的技术和形态条件。')}
       <section class="card data-panel"><form id="stock-search-form" role="search" class="stock-search-form">
@@ -3349,7 +3387,7 @@ const StockSearch=(()=>{
     if(!queryKey(state.query))return empty('搜索沪深个股','支持股票简称和部分代码。');
     if(!state.rows.length)return empty(state.note||'暂无匹配个股',data.mainBoardOnly?'当前范围为沪深主板。':'可换用完整代码或股票简称。');
     const pages=Math.ceil(state.total/itemsPerPage);
-    return `<div class="table-wrap"><table class="table stock-search-table" aria-label="个股搜索结果"><thead><tr><th>股票</th><th>市场</th><th class="align-right">最新价</th><th class="align-right">涨跌幅</th><th>匹配条件</th><th>最近信号</th></tr></thead><tbody>${state.rows.map(row=>`
+    return `${state.note?`<p role="status">${e(state.note)}</p>`:''}<div class="table-wrap"><table class="table stock-search-table" aria-label="个股搜索结果"><thead><tr><th>股票</th><th>市场</th><th class="align-right">最新价</th><th class="align-right">涨跌幅</th><th>匹配条件</th><th>最近信号</th></tr></thead><tbody>${state.rows.map(row=>`
       <tr><td><button class="ticker" data-symbol="${e(row.symbol)}"><strong>${e(row.name)}</strong><small class="mono">${e(row.code)}</small></button></td><td>${e(row.board||'—')}</td>${Live.cells(row.symbol)}<td data-search-matches="${e(row.symbol)}"></td><td class="num" data-search-date="${e(row.symbol)}">—</td></tr>`).join('')}</tbody></table></div>
       <div class="table-foot"><span>共 ${state.total} 只</span>${pager(state.page,pages,'stock-search-page')}</div>`;
   }
@@ -3382,25 +3420,47 @@ const StockSearch=(()=>{
     const serial=++revision;
     const query=queryKey(state.query);
     const symbol=lookupCode(query);
-    const rows=query?Terminal.universeRows().filter(row=>matches(row,query)):[];
+    const found=new Map(query?[...Terminal.universeRows(),...extra.values()].filter(row=>matchesScope(row.symbol)&&matches(row,query)).map(row=>[row.symbol,row]):[]);
     const rank=row=>row.code===query||row.symbol===query||queryKey(row.name??'')===query?0:row.code?.startsWith(query)||queryKey(row.name??'').startsWith(query)?1:2;
-    rows.sort((a,b)=>rank(a)-rank(b)||(b.amount??0)-(a.amount??0));
     state.note='';
-    if(symbol&&matchesScope(symbol)&&!rows.length&&Live.connected) {
+    if(query&&Live.connected) {
+      state.note='正在查询证券名称';
+      state.rows=[...found.values()].slice(0,itemsPerPage);state.total=found.size;
+      const target=document.querySelector('#stock-search-results');
+      if(target)target.innerHTML=results();
+      try {
+        let saved=searches.get(query);
+        if(!saved||Date.now()-saved.at>300_000) {
+          const payload=await Live.api('security-search',{q:query});
+          if(!Array.isArray(payload.rows))throw Error('证券查询未返回结果');
+          saved={rows:payload.rows,at:Date.now(),stale:payload.stale};searches.set(query,saved);
+        }
+        if(serial!==revision||view!=='search')return;
+        for(const row of saved.rows)if(lookupCode(row.symbol)) {
+          extra.set(row.symbol,row);
+          if(matchesScope(row.symbol))found.set(row.symbol,{...found.get(row.symbol),...row});
+        }
+        state.note=saved.stale?'证券名称使用缓存，价格单独更新':saved.rows.length&&!found.size&&data.mainBoardOnly?'匹配的证券在当前主板范围外':'';
+      } catch {
+        if(serial!==revision||view!=='search')return;
+        state.note='证券名称查询暂不可用，可点击搜索重试，或输入六位代码。';
+      }
+    }
+    if(symbol&&matchesScope(symbol)&&!found.size&&Live.connected) {
       let row=extra.get(symbol);
       if(!row) {
         state.note='正在查询证券代码';
         const target=document.querySelector('#stock-search-results');
-        state.rows=[];state.total=0;target.innerHTML=results();
+        state.rows=[];state.total=0;if(target)target.innerHTML=results();
         try{
           const payload=await Live.api('quote',{symbol});
           if(payload.quote?.name){row=payload.quote;extra.set(symbol,row);Live.putTicks([row],payload);}
-        }catch{/* Missing codes show an empty search result. */}
+        }catch{state.note='该证券的报价暂不可用，请稍后重试。';}
       }
       if(serial!==revision||view!=='search')return;
-      if(row)rows.push(row);
-      state.note='';
+      if(row){found.set(row.symbol,row);state.note='';}
     }
+    const rows=[...found.values()].sort((a,b)=>rank(a)-rank(b)||(b.amount??0)-(a.amount??0));
     state.total=rows.length;
     state.page=Math.min(state.page,Math.max(0,Math.ceil(rows.length/itemsPerPage)-1));
     state.rows=rows.slice(state.page*itemsPerPage,(state.page+1)*itemsPerPage);
@@ -4237,7 +4297,6 @@ const Terminal=(()=>{
     return `<details id="t-calculator" class="t-calculator" ${state.open?'open':''}><summary>做 T 价差测算</summary><div class="fields">${fields.map(([key,label,value])=>`<label class="field">${label}<input type="number" min="0" ${key==='commissionRate'?'max="100"':''} step="${key==='qty'?'1':key==='commissionRate'?'0.1':String(10**-(key==='cost'?2:digits))}" data-t-field="${key}" value="${e(value)}"></label>`).join('')}</div><p id="t-result" aria-live="polite"></p></details>`;
   }
   const currentCommissionRate=()=>Portfolio.commissionRate();
-  const commissionFor=(amount,rate)=>Portfolio.commissionForAmount(amount,rate);
   function calculateSpread() {
     const container=document.querySelector('#t-calculator');
     if(!container)return;
@@ -4248,15 +4307,23 @@ const Terminal=(()=>{
       output.textContent='填写买入价、股数、佣金费率和其他费用。';return;
     }
     const digits=decimals(detail.item.symbol),precision=10**digits;
-    const buyAmount=buy*qty,buyCommission=commissionFor(buyAmount,commissionRate),ratio=commissionRate/10_000;
-    if(buyCommission===null){output.textContent='佣金费率无效，请填写 0 至 100 的万分比数值。';return;}
-    let breakEven=Math.ceil((buyAmount+buyCommission+cost)/(qty*(1-ratio))*precision-1e-8)/precision;
-    let breakEvenCommission=commissionFor(breakEven*qty,commissionRate);
-    while(breakEven*qty-breakEvenCommission-cost-buyAmount-buyCommission<0){breakEven+=1/precision;breakEvenCommission=commissionFor(breakEven*qty,commissionRate);}
-    const sellCommission=sell>0?commissionFor(sell*qty,commissionRate):breakEvenCommission;
-    if(sellCommission===null){output.textContent='卖出佣金无法计算，请检查成交价和费率。';return;}
-    const net=sell>0?(sell-buy)*qty-buyCommission-sellCommission-cost:null;
-    output.textContent=`保本卖出价 ${number(breakEven,digits)} 元 · 买入佣金 ${number(buyCommission)} 元 · 卖出佣金 ${number(sellCommission)} 元 · 其他费用 ${number(cost)} 元${sell>0?` · 预计净差额 ${number(net)} 元`:''}`;
+    const row={symbol:detail.item.symbol,shares:qty,time:Live.clock().slice(0,16).replace(' ','T')};
+    const round=value=>Math.round(value*100)/100;
+    const buyFees=Portfolio.estimateFees({...row,price:buy,side:'buy'},commissionRate);
+    if(!buyFees){output.textContent='请核对价格与佣金费率。';return;}
+    const spent=round(round(buy*qty)+buyFees.fee+cost);
+    const proceeds=price=>round(round(price*qty)-Portfolio.estimateFees({...row,price,side:'sell'},commissionRate).fee);
+    let lower=0,upper=Math.max(1,Math.ceil(spent/qty*precision)*2);
+    while(proceeds(upper/precision)<spent)upper*=2;
+    while(lower<upper) {
+      const mid=Math.floor((lower+upper)/2);
+      if(proceeds(mid/precision)>=spent)upper=mid;
+      else lower=mid+1;
+    }
+    const breakEven=lower/precision;
+    const sellFees=Portfolio.estimateFees({...row,price:sell>0?sell:breakEven,side:'sell'},commissionRate);
+    const net=sell>0?round(proceeds(sell)-spent):null;
+    output.textContent=`保本卖出价 ${number(breakEven,digits)} 元 · 买入佣金 ${number(buyFees.commission)} 元 · 卖出佣金 ${number(sellFees.commission)} 元 · 卖出印花税 ${number(sellFees.stampDuty)} 元 · 另收过户费合计 ${number(buyFees.transferFee+sellFees.transferFee)} 元 · 额外费用 ${number(cost)} 元${sell>0?` · 预计净差额 ${number(net)} 元`:''} · 华鑫公示估算`;
   }
 
   function stock() {
@@ -4421,7 +4488,7 @@ const Terminal=(()=>{
     const index=descriptors.find(([key])=>key===symbol);
     const preview=Demo.snapshot.stocks.find(item=>item.code===code);
     const model=raw.tier?raw:currentCodes().get(code);
-    const item={symbol,code,name:raw.name??row?.name??index?.[1]??preview?.name,model,demo:symbol.startsWith('99')};
+    const item={symbol,code,name:raw.name??row?.name??index?.[1]??Live.get(symbol)?.name??preview?.name,model,demo:symbol.startsWith('99')};
     detail={item,period:'day',bars:null,cycles:new Map(),chart:new Map(),study:null,confirmedBars:null,confirmedStudy:null,quote:item.demo?null:Live.get(symbol),overlay:'ma',indicators:['VOL','MACD','RSI'],turns:true,showGaps:true,sequence:0,calculator:{}};
     view='stock';window.scrollTo(0,0);void loadStock(item,'day');
     if(!item.demo&&onServer)void refreshQuote(detail,true);
@@ -4503,7 +4570,7 @@ const Terminal=(()=>{
     if(event.target.dataset.tField!=='commissionRate')return;
     const commissionRate=event.target.valueAsNumber;
     if(!Number.isFinite(commissionRate)||commissionRate<0||commissionRate>100)return;
-    try{savePersonal('research-trading-fees-v1',{commissionRate});}catch{notify('无法保存佣金费率。');}
+    try{Portfolio.saveCommissionRate(commissionRate);}catch{notify('无法保存佣金费率。');}
   });
   document.addEventListener('toggle',event=>{
     if(event.target.id==='t-calculator'&&event.target.isConnected&&detail)detail.calculator.open=event.target.open;
@@ -4516,7 +4583,7 @@ const Terminal=(()=>{
     const matches=getRows().filter(item=>query&&item.name.includes(query));
     if(exact||matches.length===1)openStock(exact??matches[0]);
     else if(symbolFor(query))openStock(query);
-    else notify('可输入完整证券代码，或点击列表中的证券。');
+    else if(query)StockSearch.open(query);
   });
   document.addEventListener('change',event=>{
     const control=event.target;

@@ -16,7 +16,7 @@ const Portfolio=(()=>{
   // 成交价支持三位小数，每笔成交金额先按股数计算，再四舍五入到分。
   const amountCents=(price,shares)=>Math.round(Math.round(price*1000)*shares/10);
   function cashCents(row) {
-    const fee=cents(row.fee);
+    const fee=cents(feeDetails(row).fee);
     return amountCents(row.price,row.shares)+(row.side==='buy'?fee:-fee);
   }
   function newCycle() {
@@ -49,8 +49,9 @@ const Portfolio=(()=>{
       const cycle=stock.cycle;
       const cash=cashCents(row);
       cycle.trades.push(row);
-      fees+=cents(row.fee);
-      commissions+=cents(row.commission??0);
+      const detail=feeDetails(row);
+      fees+=cents(detail.fee);
+      commissions+=cents(detail.commission);
       if(row.side==='buy') {
         cycle.closedOn=null;
         cycle.buys+=cash;
@@ -107,12 +108,33 @@ const Portfolio=(()=>{
       return Number.isFinite(saved)&&saved>=0&&saved<=100?saved:defaultCommissionRate;
     } catch { return defaultCommissionRate; }
   }
-  function commissionFor(price,shares,rate) {
-    return commissionForAmount(price*shares,rate);
-  }
   function commissionForAmount(amount,rate=commissionRate()) {
     if(!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<0||rate>100)return null;
     return Math.round(amount*rate/100+Number.EPSILON)/100;
+  }
+  function saveCommissionRate(rate) {
+    let settings={};
+    try{settings=JSON.parse(localStorage.getItem(feeSettingsKey)||'{}');}catch{/* Use the account default. */}
+    savePersonal(feeSettingsKey,{...settings,commissionRate:rate});
+  }
+  function estimateFees(row,rate=commissionRate()) {
+    const amount=amountCents(row.price,row.shares)/100;
+    const commission=commissionForAmount(amount,rate);
+    const stock=/^(?:sh(?:60[0135]|68[89])|sz(?:00[0-3]|30[01]))\d{3}$/.test(row.symbol);
+    const date=String(row.time??Live.clock()).slice(0,10);
+    if(commission===null||!Number.isFinite(amount)||amount<0||stock&&date<'2022-04-29')return null;
+    const stampDuty=stock&&row.side==='sell'?Math.round(amount*(date>='2023-08-28'?0.0005:0.001)*100+1e-9)/100:0;
+    // 华鑫公示佣金包含深圳过户费，沪市 A 股的过户费在佣金外收取。
+    const transferFee=stock&&row.symbol.startsWith('sh')?Math.round(amount*0.00001*100+1e-9)/100:0;
+    return {commission,stampDuty,transferFee,otherFee:0,fee:(cents(commission)+cents(stampDuty)+cents(transferFee))/100};
+  }
+  function feeDetails(row) {
+    const legacyEstimate=row.feeMode===undefined&&Number.isFinite(row.commission)&&Number.isFinite(row.commissionRate)&&row.otherFee===0&&cents(row.fee)===cents(row.commission);
+    if(legacyEstimate) {
+      const estimate=estimateFees(row,row.commissionRate);
+      if(estimate)return {...estimate,commission:row.commission,fee:(cents(row.commission)+cents(estimate.stampDuty)+cents(estimate.transferFee))/100,estimated:true,adjusted:true};
+    }
+    return {commission:row.commission??0,stampDuty:row.stampDuty??0,transferFee:row.transferFee??0,otherFee:row.otherFee??0,fee:row.fee,estimated:row.feeMode==='huaxin',adjusted:false};
   }
   function openTrade(options={}) {
     const record=options.record;
@@ -122,22 +144,31 @@ const Portfolio=(()=>{
     const price=record?.price??options.price??'';
     const current=Live.clock().slice(0,16).replace(' ','T');
     const digits=(record||/^(sh5|sz1)/.test(symbol))?3:2;
+    const fees=record?feeDetails(record):null;
+    const feeMode=record?(fees.estimated?'huaxin':'actual'):'huaxin';
     const rate=record?(record.commissionRate??0):commissionRate();
-    const otherFee=record?(record.otherFee??(record.commission===undefined?record.fee:0)):0;
-    const feeHint=record&&record.commission===undefined?'旧成交按已录入的实际费用保留，佣金率先置 0 以免重复扣费。如确认原费用不含佣金，可在此补算。':`佣金按万分之 ${Live.fmt(rate,1)} 逐笔计算，不设最低 5 元。其他费用可填写券商实际收取的税费及费用。`;
-    const form=`<form id="portfolio-trade-form" data-trade-id="${e(record?.id??'')}"><div class="fields"><label class="field">证券代码<input name="symbol" value="${e(symbol?symbol.slice(2):'')}" required placeholder="六位代码"></label><label class="field">名称<input name="name" value="${e(name)}" placeholder="可留空，自动取行情名称"></label><label class="field">方向<select name="side"><option value="buy" ${side==='buy'?'selected':''}>买入</option><option value="sell" ${side==='sell'?'selected':''}>卖出</option></select></label><label class="field">成交时间（北京时间）<input type="datetime-local" name="time" value="${e(record?.time??current)}" max="${current}" required></label><label class="field">成交价（元）<input name="price" type="number" min="0.001" step="0.001" value="${e(typeof price==='number'?price.toFixed(digits):price)}" required></label><label class="field">数量（手）<input name="lots" type="number" min="0.01" max="1000000" step="0.01" value="${record?record.shares/100:1}" required></label><label class="field">佣金费率（万分之）<input name="commissionRate" type="number" min="0" max="100" step="0.1" value="${rate}" required></label><label class="field">其他实际费用（元）<input name="otherFee" type="number" min="0" step="0.01" value="${otherFee}" required></label></div><p id="portfolio-fill-total" aria-live="polite"></p><p class="chart-tip fee-hint">${e(feeHint)}</p><p class="form-error" id="portfolio-form-error" role="status"></p><div class="form-footer">${record?`<button class="button button-white" type="button" data-portfolio-remove="${e(record.id)}">删除记录</button>`:''}<button class="button button-primary" type="submit">${icon('check')}保存到成交复盘</button></div></form>`;
+    const otherFee=record?.otherFee??0;
+    const feeHint='账户佣金沿用万 1.3 免五，可逐笔修改。华鑫估算按成交日计算印花税与沪市过户费，深市过户费已含佣金。交割单实际总费用可直接填写。每笔录入应对应一笔委托的合并成交，以核对最终结算。';
+    const form=`<form id="portfolio-trade-form" data-trade-id="${e(record?.id??'')}"><div class="fields"><label class="field">证券代码<input name="symbol" value="${e(symbol?symbol.slice(2):'')}" required placeholder="六位代码"></label><label class="field">名称<input name="name" value="${e(name)}" placeholder="可留空，自动取行情名称"></label><label class="field">方向<select name="side"><option value="buy" ${side==='buy'?'selected':''}>买入</option><option value="sell" ${side==='sell'?'selected':''}>卖出</option></select></label><label class="field">成交时间（北京时间）<input type="datetime-local" name="time" value="${e(record?.time??current)}" max="${current}" required></label><label class="field">成交价（元）<input name="price" type="number" min="0.001" step="0.001" value="${e(typeof price==='number'?price.toFixed(digits):price)}" required></label><label class="field">数量（手）<input name="lots" type="number" min="0.01" max="1000000" step="0.01" value="${record?record.shares/100:1}" required></label><label class="field">费用计算<select name="feeMode"><option value="huaxin" ${feeMode==='huaxin'?'selected':''}>华鑫公示估算</option><option value="actual" ${feeMode==='actual'?'selected':''}>交割单实际费用</option></select></label><label class="field">佣金费率（万分之）<input name="commissionRate" type="number" min="0" max="100" step="0.1" value="${rate}" required></label><label class="field" data-auto-fee>额外费用（元）<input name="otherFee" type="number" min="0" step="0.01" value="${otherFee}"></label><label class="field" data-actual-fee>交割单总费用（元）<input name="actualFee" type="number" min="0" step="0.01" value="${fees?.fee??0}"></label><label class="field" data-actual-fee>其中佣金（元）<input name="actualCommission" type="number" min="0" step="0.01" value="${fees?.commission??0}"></label></div><p id="portfolio-fill-total" aria-live="polite"></p><p class="chart-tip fee-hint">${e(feeHint)}</p><p class="form-error" id="portfolio-form-error" role="status"></p><div class="form-footer">${record?`<button class="button button-white" type="button" data-portfolio-remove="${e(record.id)}">删除记录</button>`:''}<button class="button button-primary" type="submit">${icon('check')}保存到成交复盘</button></div></form>`;
     showDialog(record?'编辑成交记录':'手工记一笔成交','五档价格只作预填，可按实际成交修改。佣金及费用会计入买入成本、卖出净额和盈亏。',form);
     updateTradeTotal();
   }
   function updateTradeTotal() {
     const form=document.querySelector('#portfolio-trade-form');if(!form)return;
-    const values=new FormData(form);const price=Number(values.get('price')),shares=Math.round(Number(values.get('lots'))*100),rate=Number(values.get('commissionRate')),otherFee=Number(values.get('otherFee'));
-    const side=values.get('side');
-    const commission=price>0&&shares>0?commissionFor(price,shares,rate):null;
-    const totalFee=commission+otherFee;
-    const net=cashCents({price,shares,side,fee:totalFee})/100;
-    const cash=price>0&&shares>0&&commission!==null&&Number.isFinite(otherFee)&&otherFee>=0?`佣金 ${money(commission)} · 其他费用 ${money(otherFee)} · 总费用 ${money(totalFee)} · ${side==='sell'?'预计到账':'预计支出'} ${money(net)} · ${int(shares)} 股`:'输入有效价格、手数、佣金费率和其他费用后计算成交金额。';
+    const values=new FormData(form),row=tradeValues(values);
+    const actual=row.feeMode==='actual';
+    for(const label of form.querySelectorAll('[data-auto-fee]'))label.hidden=actual;
+    for(const label of form.querySelectorAll('[data-actual-fee]'))label.hidden=!actual;
+    form.elements.commissionRate.closest('label').hidden=actual;
+    const net=cashCents(row)/100;
+    const cash=row.price>0&&row.shares>0&&Number.isFinite(row.fee)&&row.fee>=0?`佣金 ${money(row.commission)}${actual?' · 交割单实际费用':` · 印花税 ${money(row.stampDuty)} · 另收过户费 ${money(row.transferFee)} · 额外费用 ${money(row.otherFee)}`} · 总费用 ${money(row.fee)} · ${row.side==='sell'?'预计到账':'预计支出'} ${money(net)} · ${int(row.shares)} 股`:'请核对成交信息。2022 年 4 月 29 日以前的成交请填写交割单实际费用。';
     document.querySelector('#portfolio-fill-total').textContent=cash;
+  }
+  function tradeValues(form) {
+    const row={symbol:Live.symbol(String(form.get('symbol')??'').normalize('NFKC').trim()),price:Number(form.get('price')),shares:Math.round(Number(form.get('lots'))*100),side:form.get('side'),time:String(form.get('time')||''),commissionRate:Number(form.get('commissionRate')),feeMode:form.get('feeMode')};
+    if(row.feeMode==='actual')return {...row,commission:Number(form.get('actualCommission')),otherFee:0,fee:Number(form.get('actualFee'))};
+    const detail=estimateFees(row,row.commissionRate),otherFee=Number(form.get('otherFee'));
+    return {...row,...detail,otherFee,fee:detail&&(Number.isFinite(otherFee)&&otherFee>=0)?(cents(detail.fee)+cents(otherFee))/100:NaN};
   }
   function costDetails(symbol) {
     const stock=summarize(state.entries).holdings.get(symbol);
@@ -152,7 +183,8 @@ const Portfolio=(()=>{
       const cash=cashCents(trade);
       day.shares+=buy?trade.shares:-trade.shares;
       day.net+=buy?-cash:cash;
-      day.trades.push(`<div><span>${e(trade.time.slice(11))} ${buy?'买入':'卖出'} ${int(trade.shares)} 股 × ${Live.fmt(trade.price,3)}</span><b class="num">${buy?'−':'+'}${money(cash/100)}</b></div>`);
+      const fees=feeDetails(trade);
+      day.trades.push(`<div><span>${e(trade.time.slice(11))} ${buy?'买入':'卖出'} ${int(trade.shares)} 股 × ${Live.fmt(trade.price,3)}<small class="value-sub">${fees.estimated?'华鑫估算':'已录实际'}费用 ${money(fees.fee)} · 佣金 ${money(fees.commission)}${fees.estimated?` · 印花税 ${money(fees.stampDuty)} · 另收过户费 ${money(fees.transferFee)}`:''}</small></span><b class="num">${buy?'−':'+'}${money(cash/100)}</b></div>`);
     }
     const ledger=[...days].reverse().map(([date,day])=>{
       const summary=day.shares===0?`做 T 净收益 ${gains(day.net/100)}`:'';
@@ -185,7 +217,10 @@ const Portfolio=(()=>{
   function historyTable() {
     const filtered=state.entries.filter(row=>matchesScope(row.symbol));
     if(!filtered.length)return empty('暂无成交记录','当前股票范围内的买入和卖出会显示在这里。');
-    return `<div class="table-wrap"><table class="table portfolio-table" aria-label="成交记录"><thead><tr><th>成交时间</th><th>股票</th><th>方向</th><th class="align-right">成交价</th><th class="align-right">数量</th><th class="align-right">佣金 / 总费用</th><th class="align-right">净支出 / 到账</th><th>操作</th></tr></thead><tbody>${sort(filtered).reverse().map(row=>`<tr><td class="num">${e(row.time.replace('T',' '))}</td><td><button class="ticker" data-symbol="${e(row.symbol)}"><strong>${e(row.name)}</strong><small class="mono">${row.symbol.slice(2)}</small></button></td><td class="${row.side==='buy'?'pos':'neg'}">${row.side==='buy'?'买入':'卖出'}</td><td class="align-right num">${Live.fmt(row.price,3)}</td><td class="align-right num">${Live.fmt(row.shares/100)} 手</td><td class="align-right num">${money(row.commission??0)}<small class="value-sub">总费用 ${money(row.fee)}</small></td><td class="align-right num">${money(cashCents(row)/100)}</td><td><button class="button-text" data-portfolio-edit="${e(row.id)}">编辑</button></td></tr>`).join('')}</tbody></table></div>`;
+    return `<div class="table-wrap"><table class="table portfolio-table" aria-label="成交记录"><thead><tr><th>成交时间</th><th>股票</th><th>方向</th><th class="align-right">成交价</th><th class="align-right">数量</th><th class="align-right">佣金 / 总费用</th><th class="align-right">净支出 / 到账</th><th>操作</th></tr></thead><tbody>${sort(filtered).reverse().map(row=>{
+      const fees=feeDetails(row);
+      return `<tr><td class="num">${e(row.time.replace('T',' '))}</td><td><button class="ticker" data-symbol="${e(row.symbol)}"><strong>${e(row.name)}</strong><small class="mono">${row.symbol.slice(2)}</small></button></td><td class="${row.side==='buy'?'pos':'neg'}">${row.side==='buy'?'买入':'卖出'}</td><td class="align-right num">${Live.fmt(row.price,3)}</td><td class="align-right num">${Live.fmt(row.shares/100)} 手</td><td class="align-right num">${money(fees.commission)}<small class="value-sub">总费用 ${money(fees.fee)} · ${fees.estimated?'华鑫估算':'已录实际'}</small>${fees.estimated?`<small class="value-sub">印花税 ${money(fees.stampDuty)} · 另收过户费 ${money(fees.transferFee)}</small>`:''}</td><td class="align-right num">${money(cashCents(row)/100)}</td><td><button class="button-text" data-portfolio-edit="${e(row.id)}">编辑</button></td></tr>`;
+    }).join('')}</tbody></table></div>`;
   }
   function profitPanel() {
     const timeline=state.historyKey===JSON.stringify([state.entries,state.archives,data.mainBoardOnly])?state.history:[];
@@ -204,6 +239,7 @@ const Portfolio=(()=>{
         ${kpi('累计盈亏',gains(mark.total),'已结算 + 持仓盈亏','flag')}
         ${kpi('累计佣金',money(book.commissions),'已计入每笔成交费用','wallet')}
       </div>
+      <p class="chart-tip">费用采用华鑫公示估算，账户佣金沿用自定义费率。持仓显示本轮现金流摊薄成本，逐笔交割单费用可在「实际成交 → 编辑」中填写。${state.entries.some(row=>feeDetails(row).adjusted)?'历史仅含佣金的自动记录已补估税费，原录费用在编辑保存前保留。':''}</p>
       <div class="segments portfolio-tabs"><button class="segment ${state.tab==='positions'?'active':''}" data-portfolio-tab="positions">我的持仓</button><button class="segment ${state.tab==='trades'?'active':''}" data-portfolio-tab="trades">实际成交</button><button class="segment ${state.tab==='profit'?'active':''}" data-portfolio-tab="profit">我的盈亏 K 线</button></div>
       <section class="card portfolio-content">${state.tab==='positions'?headerCard('持仓明细','当天卖清再买回，做 T 盈亏计入成本。点击成本价查看逐笔核算。')+positions(mark):state.tab==='trades'?headerCard('成交明细',`共 ${state.entries.filter(row=>matchesScope(row.symbol)).length} 笔`)+historyTable():profitPanel()}</section>`;
   }
@@ -265,24 +301,25 @@ const Portfolio=(()=>{
     }
   }
   document.addEventListener('input',event=>{if(event.target.closest('#portfolio-trade-form'))updateTradeTotal();});
+  document.addEventListener('change',event=>{if(event.target.closest('#portfolio-trade-form'))updateTradeTotal();});
   document.addEventListener('submit',event=>{
     if(event.target.id!=='portfolio-trade-form')return;
     event.preventDefault();
-    const form=new FormData(event.target),symbol=Live.symbol(form.get('symbol'));
-    const price=Number(form.get('price')),shares=Math.round(Number(form.get('lots'))*100),rate=Number(form.get('commissionRate')),otherFee=Number(form.get('otherFee'));
-    const commission=commissionFor(price,shares,rate),fee=commission===null?NaN:commission+otherFee;
-    const side=form.get('side'),time=String(form.get('time')||'');
-    const invalid=!security.test(symbol)||!(price>0)||!(shares>0)||!Number.isFinite(rate)||rate<0||rate>100||!Number.isFinite(otherFee)||otherFee<0||time.length!==16||time>Live.clock().slice(0,16).replace(' ','T');
+    const form=new FormData(event.target),values=tradeValues(form);
+    const {symbol,price,shares,commissionRate:rate,fee,commission,otherFee,side,time,feeMode}=values;
+    const invalid=!security.test(symbol)||!Number.isFinite(price)||!(price>0)||!Number.isSafeInteger(shares)||!(shares>0)||!Number.isSafeInteger(amountCents(price,shares))||!Number.isFinite(rate)||rate<0||rate>100||!Number.isSafeInteger(cents(fee))||fee<0||!Number.isFinite(commission)||commission<0||commission>fee||!Number.isFinite(otherFee)||otherFee<0||!['buy','sell'].includes(side)||!['huaxin','actual'].includes(feeMode)||time.length!==16||!Number.isFinite(Date.parse(time))||time>Live.clock().slice(0,16).replace(' ','T');
     const error=document.querySelector('#portfolio-form-error');
-    if(invalid){error.textContent='请核对证券代码、价格、数量、佣金费率、其他费用及成交时间。';return;}
+    if(invalid){error.textContent='请核对证券代码、价格、数量、费用及成交时间。其中佣金应小于或等于交割单总费用。早于 2022 年 4 月 29 日的成交请填写实际费用。';return;}
     if(side==='sell'&&cents(fee)>amountCents(price,shares)){error.textContent='卖出费用不能超过该笔成交金额。';return;}
     const record=state.entries.find(row=>row.id===event.target.dataset.tradeId);
     const name=String(form.get('name')||'').trim()||Live.get(symbol)?.name||symbol.slice(2);
     if(!matchesScope(symbol)&&!record){error.textContent='当前仅看主板，请切换股票范围后再记录这笔成交。';return;}
-    const row={id:record?.id??recordId(),created:record?.created??Date.now(),symbol,name,price,shares,fee,commission,commissionRate:rate,otherFee,time,side};
+    const row={...values,id:record?.id??recordId(),created:record?.created??Date.now(),name};
     const next=[...state.entries.filter(item=>item.id!==row.id),row];
-    try{summarize(next);if(!record||record.commission!==undefined||rate>0)localStorage.setItem(feeSettingsKey,JSON.stringify({commissionRate:rate}));write(next);}catch(failure){error.textContent=failure.message||'浏览器无法保存成交记录。';return;}
-    dialog.close();state.tab='positions';navigate('review');notify('成交已记入本机复盘');
+    try{summarize(next);write(next);}catch(failure){error.textContent=failure.message||'浏览器无法保存成交记录。';return;}
+    let settingsSaved=true;
+    if(feeMode==='huaxin')try{saveCommissionRate(rate);}catch{settingsSaved=false;}
+    dialog.close();state.tab='positions';navigate('review');notify(settingsSaved?'成交已记入本机复盘':'成交已保存，默认佣金费率保存失败。');
   });
   document.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button||button.disabled)return;
@@ -317,5 +354,5 @@ const Portfolio=(()=>{
     state.historyKey='';
     state.history=[];
   }
-  return {page,mount,revalue,summarize,valuation,chartData,commissionRate,commissionForAmount,reload};
+  return {page,mount,revalue,summarize,valuation,chartData,commissionRate,commissionForAmount,saveCommissionRate,estimateFees,feeDetails,reload};
 })();

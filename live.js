@@ -48,7 +48,7 @@ const Live=(()=>{
         if(path==='universe')retryDirectAt=Date.now()+60_000;
       }
     }
-    if(!publicPage&&builtIn&&['sectors','fund-ranks','board','fund-flow','auction','context'].includes(path)){
+    if(!publicPage&&builtIn&&['sectors','fund-ranks','board','fund-flow','auction','context','security-search'].includes(path)){
       const cloud=document.querySelector('meta[name="desk-cloud"]').content;
       try{
         const value=await MarketCheck.readAt(cloud,path,params,limit);

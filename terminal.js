@@ -271,7 +271,6 @@ const Terminal=(()=>{
     return `<details id="t-calculator" class="t-calculator" ${state.open?'open':''}><summary>做 T 价差测算</summary><div class="fields">${fields.map(([key,label,value])=>`<label class="field">${label}<input type="number" min="0" ${key==='commissionRate'?'max="100"':''} step="${key==='qty'?'1':key==='commissionRate'?'0.1':String(10**-(key==='cost'?2:digits))}" data-t-field="${key}" value="${e(value)}"></label>`).join('')}</div><p id="t-result" aria-live="polite"></p></details>`;
   }
   const currentCommissionRate=()=>Portfolio.commissionRate();
-  const commissionFor=(amount,rate)=>Portfolio.commissionForAmount(amount,rate);
   function calculateSpread() {
     const container=document.querySelector('#t-calculator');
     if(!container)return;
@@ -282,15 +281,23 @@ const Terminal=(()=>{
       output.textContent='填写买入价、股数、佣金费率和其他费用。';return;
     }
     const digits=decimals(detail.item.symbol),precision=10**digits;
-    const buyAmount=buy*qty,buyCommission=commissionFor(buyAmount,commissionRate),ratio=commissionRate/10_000;
-    if(buyCommission===null){output.textContent='佣金费率无效，请填写 0 至 100 的万分比数值。';return;}
-    let breakEven=Math.ceil((buyAmount+buyCommission+cost)/(qty*(1-ratio))*precision-1e-8)/precision;
-    let breakEvenCommission=commissionFor(breakEven*qty,commissionRate);
-    while(breakEven*qty-breakEvenCommission-cost-buyAmount-buyCommission<0){breakEven+=1/precision;breakEvenCommission=commissionFor(breakEven*qty,commissionRate);}
-    const sellCommission=sell>0?commissionFor(sell*qty,commissionRate):breakEvenCommission;
-    if(sellCommission===null){output.textContent='卖出佣金无法计算，请检查成交价和费率。';return;}
-    const net=sell>0?(sell-buy)*qty-buyCommission-sellCommission-cost:null;
-    output.textContent=`保本卖出价 ${number(breakEven,digits)} 元 · 买入佣金 ${number(buyCommission)} 元 · 卖出佣金 ${number(sellCommission)} 元 · 其他费用 ${number(cost)} 元${sell>0?` · 预计净差额 ${number(net)} 元`:''}`;
+    const row={symbol:detail.item.symbol,shares:qty,time:Live.clock().slice(0,16).replace(' ','T')};
+    const round=value=>Math.round(value*100)/100;
+    const buyFees=Portfolio.estimateFees({...row,price:buy,side:'buy'},commissionRate);
+    if(!buyFees){output.textContent='请核对价格与佣金费率。';return;}
+    const spent=round(round(buy*qty)+buyFees.fee+cost);
+    const proceeds=price=>round(round(price*qty)-Portfolio.estimateFees({...row,price,side:'sell'},commissionRate).fee);
+    let lower=0,upper=Math.max(1,Math.ceil(spent/qty*precision)*2);
+    while(proceeds(upper/precision)<spent)upper*=2;
+    while(lower<upper) {
+      const mid=Math.floor((lower+upper)/2);
+      if(proceeds(mid/precision)>=spent)upper=mid;
+      else lower=mid+1;
+    }
+    const breakEven=lower/precision;
+    const sellFees=Portfolio.estimateFees({...row,price:sell>0?sell:breakEven,side:'sell'},commissionRate);
+    const net=sell>0?round(proceeds(sell)-spent):null;
+    output.textContent=`保本卖出价 ${number(breakEven,digits)} 元 · 买入佣金 ${number(buyFees.commission)} 元 · 卖出佣金 ${number(sellFees.commission)} 元 · 卖出印花税 ${number(sellFees.stampDuty)} 元 · 另收过户费合计 ${number(buyFees.transferFee+sellFees.transferFee)} 元 · 额外费用 ${number(cost)} 元${sell>0?` · 预计净差额 ${number(net)} 元`:''} · 华鑫公示估算`;
   }
 
   function stock() {
@@ -455,7 +462,7 @@ const Terminal=(()=>{
     const index=descriptors.find(([key])=>key===symbol);
     const preview=Demo.snapshot.stocks.find(item=>item.code===code);
     const model=raw.tier?raw:currentCodes().get(code);
-    const item={symbol,code,name:raw.name??row?.name??index?.[1]??preview?.name,model,demo:symbol.startsWith('99')};
+    const item={symbol,code,name:raw.name??row?.name??index?.[1]??Live.get(symbol)?.name??preview?.name,model,demo:symbol.startsWith('99')};
     detail={item,period:'day',bars:null,cycles:new Map(),chart:new Map(),study:null,confirmedBars:null,confirmedStudy:null,quote:item.demo?null:Live.get(symbol),overlay:'ma',indicators:['VOL','MACD','RSI'],turns:true,showGaps:true,sequence:0,calculator:{}};
     view='stock';window.scrollTo(0,0);void loadStock(item,'day');
     if(!item.demo&&onServer)void refreshQuote(detail,true);
@@ -537,7 +544,7 @@ const Terminal=(()=>{
     if(event.target.dataset.tField!=='commissionRate')return;
     const commissionRate=event.target.valueAsNumber;
     if(!Number.isFinite(commissionRate)||commissionRate<0||commissionRate>100)return;
-    try{savePersonal('research-trading-fees-v1',{commissionRate});}catch{notify('无法保存佣金费率。');}
+    try{Portfolio.saveCommissionRate(commissionRate);}catch{notify('无法保存佣金费率。');}
   });
   document.addEventListener('toggle',event=>{
     if(event.target.id==='t-calculator'&&event.target.isConnected&&detail)detail.calculator.open=event.target.open;
@@ -550,7 +557,7 @@ const Terminal=(()=>{
     const matches=getRows().filter(item=>query&&item.name.includes(query));
     if(exact||matches.length===1)openStock(exact??matches[0]);
     else if(symbolFor(query))openStock(query);
-    else notify('可输入完整证券代码，或点击列表中的证券。');
+    else if(query)StockSearch.open(query);
   });
   document.addEventListener('change',event=>{
     const control=event.target;
