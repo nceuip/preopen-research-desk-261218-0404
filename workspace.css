@@ -58,3 +58,4 @@
   .intraday-layout .chart-readout{min-height:34px}
   .intraday-layout .chart-hover{min-width:104px}
 }
+#portfolio-trade-form [hidden]{display:none}
