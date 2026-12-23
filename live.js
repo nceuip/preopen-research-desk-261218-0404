@@ -19,7 +19,7 @@ const Live=(()=>{
   }
   const connected=publicPage?!!endpoint:!!staticSample||/^https?:$/.test(location.protocol);
   const ticks=new Map(),universe=new Map(),context=new Map(),contextJobs=new Map();
-  const state={last:null,error:false,fetching:false,sectors:null,sectorChecked:0};
+  const state={last:null,error:false,fetching:false,sectors:null,sectorChecked:0,hotRanks:null,hotChecked:0};
   let queued=false;
   const fmt=(value,digits=2)=>Number.isFinite(value)?value.toLocaleString('zh-CN',{minimumFractionDigits:digits,maximumFractionDigits:digits}):'—';
   const change=value=>Number.isFinite(value)?`${value>0?'+':''}${fmt(value)}%`:'—';
@@ -48,7 +48,7 @@ const Live=(()=>{
         if(path==='universe')retryDirectAt=Date.now()+60_000;
       }
     }
-    if(!publicPage&&builtIn&&['sectors','fund-ranks','board','fund-flow','auction','context','security-search'].includes(path)){
+    if(!publicPage&&builtIn&&['sectors','hot-ranks','fund-ranks','board','fund-flow','auction','context','security-search'].includes(path)){
       const cloud=document.querySelector('meta[name="desk-cloud"]').content;
       try{
         const value=await MarketCheck.readAt(cloud,path,params,limit);
@@ -284,6 +284,13 @@ const Live=(()=>{
     if(manual||Date.now()-state.sectorChecked>(state.sectors?.concept?.length&&state.sectors?.industry?.length?52_000:4500)) {
       state.sectorChecked=Date.now();
       requests.push(api('sectors',{},20000).then(value=>{state.sectors=value;paintContext();if(view==='themes')Boards.syncCards();}));
+    }
+    if(view==='market'&&(manual||Date.now()-state.hotChecked>35_000||!state.hotRanks)) {
+      state.hotChecked=Date.now();
+      requests.push(api('hot-ranks',{scope:data.mainBoardOnly?'main':'all'},25_000).then(value=>{
+        state.hotRanks=value;
+        if(view==='market')Terminal.syncHotRanks();
+      }));
     }
     const contextTask=async()=>{
       let index=0;

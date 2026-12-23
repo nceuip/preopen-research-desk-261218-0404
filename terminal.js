@@ -69,7 +69,23 @@ const Terminal=(()=>{
       <aside class="side-stack"><section class="card data-panel"><h2>涨跌分布</h2><div class="distribution"><i style="width:${metrics.n?metrics.up/metrics.n*100:0}%"></i><i style="width:${metrics.n?metrics.flat/metrics.n*100:0}%"></i><i style="width:${metrics.n?metrics.down/metrics.n*100:0}%"></i></div><div class="distribution-legend">${labeled('上涨',int(metrics.up),'pos')}${labeled('平盘',int(metrics.flat))}${labeled('下跌',int(metrics.down),'neg')}</div><div class="market-amount"><small>已覆盖股票成交额</small><strong class="num">${metrics.n?cash(metrics.amount):'—'}</strong></div></section>
       <section class="card data-panel"><h2>板块概览</h2><p>按沪深全市场分板统计</p><div class="board-list">${['沪市主板','深市主板','创业板','科创板'].map(board=>{const s=stats((status.universe?.rows??[]).filter(row=>row.board===board));return `<div><span>${board}</span><b class="num">${s.rate===null?'—':pct(s.rate,0)}</b><small>${s.n?`${int(s.n)} 只 · 上涨占比`:'等待行情'}</small></div>`;}).join('')}</div><button class="button-text" data-view="themes">竞价题材 ${icon('arrow')}</button></section>
       ${!onServer&&!publicPage?'<section class="card data-panel"><h2>行情连接</h2><p>启动本机行情版即可刷新真实行情。离线版可打开盘前总览，使用演示股查看 K 线。</p><button class="button-text" data-view="overview">查看演示盘前名单</button></section>':''}</aside></div>
+      <section class="card hot-market-panel" id="hot-market-panel">${hotRanksPanel()}</section>
       <footer class="footer"><span>${e(status.error||'可见证券和指数约每 12 秒轮询，批量行情约每两分钟更新。报价时间由行情源提供。')}</span><span>${openLink(sources.sina,'新浪行情')}　${openLink(sources.qq,'腾讯行情')}</span></footer>`;
+  }
+
+  function hotRanksPanel() {
+    const payload=Live.state.hotRanks;
+    if(!payload)return `${headerCard('热门个股排行','正在读取今天的热点板块、热门个股和所属板块龙头。')}<p class="hot-market-loading">等待实时榜单…</p>`;
+    const sectors=payload.sectors??[],stocks=payload.stocks??[];
+    const sectorRows=sectors.slice(0,6).map(row=>`<tr><td><button class="button-text hot-sector-link" data-hot-board="${e(row.code)}" data-hot-kind="${e(row.kind||'concept')}"><strong>${e(row.name)}</strong><small class="mono">${e(row.code)}</small></button></td><td class="num ${direction(row.percent)}">${pctPoint(row.percent)}</td><td class="num">${cash(row.amount)}</td><td><button class="button-text hot-leader-link" data-symbol="${e(row.leaderCode?Live.symbol(row.leaderCode):'')}">${e(row.leader||'—')}</button>${Number.isFinite(row.leaderPercent)?` <small class="${direction(row.leaderPercent)}">${pctPoint(row.leaderPercent)}</small>`:''}</td></tr>`).join('');
+    const stockRows=stocks.slice(0,10).map((row,index)=>`<tr><td class="num">${index+1}</td><td><button class="ticker" data-symbol="${e(row.symbol)}"><strong>${e(row.name)}</strong><small class="mono">${e(row.code)}</small></button></td><td class="num ${direction(row.percent)}">${pctPoint(row.percent)}</td><td class="num">${cash(row.amount)}</td><td><span class="hot-sector-name">${e(row.sector||'多板块')}</span>${row.isLeader?'<span class="tag priority">板块龙头</span>':''}</td></tr>`).join('');
+    const stamp=payload.at?new Date(payload.at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'—';
+    return `${headerCard('热门个股排行',`今日强势方向 ${sectors.length} 个 · 榜单时间 ${stamp} · ${e(payload.source||'公开行情')}`,button('更新热门榜','swap','data-hot-refresh'))}<div class="hot-market-grid"><div><h3>今天炒什么板块</h3><div class="table-wrap"><table class="table hot-table" aria-label="今日热点板块"><thead><tr><th>板块</th><th>涨幅</th><th>成交额</th><th>板块龙头</th></tr></thead><tbody>${sectorRows||'<tr><td colspan="4">暂无板块数据</td></tr>'}</tbody></table></div></div><div><h3>热门个股</h3><div class="table-wrap"><table class="table hot-table" aria-label="热门个股排行"><thead><tr><th>排名</th><th>个股</th><th>涨幅</th><th>成交额</th><th>所属板块</th></tr></thead><tbody>${stockRows||'<tr><td colspan="5">暂无个股数据</td></tr>'}</tbody></table></div></div></div><p class="chart-tip">板块龙头来自行情源的板块领涨字段。热门个股按涨幅、成交额和主力净流入综合排序，显示的是当前可核验行情，不代表买入建议。</p>`;
+  }
+
+  function syncHotRanks() {
+    const node=document.querySelector('#hot-market-panel');
+    if(node)node.innerHTML=hotRanksPanel();
   }
 
   const updateMarketList=()=>{const target=document.querySelector('#market-list'); if(target){target.innerHTML=homeLists();Live.queue();}};
@@ -502,8 +518,14 @@ const Terminal=(()=>{
   document.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(!button||button.disabled)return;
-    const {terminal,symbol,marketSort,period,action,delta,code}=button.dataset;
+    const {terminal,symbol,marketSort,period,action,delta,code,hotBoard,hotKind,hotRefresh}=button.dataset;
     if(symbol){openStock(symbol);return;}
+    if(hotRefresh){void Live.refresh(true);return;}
+    if(hotBoard){
+      const item=[...(Live.state.hotRanks?.sectors??[])].find(row=>row.code===hotBoard);
+      if(item)Boards.open(item,hotKind||item.kind||'concept');
+      return;
+    }
     if(button.dataset.panel&&view==='stock') {
       detail.indicators[Number(button.dataset.panelIndex)]=button.dataset.panel;
       const y=window.scrollY;
@@ -584,6 +606,6 @@ const Terminal=(()=>{
       view=from;render();
     }
   }
-  return {market,stock,openStock,syncQuote,afterRender,headerState,start,closedBars,levelsPanel,refreshMarket,scopeChanged,universeRows:getRows,marketAttempted:()=>status.attempted,origin:()=>from==='board'?'themes':from};
+  return {market,stock,openStock,syncQuote,afterRender,headerState,start,closedBars,levelsPanel,refreshMarket,scopeChanged,syncHotRanks,universeRows:getRows,marketAttempted:()=>status.attempted,origin:()=>from==='board'?'themes':from};
 })();
 Terminal.start();

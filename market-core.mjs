@@ -73,6 +73,74 @@ async function sectors() {
   return {...boards,sourceMap,at:new Date().toISOString()};
 }
 
+const mainBoardStock=/^(?:sh60[0135]|sz00[0-3])\d{3}$/;
+async function hotRanks(mainOnly=true) {
+  const source=await cached('sectors-v2',50_000,sectors);
+  const kindMap=new Map([...(source.industry??[]).map(row=>[row.code,'industry']),...(source.concept??[]).map(row=>[row.code,'concept'])]);
+  const boards=[...(source.concept??[]).slice(0,5),...(source.industry??[]).slice(0,5)]
+    .filter(row=>row?.code&&row.name).filter((row,index,list)=>list.findIndex(item=>item.code===row.code)===index);
+  const loaded=await poolMap(boards,4,async board=>{
+    try{return {...board,members:(await activeBoard(board.code,board.name)).members??[]};}
+    catch{return {...board,members:[]};}
+  });
+  const associations=new Map();
+  for(const board of loaded)for(const member of board.members??[]) {
+    if(!stockCode.test(member.symbol)||mainOnly&&!mainBoardStock.test(member.symbol))continue;
+    const list=associations.get(member.symbol)??[];
+    list.push({code:board.code,name:board.name,percent:board.percent,leader:board.leader,leaderCode:board.leaderCode,leaderPercent:board.leaderPercent});
+    associations.set(member.symbol,list);
+  }
+  let flows;
+  try{flows=await fundingRanks('stock',mainOnly);}catch{flows=null;}
+  const flowMap=new Map((flows?.rows??[]).filter(row=>row.symbol).map(row=>[row.symbol,row]));
+  const stocks=[];
+  for(const [symbol,groups] of associations) {
+    const member=loaded.flatMap(board=>board.members??[]).find(row=>row.symbol===symbol);
+    const flow=flowMap.get(symbol);
+    const sortedGroups=[...groups].sort((a,b)=>(b.percent??-Infinity)-(a.percent??-Infinity));
+    const sector=sortedGroups[0];
+    stocks.push({
+      symbol,code:symbol.slice(2),name:member?.name??flow?.name??symbol.slice(2),
+      price:member?.price??flow?.price??null,percent:member?.percent??flow?.percent??null,
+      amount:member?.amount??flow?.amount??null,main:flow?.main??null,
+      sector:sector?.name??null,sectorCode:sector?.code??null,sectorPercent:sector?.percent??null,
+      leader:sector?.leader??null,leaderCode:sector?.leaderCode??null,
+      isLeader:!!sector?.leaderCode&&sector.leaderCode===symbol.slice(2),
+      sectors:sortedGroups.slice(0,3).map(item=>item.name)
+    });
+  }
+  for(const row of flows?.rows??[])if(row.symbol&&(!mainOnly||mainBoardStock.test(row.symbol))&&!stocks.some(item=>item.symbol===row.symbol))
+    stocks.push({symbol:row.symbol,code:row.code,name:row.name,price:row.price,percent:row.percent,amount:row.amount,main:row.main,sector:null,sectorCode:null,sectorPercent:null,leader:null,leaderCode:null,isLeader:false,sectors:[]});
+  const industryRows=new Map((source.industry??[]).map(row=>[row.name,row]));
+  let enrichIndex=0;
+  await Promise.all(Array.from({length:5},async()=>{
+    while(enrichIndex<Math.min(20,stocks.length)) {
+      const row=stocks[enrichIndex++];
+      if(row.sector)continue;
+      try {
+        const profile=await company(row.symbol);
+        const industry=industryRows.get(profile.industry);
+        if(industry) {
+          row.sector=industry.name;row.sectorCode=industry.code;row.sectorPercent=industry.percent;
+          row.leader=industry.leader;row.leaderCode=industry.leaderCode;
+          row.isLeader=row.leaderCode===row.code;row.sectors=[industry.name];
+        } else if(profile.industry) {
+          row.sector=profile.industry;row.sectors=[profile.industry];
+        }
+      } catch { /* Keep the row with its verified quote and flow fields. */ }
+    }
+  }));
+  const score=row=>(Number.isFinite(row.percent)?row.percent:0)*10+(Number.isFinite(row.main)?Math.max(-10,Math.min(10,row.main/1e8)):0)+Math.log10(1+Math.max(0,row.amount??0)/1e7);
+  stocks.forEach(row=>row.hotScore=Math.round(score(row)*100)/100);
+  stocks.sort((a,b)=>(b.hotScore??-Infinity)-(a.hotScore??-Infinity)||(b.percent??-Infinity)-(a.percent??-Infinity)||(b.amount??-Infinity)-(a.amount??-Infinity));
+  const topSectors=boards.sort((a,b)=>(b.percent??-Infinity)-(a.percent??-Infinity)).slice(0,8).map(board=>({
+    code:board.code,name:board.name,kind:kindMap.get(board.code)??'concept',percent:board.percent,amount:board.amount,up:board.up,down:board.down,
+    leader:board.leader,leaderCode:board.leaderCode,leaderPercent:board.leaderPercent,
+    stocks:stocks.filter(row=>row.sectorCode===board.code).sort((a,b)=>(b.percent??-Infinity)-(a.percent??-Infinity)).slice(0,5).map(row=>({symbol:row.symbol,code:row.code,name:row.name,percent:row.percent,price:row.price,isLeader:row.isLeader}))
+  }));
+  return {date:new Date().toISOString().slice(0,10),at:new Date().toISOString(),sectors:topSectors,stocks:stocks.slice(0,20),source:'东方财富板块成分 + 资金排行',partial:loaded.some(row=>!row.members.length)};
+}
+
 async function sinaSectors(kind) {
   const route=kind==='industry'?'newSinaHy.php':'newFLJK.php?param=class';
   const text=await request(`https://vip.stock.finance.sina.com.cn/q/view/${route}`,'gb18030',4900);
@@ -345,6 +413,10 @@ export async function marketRequest(url, {splitListings=false}={}) {
       return reply(200,await cached('universe:'+part,110_000,()=>universe(part)));
     }
     if (url.pathname==='/api/sectors') return reply(200,await cached('sectors-v2',50_000,sectors));
+    if(url.pathname==='/api/hot-ranks') {
+      const mainOnly=url.searchParams.get('scope')!=='all';
+      return reply(200,await cached(`hot-ranks:${mainOnly}`,35_000,()=>hotRanks(mainOnly)));
+    }
     if(url.pathname==='/api/fund-ranks') {
       const kind=url.searchParams.get('kind')||'stock',mainOnly=url.searchParams.get('scope')==='main';
       if(!['stock','industry','concept'].includes(kind))return reply(400,{error:'资金榜类型无效。'});

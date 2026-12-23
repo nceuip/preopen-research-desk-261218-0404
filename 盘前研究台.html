@@ -37,6 +37,8 @@ main{max-width:1680px;margin:0 auto;padding:21px clamp(18px,2.2vw,36px) 26px}.pa
 .distribution{display:flex;gap:2px;height:8px;border-radius:99px;overflow:hidden;background:#f0f2ef;margin:12px 0 10px}.distribution i{display:block;background:#c9645b}.distribution i:nth-child(2){background:#b8c2bb}.distribution i:nth-child(3){background:#5a9b7b}
 .distribution-legend{display:flex;justify-content:space-between;gap:7px}.distribution-legend small,.market-amount small{display:block;font-size:11px;color:var(--muted)}.distribution-legend strong,.market-amount strong{font-size:17px}
 .market-amount{border-top:1px solid var(--line);margin-top:11px;padding-top:9px;display:grid;gap:2px}
+.hot-market-panel{margin-top:13px;overflow:hidden}.hot-market-panel h3{margin:2px 0 8px;color:#3c5948;font-size:13px}.hot-market-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px}.hot-table{min-width:520px}.hot-table th,.hot-table td{font-size:11px}.hot-table td{height:35px}.hot-sector-link,.hot-leader-link{display:grid;text-align:left;gap:1px}.hot-sector-link strong,.hot-leader-link{font-size:11px}.hot-sector-link small{font-size:9px;color:#819088}.hot-sector-name{margin-right:5px;color:#496554}.hot-market-loading{padding:12px;color:var(--muted);font-size:11px}
+@media(max-width:850px){.hot-market-grid{grid-template-columns:minmax(0,1fr)}}
 .board-list{display:grid}.board-list>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid #edf0ed;color:#425c4b;font-size:11px}.board-list>div:last-child{border-bottom:0}.board-list small{font-size:10px}
 .quote-hero{display:grid;grid-template-columns:minmax(210px,.75fr) minmax(0,1.25fr);gap:15px;padding:12px 15px;margin-bottom:13px}
 .quote-identity{display:flex;justify-content:space-between;align-items:start;gap:7px;border-right:1px solid var(--line);padding-right:12px}.quote-identity>.button{margin-top:16px}
@@ -2121,7 +2123,7 @@ const Live=(()=>{
   }
   const connected=publicPage?!!endpoint:!!staticSample||/^https?:$/.test(location.protocol);
   const ticks=new Map(),universe=new Map(),context=new Map(),contextJobs=new Map();
-  const state={last:null,error:false,fetching:false,sectors:null,sectorChecked:0};
+  const state={last:null,error:false,fetching:false,sectors:null,sectorChecked:0,hotRanks:null,hotChecked:0};
   let queued=false;
   const fmt=(value,digits=2)=>Number.isFinite(value)?value.toLocaleString('zh-CN',{minimumFractionDigits:digits,maximumFractionDigits:digits}):'—';
   const change=value=>Number.isFinite(value)?`${value>0?'+':''}${fmt(value)}%`:'—';
@@ -2150,7 +2152,7 @@ const Live=(()=>{
         if(path==='universe')retryDirectAt=Date.now()+60_000;
       }
     }
-    if(!publicPage&&builtIn&&['sectors','fund-ranks','board','fund-flow','auction','context','security-search'].includes(path)){
+    if(!publicPage&&builtIn&&['sectors','hot-ranks','fund-ranks','board','fund-flow','auction','context','security-search'].includes(path)){
       const cloud=document.querySelector('meta[name="desk-cloud"]').content;
       try{
         const value=await MarketCheck.readAt(cloud,path,params,limit);
@@ -2386,6 +2388,13 @@ const Live=(()=>{
     if(manual||Date.now()-state.sectorChecked>(state.sectors?.concept?.length&&state.sectors?.industry?.length?52_000:4500)) {
       state.sectorChecked=Date.now();
       requests.push(api('sectors',{},20000).then(value=>{state.sectors=value;paintContext();if(view==='themes')Boards.syncCards();}));
+    }
+    if(view==='market'&&(manual||Date.now()-state.hotChecked>35_000||!state.hotRanks)) {
+      state.hotChecked=Date.now();
+      requests.push(api('hot-ranks',{scope:data.mainBoardOnly?'main':'all'},25_000).then(value=>{
+        state.hotRanks=value;
+        if(view==='market')Terminal.syncHotRanks();
+      }));
     }
     const contextTask=async()=>{
       let index=0;
@@ -4096,7 +4105,23 @@ const Terminal=(()=>{
       <aside class="side-stack"><section class="card data-panel"><h2>涨跌分布</h2><div class="distribution"><i style="width:${metrics.n?metrics.up/metrics.n*100:0}%"></i><i style="width:${metrics.n?metrics.flat/metrics.n*100:0}%"></i><i style="width:${metrics.n?metrics.down/metrics.n*100:0}%"></i></div><div class="distribution-legend">${labeled('上涨',int(metrics.up),'pos')}${labeled('平盘',int(metrics.flat))}${labeled('下跌',int(metrics.down),'neg')}</div><div class="market-amount"><small>已覆盖股票成交额</small><strong class="num">${metrics.n?cash(metrics.amount):'—'}</strong></div></section>
       <section class="card data-panel"><h2>板块概览</h2><p>按沪深全市场分板统计</p><div class="board-list">${['沪市主板','深市主板','创业板','科创板'].map(board=>{const s=stats((status.universe?.rows??[]).filter(row=>row.board===board));return `<div><span>${board}</span><b class="num">${s.rate===null?'—':pct(s.rate,0)}</b><small>${s.n?`${int(s.n)} 只 · 上涨占比`:'等待行情'}</small></div>`;}).join('')}</div><button class="button-text" data-view="themes">竞价题材 ${icon('arrow')}</button></section>
       ${!onServer&&!publicPage?'<section class="card data-panel"><h2>行情连接</h2><p>启动本机行情版即可刷新真实行情。离线版可打开盘前总览，使用演示股查看 K 线。</p><button class="button-text" data-view="overview">查看演示盘前名单</button></section>':''}</aside></div>
+      <section class="card hot-market-panel" id="hot-market-panel">${hotRanksPanel()}</section>
       <footer class="footer"><span>${e(status.error||'可见证券和指数约每 12 秒轮询，批量行情约每两分钟更新。报价时间由行情源提供。')}</span><span>${openLink(sources.sina,'新浪行情')}　${openLink(sources.qq,'腾讯行情')}</span></footer>`;
+  }
+
+  function hotRanksPanel() {
+    const payload=Live.state.hotRanks;
+    if(!payload)return `${headerCard('热门个股排行','正在读取今天的热点板块、热门个股和所属板块龙头。')}<p class="hot-market-loading">等待实时榜单…</p>`;
+    const sectors=payload.sectors??[],stocks=payload.stocks??[];
+    const sectorRows=sectors.slice(0,6).map(row=>`<tr><td><button class="button-text hot-sector-link" data-hot-board="${e(row.code)}" data-hot-kind="${e(row.kind||'concept')}"><strong>${e(row.name)}</strong><small class="mono">${e(row.code)}</small></button></td><td class="num ${direction(row.percent)}">${pctPoint(row.percent)}</td><td class="num">${cash(row.amount)}</td><td><button class="button-text hot-leader-link" data-symbol="${e(row.leaderCode?Live.symbol(row.leaderCode):'')}">${e(row.leader||'—')}</button>${Number.isFinite(row.leaderPercent)?` <small class="${direction(row.leaderPercent)}">${pctPoint(row.leaderPercent)}</small>`:''}</td></tr>`).join('');
+    const stockRows=stocks.slice(0,10).map((row,index)=>`<tr><td class="num">${index+1}</td><td><button class="ticker" data-symbol="${e(row.symbol)}"><strong>${e(row.name)}</strong><small class="mono">${e(row.code)}</small></button></td><td class="num ${direction(row.percent)}">${pctPoint(row.percent)}</td><td class="num">${cash(row.amount)}</td><td><span class="hot-sector-name">${e(row.sector||'多板块')}</span>${row.isLeader?'<span class="tag priority">板块龙头</span>':''}</td></tr>`).join('');
+    const stamp=payload.at?new Date(payload.at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'—';
+    return `${headerCard('热门个股排行',`今日强势方向 ${sectors.length} 个 · 榜单时间 ${stamp} · ${e(payload.source||'公开行情')}`,button('更新热门榜','swap','data-hot-refresh'))}<div class="hot-market-grid"><div><h3>今天炒什么板块</h3><div class="table-wrap"><table class="table hot-table" aria-label="今日热点板块"><thead><tr><th>板块</th><th>涨幅</th><th>成交额</th><th>板块龙头</th></tr></thead><tbody>${sectorRows||'<tr><td colspan="4">暂无板块数据</td></tr>'}</tbody></table></div></div><div><h3>热门个股</h3><div class="table-wrap"><table class="table hot-table" aria-label="热门个股排行"><thead><tr><th>排名</th><th>个股</th><th>涨幅</th><th>成交额</th><th>所属板块</th></tr></thead><tbody>${stockRows||'<tr><td colspan="5">暂无个股数据</td></tr>'}</tbody></table></div></div></div><p class="chart-tip">板块龙头来自行情源的板块领涨字段。热门个股按涨幅、成交额和主力净流入综合排序，显示的是当前可核验行情，不代表买入建议。</p>`;
+  }
+
+  function syncHotRanks() {
+    const node=document.querySelector('#hot-market-panel');
+    if(node)node.innerHTML=hotRanksPanel();
   }
 
   const updateMarketList=()=>{const target=document.querySelector('#market-list'); if(target){target.innerHTML=homeLists();Live.queue();}};
@@ -4529,8 +4554,14 @@ const Terminal=(()=>{
   document.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(!button||button.disabled)return;
-    const {terminal,symbol,marketSort,period,action,delta,code}=button.dataset;
+    const {terminal,symbol,marketSort,period,action,delta,code,hotBoard,hotKind,hotRefresh}=button.dataset;
     if(symbol){openStock(symbol);return;}
+    if(hotRefresh){void Live.refresh(true);return;}
+    if(hotBoard){
+      const item=[...(Live.state.hotRanks?.sectors??[])].find(row=>row.code===hotBoard);
+      if(item)Boards.open(item,hotKind||item.kind||'concept');
+      return;
+    }
     if(button.dataset.panel&&view==='stock') {
       detail.indicators[Number(button.dataset.panelIndex)]=button.dataset.panel;
       const y=window.scrollY;
@@ -4611,7 +4642,7 @@ const Terminal=(()=>{
       view=from;render();
     }
   }
-  return {market,stock,openStock,syncQuote,afterRender,headerState,start,closedBars,levelsPanel,refreshMarket,scopeChanged,universeRows:getRows,marketAttempted:()=>status.attempted,origin:()=>from==='board'?'themes':from};
+  return {market,stock,openStock,syncQuote,afterRender,headerState,start,closedBars,levelsPanel,refreshMarket,scopeChanged,syncHotRanks,universeRows:getRows,marketAttempted:()=>status.attempted,origin:()=>from==='board'?'themes':from};
 })();
 Terminal.start();
 

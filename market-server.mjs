@@ -27,7 +27,7 @@ const sharedFeed=publicMode?null:configuredFeed('RESEARCH_SHARED_API');
 const sampleFeed = publicMode&&process.argv.includes('--demo')&&!dataService?(await import('./public-feed.mjs')).sampleFeed:null;
 // Enable the existing quote adapters on a hosted server when they may serve its audience.
 const directFeed = publicMode&&!dataService&&!sampleFeed&&process.env.RESEARCH_PUBLIC_SOURCE==='local';
-const publicRoutes = new Set(['indices','universe','sectors','board','auction','quotes','context','quote','bars','fund-flow','fund-ranks','security-search']);
+const publicRoutes = new Set(['indices','universe','sectors','hot-ranks','board','auction','quotes','context','quote','bars','fund-flow','fund-ranks','security-search']);
 for(const hostname of [publicMode?process.env.RENDER_EXTERNAL_HOSTNAME:'',...(process.env.RESEARCH_HOSTS??'').split(',')]) {
   if(hostname?.trim())allowedHosts.add(hostname.trim().toLowerCase());
 }
