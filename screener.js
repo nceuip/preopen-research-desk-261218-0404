@@ -1,5 +1,5 @@
 const Screener=(()=>{
-  const state={tab:'auction',category:'强势',conditions:new Set(),requireAll:true,range:60,lookback:3,liveBar:false,busy:false,done:0,total:0,usable:0,goldCoverage:0,startCoverage:0,page:0,results:[],source:'',asOf:'',lastRun:0};
+  const state={tab:'auction',category:'强势',conditions:new Set(),requireAll:true,range:60,lookback:3,liveBar:false,busy:false,done:0,total:0,usable:0,goldCoverage:0,startCoverage:0,page:0,signalOrder:'desc',results:[],source:'',asOf:'',lastRun:0};
   const names={auction:'集合竞价',fresh:'新信号榜',technical:'技术选股',patterns:'形态选股',formula:'通达信公式'};
   const positive=Patterns.indicators.filter(([name])=>!/(死叉|顶背离|顶分型|离开超买)/.test(name));
   const groups=Patterns.categories.filter(name=>name!=='弱势');
@@ -19,7 +19,14 @@ const Screener=(()=>{
       const matching=(keys.length?keys:eligible.map(([name])=>name)).filter(name=>row.matches.has(name));
       return {...row,matching};
     }).filter(row=>row.matching.length&&(!keys.length||!state.requireAll||row.matching.length===keys.length))
-      .sort((a,b)=>b.matching.length-a.matching.length||b.amount-a.amount);
+      .sort((a,b)=>{
+        const left=a.matching.map(name=>a.matches.get(name)).filter(Boolean).sort().at(-1)??'';
+        const right=b.matching.map(name=>b.matches.get(name)).filter(Boolean).sort().at(-1)??'';
+        if(!left)return right?1:0;
+        if(!right)return -1;
+        const byDate=state.signalOrder==='desc'?right.localeCompare(left):left.localeCompare(right);
+        return byDate||b.matching.length-a.matching.length||(b.amount??0)-(a.amount??0)||a.code.localeCompare(b.code);
+      });
   }
   function freshResults() {
     const day=state.results.map(row=>row.latestDay||'').sort().at(-1);
@@ -35,7 +42,7 @@ const Screener=(()=>{
     const rows=filterRows();
     state.page=Math.min(state.page,Math.max(0,Math.ceil(rows.length/12)-1));
     if(!rows.length)return empty(state.busy?'正在计算信号':'暂无符合条件的股票',state.busy?'结果会随扫描进度更新。':state.lastRun?'可以调整条件、回看根数或扩大扫描范围。':'等待行情后开始扫描。');
-    return `<div class="table-wrap"><table class="table screen-table workflow-table" aria-label="技术与形态匹配股票"><thead><tr><th>股票</th><th>市场</th><th class="align-right">最新价</th><th class="align-right">涨跌幅</th><th>匹配条件</th><th>最近信号</th></tr></thead><tbody>${rows.slice(state.page*12,state.page*12+12).map(row=>{
+    return `<div class="table-wrap"><table class="table screen-table workflow-table" aria-label="技术与形态匹配股票"><thead><tr><th>股票</th><th>市场</th><th class="align-right">最新价</th><th class="align-right">涨跌幅</th><th>匹配条件</th><th aria-sort="${state.signalOrder==='desc'?'descending':'ascending'}"><button class="button-text screen-signal-order" data-screen-order title="切换最近信号时间顺序" aria-label="最近信号时间${state.signalOrder==='desc'?'从新到旧':'从旧到新'}，点击切换顺序">最近信号 ${state.signalOrder==='desc'?'↓':'↑'}</button></th></tr></thead><tbody>${rows.slice(state.page*12,state.page*12+12).map(row=>{
       const date=row.matching.map(name=>row.matches.get(name)).sort().at(-1);
       return `<tr><td><button class="ticker" data-symbol="${e(row.symbol)}"><strong>${e(row.name)}</strong><small class="mono">${e(row.code)}</small></button></td><td>${e(row.board||row.theme||'—')}</td>${Live.cells(row.symbol)}<td><div class="signal-tags">${row.matching.map(name=>`<span title="${e(row.matches.get(name))}">${name}</span>`).join('')}</div></td><td class="num">${e(date)}</td></tr>`;
     }).join('')}</tbody></table></div><div class="table-foot"><span>共 ${rows.length} 只 · ${state.source||'等待行情'}</span>${pager(state.page,Math.max(1,Math.ceil(rows.length/12)),'screen-page')}</div>`;
@@ -136,6 +143,7 @@ const Screener=(()=>{
     }
     if(control.hasAttribute('data-screen-run'))void run(true);
     if(control.hasAttribute('data-screen-clear')){state.conditions.clear();state.page=0;render();}
+    if(control.hasAttribute('data-screen-order')){state.signalOrder=state.signalOrder==='desc'?'asc':'desc';state.page=0;render();}
     if(control.dataset.shapeGroup){state.category=control.dataset.shapeGroup;state.conditions.clear();state.page=0;render();}
     if(control.dataset.condition) {
       const choice=control.dataset.condition;
