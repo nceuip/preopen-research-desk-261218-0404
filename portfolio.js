@@ -397,5 +397,5 @@ const Portfolio=(()=>{
     state.historyKey='';
     state.history=[];
   }
-  return {page,mount,revalue,summarize,valuation,chartData,commissionRate,commissionForAmount,saveCommissionRate,estimateFees,feeDetails,reload};
+  return {page,mount,revalue,summarize,valuation,chartData,commissionRate,commissionForAmount,saveCommissionRate,estimateFees,exitPrice,feeDetails,reload};
 })();

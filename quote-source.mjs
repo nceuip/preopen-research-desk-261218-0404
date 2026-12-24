@@ -30,6 +30,22 @@ function quoteFields(values,symbol) {
     time:time.length>=14?`${time.slice(8,10)}:${time.slice(10,12)}:${time.slice(12,14)}`:''};
 }
 
+function flowParams(secid,period) {
+  return new URLSearchParams({secid,klt:period==='minute'?'1':'101',lmt:'241',
+    fields1:'f1,f2,f3,f7',fields2:'f51,f52,f53,f54,f55,f56'});
+}
+function parseFlow(payload,period,secid) {
+  if(payload?.code && String(payload.code)!==secid.split('.')[1])throw Error('资金代码不匹配');
+  const rows=[];
+  for(const row of payload?.klines??[]){
+    const [time,...fields]=row.split(',');
+    const [main,small,medium,large,extraLarge]=fields.map(numeric);
+    if(/^\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?$/.test(time)&&main!==null)rows.push({time,main,small,medium,large,extraLarge,visible:null,dark:null});
+  }
+  if(!rows.length)throw Error('行情源暂未返回该证券或板块的资金走势。');
+  return {name:payload.name,rows,period,source:'东方财富资金流',at:new Date().toISOString()};
+}
+
 async function quotes(symbols) {
   const content = await request(`https://qt.gtimg.cn/q=${symbols.join(',')}`,'gb18030',4500);
   const list = [...content.matchAll(/v_([a-z]{2}\d{6})="([^"\r\n]+)"/g)]
@@ -129,4 +145,4 @@ function equalWeightSeries(series) {
   return {bars:result,source:'当前成分股等权重建',sample:series.length};
 }
 
-export {equalWeightSeries,indices,stockCode,validSymbol,numeric,request,quotes,poolMap,exchangeBoard,barFrom,parseBars,tencentBars,timeline};
+export {equalWeightSeries,indices,stockCode,validSymbol,numeric,request,quotes,poolMap,exchangeBoard,barFrom,parseBars,tencentBars,timeline,flowParams,parseFlow};

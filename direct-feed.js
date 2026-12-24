@@ -42,6 +42,12 @@ async function listings() {
   return {rows,source:'腾讯行情',pages:rows.length,totalPages:tickers.length,providerCount:tickers.length,at:new Date().toISOString()};
 }
 async function read(path,params) {
+  if(path==='fund-flow'&&params.period==='minute'&&stockCode.test(params.symbol)){
+    const secid=(params.symbol.startsWith('sh')?'1.':'0.')+params.symbol.slice(2);
+    const query=flowParams(secid,'minute');
+    const raw=await request('https://push2.eastmoney.com/api/qt/stock/fflow/kline/get?'+query,'utf-8',3500);
+    return parseFlow(JSON.parse(raw).data,'minute',secid);
+  }
   if(path==='universe')return listings();
   if(path==='bars'){
     const {symbol,period='day'}=params;

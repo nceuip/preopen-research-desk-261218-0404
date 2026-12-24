@@ -1,6 +1,7 @@
 const Screener=(()=>{
   const state={tab:'auction',category:'强势',conditions:new Set(),requireAll:true,range:60,lookback:3,liveBar:false,busy:false,done:0,total:0,usable:0,goldCoverage:0,startCoverage:0,page:0,signalOrder:'desc',results:[],source:'',asOf:'',lastRun:0};
-  const names={auction:'集合竞价',fresh:'新信号榜',technical:'技术选股',patterns:'形态选股',formula:'通达信公式'};
+  if(location.hash==='#today')state.tab='today';
+  const names={auction:'集合竞价',today:'今日可买',fresh:'新信号榜',technical:'技术选股',patterns:'形态选股',formula:'通达信公式'};
   const positive=Patterns.indicators.filter(([name])=>!/(死叉|顶背离|顶分型|离开超买)/.test(name));
   const groups=Patterns.categories.filter(name=>name!=='弱势');
   const shapes=Patterns.shapes.filter(([name])=>!['十字星','揉搓线'].includes(name));
@@ -8,7 +9,7 @@ const Screener=(()=>{
   const firstSeen=new Map();
   let scannedScope=null;
   const isOpen=()=>view==='strategy'&&state.tab!=='auction';
-  const scanMode=tab=>tab==='formula'||tab==='fresh'?tab:'patterns';
+  const scanMode=tab=>['technical','patterns'].includes(tab)?'patterns':tab;
   function tabs() {
     return `<div class="strategy-tabs segments" aria-label="策略类型">${Object.entries(names).map(([key,label])=>`<button class="segment ${state.tab===key?'active':''}" type="button" data-screen-tab="${key}" aria-pressed="${state.tab===key}">${label}</button>`).join('')}</div>`;
   }
@@ -48,6 +49,7 @@ const Screener=(()=>{
     }).join('')}</tbody></table></div><div class="table-foot"><span>共 ${rows.length} 只 · ${state.source||'等待行情'}</span>${pager(state.page,Math.max(1,Math.ceil(rows.length/12)),'screen-page')}</div>`;
   }
   function content() {
+    if(state.tab==='today')return TodayBuy.content();
     const range=`<label class="field">扫描股票池<select id="screen-range" ${state.busy?'disabled':''}>${[30,60,120].map(size=>`<option value="${size}" ${size===state.range?'selected':''}>成交额前 ${size} 只</option>`).join('')}</select></label>`;
     if(state.tab==='fresh')return `<section class="card data-panel">${headerCard('日 K 新信号',`最近一次扫描 ${state.asOf||'等待行情'}`,button(state.busy?`扫描 ${state.done} / ${state.total}`:'立即扫描','play','data-screen-run'+(state.busy?' disabled':''),'primary'))}<div class="fields screen-options">${range}</div><p>打开本榜时自动轮询，按本页首次发现时间排序。底分型从右侧 K 线满足条件时计入，盘中条件可能回撤。</p><div id="screen-results">${results()}</div></section>`;
     const definitions=state.tab==='formula'?TdxSignals.definitions.map(([name,description])=>[name,'',description]):state.tab==='technical'?positive.map(([name,description])=>[name,'',description]):shapes.filter(([,category])=>category===state.category);
@@ -61,6 +63,7 @@ const Screener=(()=>{
       <section class="card screen-results">${headerCard('筛选结果',`${state.busy?`扫描 ${state.done} / ${state.total} 只`:state.lastRun?`已计算 ${state.usable} / ${state.total} 只 · ${state.asOf}`:'等待首次扫描'}${state.liveBar?' · 盘中预警，可变化':' · 已收日 K 确认'}`)}${state.tab==='formula'&&state.total?`<p class="side-note" id="formula-coverage">可判定 · 捞金 ${state.goldCoverage} / ${state.total} · 起涨点 ${state.startCoverage} / ${state.total}</p>`:''}<div id="screen-results">${results()}</div></section></div>`;
   }
   async function run(manual=false) {
+    if(state.tab==='today')return TodayBuy.run(manual);
     if(state.busy)return;
     const scope=data.mainBoardOnly,tab=state.tab,fresh=tab==='fresh',formula=tab==='formula';
     const activeScan=()=>scope===data.mainBoardOnly&&scanMode(tab)===scanMode(state.tab);
@@ -127,6 +130,7 @@ const Screener=(()=>{
     if(isOpen())render();
   }
   function maybeRun() {
+    if(state.tab==='today')return TodayBuy.maybeRun();
     if(!isOpen()||state.busy||state.lastRun&&Date.now()-state.lastRun<(state.tab==='fresh'?20_000:state.liveBar?60_000:300_000))return;
     if(Terminal.universeRows().length||!Live.connected||Terminal.marketAttempted())setTimeout(()=>{if(isOpen())void run();},0);
   }
@@ -135,7 +139,8 @@ const Screener=(()=>{
     if(!control||control.disabled)return;
     if(control.dataset.screenTab&&view==='strategy') {
       if(state.tab!==control.dataset.screenTab){
-        const freshChange=[state.tab,control.dataset.screenTab].some(tab=>tab==='fresh'||tab==='formula');
+        const freshChange=scanMode(state.tab)!==scanMode(control.dataset.screenTab);
+        if(state.tab==='today')TodayBuy.reset();
         state.tab=control.dataset.screenTab;state.conditions.clear();state.page=0;
         if(freshChange){state.lastRun=0;state.results=[];}
         render();
@@ -163,7 +168,7 @@ const Screener=(()=>{
     if(control.id==='screen-lookback'){state.lookback=Number(control.value);void run();}
     if(control.id==='screen-range'){state.range=Number(control.value);void run();}
   });
-  function scopeChanged(){state.results=[];state.lastRun=0;state.page=0;if(isOpen())render();}
+  function scopeChanged(){TodayBuy.reset();state.results=[];state.lastRun=0;state.page=0;if(isOpen())render();}
   const searchMatches=(bars,lookback)=>[...Patterns.recentMatches(bars,Technical.analyze(bars),lookback)]
     .filter(([name])=>searchRules.has(name)).sort((a,b)=>b[1].localeCompare(a[1])||a[0].localeCompare(b[0],'zh-CN'));
   return {state,tabs,content,isOpen,run,maybeRun,scopeChanged,searchMatches};

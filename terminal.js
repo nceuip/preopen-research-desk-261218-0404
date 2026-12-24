@@ -503,7 +503,7 @@ const Terminal=(()=>{
       const quote=detail.quote;
       return {label:detail.item.demo?'演示数据':quote?'行情数据':'等待行情',live:!!quote,time:quote?.date?`${quote.date} ${quote.time}`:''};
     }
-    if(Screener.isOpen()) {
+    if(Screener.isOpen()&&Screener.state.tab!=='today') {
       const scanState=Screener.state;
       const real=scanState.source==='公开行情日K';
       return {label:real?'行情筛选':scanState.source?'演示数据':'等待扫描',live:real,time:scanState.asOf};
@@ -606,6 +606,6 @@ const Terminal=(()=>{
       view=from;render();
     }
   }
-  return {market,stock,openStock,syncQuote,afterRender,headerState,start,closedBars,levelsPanel,refreshMarket,scopeChanged,syncHotRanks,universeRows:getRows,marketAttempted:()=>status.attempted,origin:()=>from==='board'?'themes':from};
+  return {market,stock,openStock,syncQuote,afterRender,headerState,start,closedBars,levelsPanel,refreshMarket,scopeChanged,syncHotRanks,universeRows:getRows,marketSnapshot:()=>status.universe,marketAttempted:()=>status.attempted,origin:()=>from==='board'?'themes':from};
 })();
 Terminal.start();

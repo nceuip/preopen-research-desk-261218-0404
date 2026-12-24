@@ -51,7 +51,7 @@ if(publicPage){
   data.mode='real';
   data.saved.real=Object.fromEntries(Object.entries(data.saved.real).filter(([,stock])=>!/^行情样本\s*\d+/.test(stock.name)));
 }
-let view = 'market';
+let view = location.hash==='#today'?'strategy':'market';
 let filter = {tier:'all',theme:'',query:'',page:0};
 let reviewPage=0;
 let result=null;
@@ -222,7 +222,7 @@ const fields = [
 ];
 const strategyDescriptions={exit:'兼顾竞价和退出反馈',hot:'提高题材和总分阈值',volume:'提高竞价放量阈值'};
 function strategy() {
-  const heading=title('策略选股','选择集合竞价、技术指标或 K 线形态。',button('查个股匹配','search','data-stock-search'));
+  const heading=title('策略选股','从盘前竞价到尾盘，按交易时段或技术条件筛选。',button('查个股匹配','search','data-stock-search'));
   if(Screener.state.tab!=='auction')return `${heading}${Screener.tabs()}${Screener.content()}`;
   return `${heading}${Screener.tabs()}${Auction.panel(true)}`;
 }

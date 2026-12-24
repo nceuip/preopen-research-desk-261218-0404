@@ -1,4 +1,4 @@
-import {indices,stockCode,validSymbol,numeric,request,quotes,poolMap,exchangeBoard,barFrom,parseBars,tencentBars,timeline,equalWeightSeries} from './quote-source.mjs';
+import {indices,stockCode,validSymbol,numeric,request,quotes,poolMap,exchangeBoard,barFrom,parseBars,tencentBars,timeline,equalWeightSeries,flowParams,parseFlow} from './quote-source.mjs';
 const sina = 'https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.';
 const cache = new Map();
 const pending = new Map();
@@ -338,18 +338,24 @@ async function bars(symbol,period) {
 }
 
 async function fundingSeries(secid,period) {
-  const query=new URLSearchParams({secid,klt:period==='minute'?'1':'101',lmt:'241',
-    fields1:'f1,f2,f3,f7',fields2:'f51,f52,f53,f54,f55,f56'});
+  const query=flowParams(secid,period);
   const payload=period==='minute'?await eastQuote('stock/fflow/kline/get',query):
     JSON.parse(await request(`https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?${query}`,'utf-8',6800)).data;
+  return parseFlow(payload,period,secid);
+}
+async function sinaMinuteFlow(symbol) {
+  const query=new URLSearchParams({daima:symbol,page:'1',num:'30'});
+  const url='https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssx_ggzj_fszs?'+query;
+  const [,series]=JSON.parse(await request(url,'utf-8',5500));
   const rows=[];
-  for(const row of payload?.klines??[]){
-    const [time,...fields]=row.split(',');
-    const [main,small,medium,large,extraLarge]=fields.map(numeric);
-    if(/^\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?$/.test(time)&&main!==null)rows.push({time,main,small,medium,large,extraLarge,visible:null,dark:null});
+  for(const entry of series??[]) {
+    const time=entry.opendate+' '+String(entry.ticktime).slice(0,5);
+    const net=numeric(entry.netamount);
+    if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(time)&&net!==null)rows.push({time,net});
   }
-  if(!rows.length)throw Error('行情源暂未返回该证券或板块的资金走势。');
-  return {name:payload.name,rows,period,source:'东方财富资金流',at:new Date().toISOString()};
+  if(!rows.length)throw Error('暂无分钟资金净额。');
+  rows.sort((a,b)=>a.time.localeCompare(b.time));
+  return {rows,metric:'net',period:'minute',source:'新浪财经资金净额',at:new Date().toISOString()};
 }
 async function sinaNetFlow(kind,mainOnly) {
   const stock=kind==='stock';
@@ -427,6 +433,10 @@ export async function marketRequest(url, {splitListings=false}={}) {
       const period=url.searchParams.get('period')||'minute';
       if(!['minute','day'].includes(period)||!(symbol&&stockCode.test(symbol)||code&&/^BK\d{4,5}$/.test(code)))return reply(400,{error:'请选择沪深股票或东方财富板块。'});
       const secid=symbol&&stockCode.test(symbol)?`${symbol.startsWith('sh')?'1':'0'}.${symbol.slice(2)}`:`90.${code}`;
+      if(period==='minute'&&stockCode.test(symbol)&&url.searchParams.get('fallback')==='net') {
+        const totals=await cached('sina-minute:'+symbol,25000,()=>sinaMinuteFlow(symbol)).catch(()=>null);
+        if(totals&&!totals.stale)return reply(200,totals);
+      }
       return reply(200,await cached(`funding:${secid}:${period}`,period==='minute'?25_000:75_000,()=>fundingSeries(secid,period)));
     }
     if(url.pathname==='/api/board') {

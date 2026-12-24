@@ -39,7 +39,8 @@ const Live=(()=>{
   let retryDirectAt=0;
   async function api(path,params={},limit=path==='auction'||path==='board'?32_000:15_000) {
     if(!connected)throw Error('离线预览');
-    if(builtIn&&Date.now()>=retryDirectAt&&['indices','quote','quotes','universe','bars'].includes(path)) {
+    const directFlow=path==='fund-flow'&&params.period==='minute'&&mainSymbol.test(params.symbol);
+    if(builtIn&&(directFlow||Date.now()>=retryDirectAt&&['indices','quote','quotes','universe','bars'].includes(path))) {
       try {
         const payload=await DirectFeed.read(path,params);
         if(path==='universe')void DirectFeed.updateDirectory(()=>serverApi(path,params,limit)).catch(()=>{});
