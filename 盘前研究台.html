@@ -121,6 +121,7 @@ body:has(.desk-sync[data-state="error"]) .sync-panel [role="status"]{color:#ab45
 .auction-hero{min-height:174px;background:linear-gradient(112deg,#a21e31,#bc3046 71%,#99303c);color:#fff4f1}.auction-hero.market-soft,.auction-hero.market-unknown{background:linear-gradient(112deg,#4d3e4a,#715461)}.auction-hero::after{background:radial-gradient(ellipse at center,#f38c8877,transparent 68%)}.auction-hero .hero-caption,.auction-hero .hero-caption svg,.auction-hero .hero-kpis dt{color:#ffe0df}.auction-hero .hero-figure span{border-color:#fac5c48c;color:#fff2f1;font-size:11px}.auction-hero .hero-kpis{border-color:#faced15c}.auction-boards{display:flex;flex-direction:column;justify-content:center;gap:9px}.auction-boards>div{display:grid;grid-template-columns:65px 1fr 35px;align-items:center;gap:8px;font-size:11px}.auction-bar{height:6px;border-radius:20px;background:#fff2f047;overflow:hidden}.auction-bar i{display:block;height:100%;border-radius:inherit;background:#ffb3ae}.auction-controls{grid-template-columns:repeat(4,minmax(0,1fr)) auto auto;align-items:end}.auction-controls .button{min-height:34px}.mini-check{display:flex;gap:4px;align-items:center;white-space:nowrap;font-size:11px;padding:0 3px 7px}.mini-check input{accent-color:var(--accent)}.auction-filter{margin:9px 0}.auction-table{min-width:780px}.auction-note{padding-top:7px}.auction-table .ticker strong{color:#3e3234}
 .board-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.board-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.market-board-card{display:flex;width:100%;flex-direction:column;gap:5px;text-align:left;padding:10px 12px;background:linear-gradient(120deg,#fff,#fbfafa);border:1px solid #eae6e5;cursor:pointer;border-radius:11px}.market-board-card:hover{border-color:#da929d;background:#fff6f6}.market-board-card.pos{border-top:2px solid #e3878e;background:linear-gradient(120deg,#fff,#fff8f8)}.market-board-card.neg{border-top:2px solid #87b8a4}.board-card-head{display:flex;align-items:center;justify-content:space-between;width:100%;color:#43353b}.board-card-head svg{width:13px;height:13px;stroke:#908184}.market-board-card>b{font-size:19px;line-height:1.15}.board-card-meta{font-size:11px;color:#74666b}.board-breadth{height:4px;width:100%;border-radius:10px;background:#eff1ef;margin-top:3px;overflow:hidden}.board-breadth i{height:100%;display:block;background:#d07982;border-radius:inherit}.board-page{margin-top:7px}.board-workspace{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:11px;align-items:start}.board-return{margin-bottom:5px}.board-workspace .chart-card canvas,.portfolio-content canvas{display:block;width:100%;cursor:crosshair}.board-sort{margin:0 13px 8px;width:fit-content}.board-members{min-width:0}.board-members td{height:46px}.board-tags{min-width:86px}.board-tags span{margin:1px 3px 1px 0;white-space:normal}.book-price{background:none;border:0;padding:3px 7px;border-radius:4px;text-decoration:underline;text-underline-offset:2px;font-weight:700;font-size:11px}.book-price:hover{background:#f9e6e9;color:var(--accent)}
 .portfolio-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}.portfolio-kpis .kpi{grid-template-columns:32px minmax(0,1fr)}.portfolio-kpis .kpi-icon{color:#a33141;background:#fae9ec}.portfolio-tabs{margin-bottom:10px;width:fit-content}.portfolio-tabs .segment{font-size:12px;padding:5px 10px}.portfolio-table{min-width:700px}.value-sub{display:block;color:#718078;font-size:10px}.portfolio-content .chart-tip{padding:1px 0 7px}
+.portfolio-positions{min-width:880px}.portfolio-positions th,.portfolio-positions [data-position-recovery],.portfolio-positions [data-position-days]{white-space:nowrap}
 @media(max-width:1100px){.auction-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.board-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.board-workspace{grid-template-columns:1fr}}
 @media(max-width:920px){.nav-btn .nav-current-label{display:none}.board-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:540px){.auction-controls,.board-cards,.portfolio-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.auction-boards{padding:4px 0}.auction-hero .hero-figure span{font-size:9px}.board-controls{gap:5px}.market-board-card{padding:8px}.portfolio-kpis .kpi strong{font-size:15px}}
@@ -3077,6 +3078,40 @@ const Portfolio=(()=>{
     }
     return {commission:row.commission??0,stampDuty:row.stampDuty??0,transferFee:row.transferFee??0,otherFee:row.otherFee??0,fee:row.fee,estimated:row.feeMode==='huaxin',adjusted:false};
   }
+  function exitPrice(stock,date,rate,digits) {
+    const basis=cents(stock.cost);
+    if(!Number.isSafeInteger(basis)||basis<=0)return null;
+    const scale=10**digits;
+    const row={symbol:stock.symbol,shares:stock.shares,side:'sell',time:date,price:0};
+    let grossNeeded=basis;
+    let ticks=0;
+    while(Number.isSafeInteger(grossNeeded)) {
+      // 成交额四舍五入到分，因此从目标金额减半分后向上取到最小报价单位。
+      ticks=Math.max(ticks+1,Math.ceil((grossNeeded-.5)*scale/(100*stock.shares)));
+      if(!Number.isSafeInteger(ticks))return null;
+      row.price=ticks/scale;
+      const gross=amountCents(row.price,stock.shares);
+      const fees=estimateFees(row,rate);
+      if(!fees||!Number.isSafeInteger(gross))return null;
+      grossNeeded=basis+cents(fees.fee);
+      if(gross>=grossNeeded)return row.price;
+    }
+    return null;
+  }
+  function recoveryMarkup(stock,date,rate) {
+    if(stock.cost<=0)return '<strong>0.00%</strong><small class="value-sub">已回本</small>';
+    const digits=/^(sh5|sz1)/.test(stock.symbol)?3:2;
+    const target=exitPrice(stock,date,rate,digits);
+    if(target===null)return '—';
+    const move=stock.price>0?Math.max(0,(target-stock.price)/stock.price*100):null;
+    const label=move===null?'—':move===0?'0.00%':move<.01?'<0.01%':Live.change(move);
+    return `<strong>${e(label)}</strong><small class="value-sub">${move===0?'已回本 · ':''}回本价 ${Live.fmt(target,digits)} 元</small>`;
+  }
+  function holdingDaysMarkup(stock,date) {
+    const started=stock.cycle.trades[0]?.time.slice(0,10);
+    const days=(Date.parse(date)-Date.parse(started))/86400000+1;
+    return days>=1?`${int(days)} 天<small class="value-sub">${e(started)} 起</small>`:'—';
+  }
   function openTrade(options={}) {
     const record=options.record;
     const side=record?.side??options.side??'buy';
@@ -3142,15 +3177,18 @@ const Portfolio=(()=>{
   }
   function positions(mark) {
     if(!mark.positions.length)return empty('还没有持仓','从个股五档点价格记账，或录入一笔实际成交。');
-    return `<div class="table-wrap"><table class="table portfolio-table" aria-label="持仓明细">
-      <thead><tr><th>股票</th><th class="align-right">最新价</th><th class="align-right">涨跌幅</th><th class="align-right">数量</th><th class="align-right">摊薄成本价 / 成本</th><th class="align-right">持仓市值</th><th class="align-right">持仓盈亏</th><th class="align-right">历史已结算</th><th>记账</th></tr></thead>
+    const date=Live.clock().slice(0,10),rate=commissionRate();
+    return `<div class="table-wrap"><table class="table portfolio-table portfolio-positions" aria-label="持仓明细">
+      <thead><tr><th>股票</th><th class="align-right">最新价</th><th class="align-right">涨跌幅</th><th class="align-right">数量</th><th class="align-right">摊薄成本价 / 成本</th><th class="align-right">回本涨幅</th><th class="align-right">持股天数</th><th class="align-right">持仓市值</th><th class="align-right">持仓盈亏</th><th class="align-right">历史已结算</th><th>记账</th></tr></thead>
       <tbody>${mark.positions.map(stock=>`<tr data-position-symbol="${e(stock.symbol)}">
         <td><button class="ticker" data-symbol="${e(stock.symbol)}"><strong>${e(stock.name)}</strong><small class="mono">${e(stock.symbol.slice(2))}</small></button></td>
         ${Live.cells(stock.symbol)}
         <td class="align-right num">${Live.fmt(stock.shares/100)} 手<small class="value-sub">${int(stock.shares)} 股</small></td>
         <td class="align-right num"><button class="button-text num" data-portfolio-cost="${e(stock.symbol)}" aria-label="查看${e(stock.name)}持仓成本明细">${Live.fmt(stock.costPrice,4)} ${icon('info')}</button><small class="value-sub">${money(stock.cost)}</small></td>
-        <td class="align-right num">${money(stock.value)}</td>
-        <td class="align-right num">${gains(stock.unrealized)}</td>
+        <td class="align-right num" data-position-recovery>${recoveryMarkup(stock,date,rate)}</td>
+        <td class="align-right num" data-position-days>${holdingDaysMarkup(stock,date)}</td>
+        <td class="align-right num" data-position-value>${money(stock.value)}</td>
+        <td class="align-right num" data-position-profit>${gains(stock.unrealized)}</td>
         <td class="align-right num">${gains(stock.realized)}</td>
         <td><button class="button-text" data-portfolio-sell="${e(stock.symbol)}">记卖出</button>　<button class="button-text" data-portfolio-archive="${e(stock.symbol)}">移出持仓</button></td>
       </tr>`).join('')}</tbody></table></div>`;
@@ -3182,7 +3220,7 @@ const Portfolio=(()=>{
       </div>
       <p class="chart-tip">费用采用华鑫公示估算，账户佣金沿用自定义费率。持仓显示本轮现金流摊薄成本，逐笔交割单费用可在「实际成交 → 编辑」中填写。${state.entries.some(row=>feeDetails(row).adjusted)?'历史仅含佣金的自动记录已补估税费，原录费用在编辑保存前保留。':''}</p>
       <div class="segments portfolio-tabs"><button class="segment ${state.tab==='positions'?'active':''}" data-portfolio-tab="positions">我的持仓</button><button class="segment ${state.tab==='trades'?'active':''}" data-portfolio-tab="trades">实际成交</button><button class="segment ${state.tab==='profit'?'active':''}" data-portfolio-tab="profit">我的盈亏 K 线</button></div>
-      <section class="card portfolio-content">${state.tab==='positions'?headerCard('持仓明细','当天卖清再买回，做 T 盈亏计入成本。点击成本价查看逐笔核算。')+positions(mark):state.tab==='trades'?headerCard('成交明细',`共 ${state.entries.filter(row=>matchesScope(row.symbol)).length} 笔`)+historyTable():profitPanel()}</section>`;
+      <section class="card portfolio-content">${state.tab==='positions'?headerCard('持仓明细','回本涨幅按现价和预计卖出费用计算。持股按本轮首笔买入起算自然日，买入当天为第 1 天。同日做 T 延续原持仓周期。')+positions(mark):state.tab==='trades'?headerCard('成交明细',`共 ${state.entries.filter(row=>matchesScope(row.symbol)).length} 笔`)+historyTable():profitPanel()}</section>`;
   }
   async function refreshProfit(force=false) {
     if(state.loading||!state.entries.length)return;
@@ -3236,9 +3274,15 @@ const Portfolio=(()=>{
       blocks[4].innerHTML=gains(mark.unrealized);blocks[5].innerHTML=gains(mark.total);
     }
     if(state.tab!=='positions')return;
-    for(const [index,row] of [...document.querySelectorAll('.portfolio-table tbody tr')].entries()) {
-      const stock=mark.positions[index];if(!stock)continue;
-      row.cells[5].textContent=money(stock.value);row.cells[6].innerHTML=gains(stock.unrealized);
+    const positionsBySymbol=new Map(mark.positions.map(stock=>[stock.symbol,stock]));
+    const date=Live.clock().slice(0,10),rate=commissionRate();
+    for(const row of document.querySelectorAll('[data-position-symbol]')) {
+      const stock=positionsBySymbol.get(row.dataset.positionSymbol);
+      if(!stock)continue;
+      row.querySelector('[data-position-recovery]').innerHTML=recoveryMarkup(stock,date,rate);
+      row.querySelector('[data-position-days]').innerHTML=holdingDaysMarkup(stock,date);
+      row.querySelector('[data-position-value]').textContent=money(stock.value);
+      row.querySelector('[data-position-profit]').innerHTML=gains(stock.unrealized);
     }
   }
   document.addEventListener('input',event=>{if(event.target.closest('#portfolio-trade-form'))updateTradeTotal();});
