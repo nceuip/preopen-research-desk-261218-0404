@@ -64,7 +64,11 @@
 .today-page{display:grid;gap:12px;color:#3b3437;font-size:12px;min-width:0}
 .today-page>div,.today-grid,.today-pick,.today-extra{min-width:0}
 .today-page p{line-height:1.7;color:var(--muted);font-size:12px;margin:5px 0 0}
-.today-intro,.today-market,.today-info,.today-pick{padding:14px 16px}
+.today-intro,.today-market,.today-info,.today-pick,.today-validation{padding:14px 16px}
+.today-validation{border-color:#e4cbb2;background:#fff9f1}
+.today-validation-ready{border-color:#dbe4db;background:#f8fbf8}
+.today-validation h3{margin:0;color:#6b461c;font-size:15px}
+.today-validation-ready h3{color:#2c654e}
 .today-intro{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 14px}
 .today-intro h2,.today-head h2{font-size:17px;margin:0}
 .today-intro h2 span{display:inline-block;vertical-align:middle;background:#f8eaeb;color:var(--accent);padding:2px 7px;border-radius:5px;font-size:11px}
@@ -103,9 +107,9 @@
 .today-page .today-note{margin-top:10px}
 @media(max-width:800px){
   .today-grid{grid-template-columns:1fr}
-  .today-market .today-figures{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .today-market .today-figures,.today-validation .today-figures{grid-template-columns:repeat(2,minmax(0,1fr))}
   .today-grid .today-figures b{font-size:14px}
-  .today-intro,.today-market,.today-info,.today-pick{padding:12px}
+  .today-intro,.today-market,.today-info,.today-pick,.today-validation{padding:12px}
   .today-intro{grid-template-columns:1fr}
   .today-intro .button{width:fit-content}
   .today-info summary span{display:block;margin:4px 0 0}
